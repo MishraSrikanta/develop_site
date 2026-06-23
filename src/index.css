@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---- App chrome theme (refined dark, default) ---- */
+:root {
+  color-scheme: dark;
+  --ink-950: #0a0a0c;
+  --ink-900: #101015;
+  --ink-850: #16161d;
+  --ink-800: #1d1e27;
+  --ink-700: #2a2c38;
+  --ink-600: #3a3d4d;
+  --tx-100: #f3f4f6;
+  --tx-200: #dfe1e8;
+  --tx-300: #c3c6d1;
+  --tx-400: #9498a8;
+  --tx-500: #6c6f7e;
+  --tx-600: #565969;
+}
+
+/* ---- App chrome theme (clean white / grey light) ---- */
+html.app-light {
+  color-scheme: light;
+  --ink-950: #ffffff;
+  --ink-900: #fbfbfc;
+  --ink-850: #f5f5f7;
+  --ink-800: #eeeef1;
+  --ink-700: #e3e3e8;
+  --ink-600: #d2d3da;
+  --tx-100: #17181c;
+  --tx-200: #2b2c34;
+  --tx-300: #44464f;
+  --tx-400: #5d6070;
+  --tx-500: #82858f;
+  --tx-600: #9b9ea8;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", system-ui, sans-serif;
+  background: var(--ink-950);
+  color: var(--tx-200);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+/* App-wide scrollbars (the builder chrome) */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: #272c47 transparent;
+}
+.scroll-thin::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.scroll-thin::-webkit-scrollbar-thumb {
+  background: #272c47;
+  border-radius: 999px;
+}
+.scroll-thin::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+@layer components {
+  .panel {
+    @apply bg-ink-850 border border-ink-700;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-brand text-white hover:bg-brand-600;
+  }
+  .btn-ghost {
+    @apply btn text-slate-300 hover:bg-ink-700 hover:text-slate-100;
+  }
+  .btn-outline {
+    @apply btn border border-ink-600 text-slate-200 hover:border-brand hover:text-white;
+  }
+  .field-label {
+    @apply text-[11px] font-medium uppercase tracking-wide text-slate-400;
+  }
+  .input {
+    @apply w-full rounded-md bg-ink-900 border border-ink-700 px-2.5 py-1.5 text-sm text-slate-100 outline-none focus:border-brand focus:ring-1 focus:ring-brand/50;
+  }
+}
+
+/* Utility for the canvas grid backdrop */
+.canvas-grid {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+  background-size: 28px 28px;
+}

@@ -1,0 +1,336 @@
+import { useState } from "react";
+import { motion } from "framer-motion";
+import clsx from "clsx";
+import {
+  Boxes,
+  Layers,
+  Plus,
+  Sparkles,
+  Trash2,
+  Clock,
+  Store,
+  Image as ImageIcon,
+  Wand2,
+  ArrowRight,
+  Settings,
+  ChevronDown,
+  Film,
+} from "lucide-react";
+import { useStore } from "@/store/useStore";
+import { useStory } from "@/story/store";
+import { TEMPLATES } from "@/data/templates";
+import type { SiteMode } from "@/types";
+
+function timeAgo(ts: number) {
+  const s = Math.floor((Date.now() - ts) / 1000);
+  if (s < 60) return "just now";
+  if (s < 3600) return `${Math.floor(s / 60)}m ago`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h ago`;
+  return `${Math.floor(s / 86400)}d ago`;
+}
+
+export default function Dashboard() {
+  const projects = useStore((s) => s.projects);
+  const createProject = useStore((s) => s.createProject);
+  const createFromTemplate = useStore((s) => s.createFromTemplate);
+  const openProject = useStore((s) => s.openProject);
+  const deleteProject = useStore((s) => s.deleteProject);
+  const [name, setName] = useState("Untitled Site");
+  const [heading, setHeading] = useState("");
+  const [image, setImage] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
+
+  const start = (mode: SiteMode) =>
+    createProject(name.trim() || "Untitled Site", mode, true, { heading: heading.trim(), image: image.trim() });
+
+  return (
+    <div className="h-full overflow-y-auto scroll-thin bg-ink-950 text-slate-100">
+      {/* ambient glow — single, restrained tone */}
+      <div className="pointer-events-none fixed inset-0 opacity-50">
+        <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-[460px] w-[680px] rounded-full bg-brand/15 blur-[140px]" />
+      </div>
+
+      <div className="relative mx-auto max-w-6xl px-5 sm:px-8 py-8 sm:py-12">
+        {/* Header */}
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-2.5">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-white shadow-glow">
+              <Sparkles size={18} />
+            </div>
+            <div>
+              <div className="text-lg font-extrabold leading-none">Create Site</div>
+              <div className="text-[11px] text-slate-400">AI Website Builder</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-1.5 text-xs text-slate-400">
+            <span className="hidden sm:inline rounded-full bg-ink-800 px-3 py-1.5">Next.js export</span>
+            <span className="hidden sm:inline rounded-full bg-ink-800 px-3 py-1.5">Vercel ready</span>
+            <button
+              onClick={() => useStore.getState().setShowSettings(true)}
+              className="grid h-8 w-8 place-items-center rounded-full bg-ink-800 hover:bg-ink-700 text-slate-300 hover:text-slate-100"
+              title="Settings"
+            >
+              <Settings size={15} />
+            </button>
+          </div>
+        </header>
+
+        {/* Hero / create */}
+        <section className="mt-12 sm:mt-16">
+          <motion.h1
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="max-w-4xl text-5xl font-semibold tracking-tight leading-[1.04] sm:text-6xl lg:text-7xl"
+          >
+            Design it visually.
+            <br />
+            <span className="text-brand-500">Export production code.</span>
+          </motion.h1>
+          <p className="mt-6 max-w-xl text-lg text-slate-400">
+            A Framer-grade editor that generates clean, deployable Next.js. Pick a canvas to begin.
+          </p>
+
+          {/* Project settings — collapsible dropdown */}
+          <div className="panel mt-8 max-w-3xl overflow-hidden rounded-2xl">
+            <button
+              onClick={() => setSettingsOpen((v) => !v)}
+              className="flex w-full items-center justify-between px-4 py-3 text-left hover:bg-ink-800/60 transition-colors"
+            >
+              <span className="flex items-center gap-2 text-sm">
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-400">Project settings</span>
+                <span className="truncate text-slate-300">· {name || "Untitled Site"}</span>
+              </span>
+              <ChevronDown size={16} className={clsx("text-slate-400 transition-transform", settingsOpen && "rotate-180")} />
+            </button>
+            {settingsOpen && (
+            <div className="grid gap-3 border-t border-ink-700/70 p-4 sm:grid-cols-[1fr_auto] sm:items-start">
+              <div className="space-y-3">
+                <label className="block">
+                  <span className="mb-1 block text-[11px] text-slate-400">Project name</span>
+                  <input value={name} onChange={(e) => setName(e.target.value)} className="input !py-2.5" placeholder="Untitled Site" />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[11px] text-slate-400">Project heading</span>
+                  <input value={heading} onChange={(e) => setHeading(e.target.value)} className="input !py-2.5" placeholder="A short tagline for this project" />
+                </label>
+                <label className="block">
+                  <span className="mb-1 block text-[11px] text-slate-400">Project image (URL)</span>
+                  <input value={image} onChange={(e) => setImage(e.target.value)} className="input !py-2.5" placeholder="https://…  (cover thumbnail)" />
+                </label>
+              </div>
+              {/* live preview of the card */}
+              <div className="w-full sm:w-44 overflow-hidden rounded-xl border border-ink-700 bg-ink-850">
+                <div className="h-20 bg-cover bg-center bg-ink-800" style={image ? { backgroundImage: `url(${image})` } : undefined} />
+                <div className="p-2.5">
+                  <div className="truncate text-sm font-semibold">{name || "Untitled Site"}</div>
+                  <div className="truncate text-[11px] text-slate-400">{heading || "No heading yet"}</div>
+                </div>
+              </div>
+            </div>
+            )}
+          </div>
+
+          <div className="mt-6 grid sm:grid-cols-3 gap-4 max-w-4xl">
+            <ModeCard
+              icon={<Layers size={24} />}
+              title="Create 2D Website"
+              desc="Modern marketing sites, portfolios & dashboards with scroll & motion."
+              onClick={() => start("2d")}
+            />
+            <ModeCard
+              icon={<Boxes size={24} />}
+              title="Create 3D Website"
+              desc="Immersive WebGL sections with React Three Fiber + Drei."
+              onClick={() => start("3d")}
+            />
+            <ModeCard
+              icon={<Film size={24} />}
+              title="Create 3D Storytelling"
+              desc="Cinematic, scroll-driven WebGL stories with a keyframed camera."
+              onClick={() => useStory.getState().createAndOpen(name.trim() || "Untitled Story")}
+            />
+          </div>
+        </section>
+
+        {/* Quick rail */}
+        <section className="mt-10 grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {[
+            { icon: <Wand2 size={16} />, label: "AI Assistant" },
+            { icon: <ImageIcon size={16} />, label: "Assets" },
+            { icon: <Store size={16} />, label: "Marketplace" },
+            { icon: <Sparkles size={16} />, label: "What's new" },
+          ].map((q) => (
+            <button
+              key={q.label}
+              className="panel flex items-center gap-2.5 rounded-xl px-4 py-3 text-sm text-slate-300 hover:border-brand/60 hover:text-slate-100 transition-colors"
+            >
+              <span className="text-brand-400">{q.icon}</span>
+              {q.label}
+            </button>
+          ))}
+        </section>
+
+        {/* Templates */}
+        <section className="mt-12">
+          <SectionHead title="Templates" hint="Start from a curated layout" />
+          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+            {TEMPLATES.map((tpl) => (
+              <button
+                key={tpl.id}
+                onClick={() => createFromTemplate(tpl)}
+                className="group panel overflow-hidden rounded-2xl text-left hover:border-brand/60 transition-colors"
+              >
+                <div className="h-28 relative" style={{ background: tpl.gradient }}>
+                  <span className="absolute top-2 right-2 rounded-full bg-black/30 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide">
+                    {tpl.mode}
+                  </span>
+                  <div className="absolute inset-0 flex items-end p-3">
+                    <span className="text-xs text-white/80">{tpl.blocks.length} sections</span>
+                  </div>
+                </div>
+                <div className="flex items-center justify-between p-3.5">
+                  <div>
+                    <div className="font-semibold text-sm">{tpl.name}</div>
+                    <div className="text-[11px] text-slate-400">{tpl.tag}</div>
+                  </div>
+                  <ArrowRight size={16} className="text-slate-500 group-hover:text-brand-400 transition-colors" />
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+
+        {/* 3D Stories (isolated module) */}
+        <StoriesStrip />
+
+        {/* Recent projects */}
+        <section className="mt-12 pb-16">
+          <SectionHead title="Recent Projects" hint={`${projects.length} saved locally`} />
+          {projects.length === 0 ? (
+            <div className="panel rounded-2xl p-10 text-center text-slate-400">
+              <Clock className="mx-auto mb-3 opacity-50" />
+              No projects yet. Create one above to get started.
+            </div>
+          ) : (
+            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {projects.map((proj) => (
+                <div
+                  key={proj.id}
+                  className="group panel overflow-hidden rounded-2xl hover:border-brand/60 transition-colors cursor-pointer"
+                  onClick={() => openProject(proj.id)}
+                >
+                  {/* cover image */}
+                  {proj.image ? (
+                    <div className="h-24 bg-cover bg-center" style={{ backgroundImage: `url(${proj.image})` }} />
+                  ) : (
+                    <div className="h-24" style={{ background: `linear-gradient(135deg, ${proj.theme.primary}, ${proj.theme.background})` }} />
+                  )}
+                  <div className="p-4">
+                  <div className="flex items-start justify-between">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span
+                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-white"
+                        style={{ background: proj.theme.primary }}
+                      >
+                        {proj.mode === "3d" ? <Boxes size={16} /> : <Layers size={16} />}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="truncate font-semibold text-sm leading-tight">{proj.name}</div>
+                        {proj.heading ? (
+                          <div className="truncate text-[11px] text-slate-300">{proj.heading}</div>
+                        ) : null}
+                        <div className="text-[11px] text-slate-400">
+                          {proj.pages.length} page{proj.pages.length > 1 ? "s" : ""} · {timeAgo(proj.updatedAt)}
+                        </div>
+                      </div>
+                    </div>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        if (confirm(`Delete “${proj.name}”?`)) deleteProject(proj.id);
+                      }}
+                      className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400 transition"
+                    >
+                      <Trash2 size={15} />
+                    </button>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-1">
+                    {proj.pages[0].blocks.slice(0, 5).map((b) => (
+                      <span key={b.id} className="rounded bg-ink-800 px-1.5 py-0.5 text-[10px] text-slate-400">
+                        {b.type}
+                      </span>
+                    ))}
+                  </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
+
+function ModeCard({
+  icon,
+  title,
+  desc,
+  onClick,
+}: {
+  icon: React.ReactNode;
+  title: string;
+  desc: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      onClick={onClick}
+      className="group relative panel overflow-hidden rounded-2xl p-6 text-left hover:border-brand/60 transition-colors"
+    >
+      <div className="mb-4 grid h-12 w-12 place-items-center rounded-xl bg-brand/10 text-brand-500 ring-1 ring-brand/30">
+        {icon}
+      </div>
+      <div className="flex items-center gap-2 text-xl font-semibold">
+        {title}
+        <Plus size={16} className="text-slate-500 group-hover:text-brand-400 transition" />
+      </div>
+      <p className="mt-1.5 text-[15px] text-slate-400">{desc}</p>
+    </button>
+  );
+}
+
+function StoriesStrip() {
+  const stories = useStory((s) => s.projects);
+  const open = useStory((s) => s.open);
+  const remove = useStory((s) => s.remove);
+  if (stories.length === 0) return null;
+  return (
+    <section className="mt-12">
+      <SectionHead title="3D Stories" hint={`${stories.length} saved locally`} />
+      <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {stories.map((s) => (
+          <div key={s.id} className="group panel flex items-center justify-between rounded-2xl p-4 hover:border-brand/60 transition-colors cursor-pointer" onClick={() => open(s.id)}>
+            <div className="flex items-center gap-2 min-w-0">
+              <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand text-white"><Film size={16} /></span>
+              <div className="min-w-0">
+                <div className="truncate text-sm font-semibold">{s.name}</div>
+                <div className="text-[11px] text-slate-400">{s.sections.length} sections · {s.objects.length} objects</div>
+              </div>
+            </div>
+            <button onClick={(e) => { e.stopPropagation(); if (confirm(`Delete “${s.name}”?`)) remove(s.id); }} className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400"><Trash2 size={15} /></button>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function SectionHead({ title, hint }: { title: string; hint: string }) {
+  return (
+    <div className="mb-4 flex items-end justify-between">
+      <h2 className="text-lg font-bold">{title}</h2>
+      <span className="text-xs text-slate-500">{hint}</span>
+    </div>
+  );
+}
