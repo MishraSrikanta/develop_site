@@ -16,6 +16,7 @@ import {
   Palette,
   Move,
   Boxes,
+  Upload,
 } from "lucide-react";
 import { UI_STYLES } from "@/data/uiStyles";
 import {
@@ -146,10 +147,42 @@ function Field({ field, value, onChange }: { field: FieldDef; value: PropValue |
         </select>
       ) : field.type === "list" ? (
         <ListEditor field={field} value={String(v)} onChange={onChange} />
+      ) : field.type === "image" || field.type === "url" ? (
+        <ImageField value={String(v)} placeholder={field.placeholder} onChange={onChange} />
       ) : (
         <input className={common} value={String(v)} placeholder={field.placeholder} onChange={(e) => onChange(e.target.value)} />
       )}
     </label>
+  );
+}
+
+/** Image/URL field with an asset-library picker + inline upload + preview. */
+function ImageField({ value, placeholder, onChange }: { value: string; placeholder?: string; onChange: (v: PropValue) => void }) {
+  const project = useStore((s) => s.current());
+  const addAsset = useStore((s) => s.addAsset);
+  const assets = project?.assets ?? [];
+  const isVideo = /\.(mp4|webm|mov|m4v)(\?|$)/i.test(value) || value.startsWith("data:video");
+  return (
+    <div className="space-y-1.5">
+      <input className="input" value={value} placeholder={placeholder || "https://… or /assets/…"} onChange={(e) => onChange(e.target.value)} />
+      <div className="flex gap-1.5">
+        {assets.length > 0 && (
+          <select className="input flex-1 !py-1 text-[11px]" value="" onChange={(e) => { if (e.target.value) onChange(e.target.value); }}>
+            <option value="">Pick from assets…</option>
+            {assets.map((a) => <option key={a.id} value={a.url}>{a.name}</option>)}
+          </select>
+        )}
+        <label className="flex shrink-0 cursor-pointer items-center gap-1 rounded-lg border border-ink-700 px-2 py-1.5 text-[11px] text-slate-300 hover:border-brand/60">
+          <Upload size={12} /> Upload
+          <input type="file" accept="image/*,video/*" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) { const reader = new FileReader(); reader.onload = () => { const u = String(reader.result || ""); onChange(u); addAsset({ name: f.name, url: u, kind: f.type.startsWith("video") ? "video" : "image" }); }; reader.readAsDataURL(f); } e.currentTarget.value = ""; }} />
+        </label>
+      </div>
+      {value && (
+        <div className="overflow-hidden rounded-lg border border-ink-700">
+          {isVideo ? <video src={value} muted className="h-20 w-full object-cover" /> : <img src={value} alt="" className="h-20 w-full object-cover" />}
+        </div>
+      )}
+    </div>
   );
 }
 

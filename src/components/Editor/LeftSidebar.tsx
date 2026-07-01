@@ -15,6 +15,9 @@ import {
   Layers3,
   Code2,
   Sliders,
+  Image as ImageIcon,
+  Copy,
+  Upload,
 } from "lucide-react";
 import clsx from "clsx";
 import { useStore } from "@/store/useStore";
@@ -30,6 +33,7 @@ import {
 
 const GOOGLE_FONTS = [
   "Inter",
+  "Inter Tight",
   "Sora",
   "Poppins",
   "Space Grotesk",
@@ -39,6 +43,8 @@ const GOOGLE_FONTS = [
   "Outfit",
   "Bricolage Grotesque",
   "Instrument Serif",
+  "Anton",
+  "Urbanist",
 ];
 
 function isLightHex(hex: string): boolean {
@@ -57,6 +63,7 @@ const RAIL: RailItem[] = [
   { id: "sections", icon: <Component size={18} />, label: "Library" },
   { id: "animations", icon: <Film size={18} />, label: "Animations" },
   { id: "typography", icon: <Type size={18} />, label: "Fonts" },
+  { id: "assets", icon: <ImageIcon size={18} />, label: "Assets" },
   { id: "colors", icon: <Palette size={18} />, label: "Colors" },
   { id: "effects", icon: <Sparkles size={18} />, label: "Effects" },
   { id: "three", icon: <Box size={18} />, label: "3D" },
@@ -119,6 +126,8 @@ function Panel({ tab }: { tab: string }) {
       return <AnimationsPanel />;
     case "typography":
       return <FontsPanel />;
+    case "assets":
+      return <AssetsPanel />;
     case "three":
       return <ThreePanel />;
     case "timeline":
@@ -132,6 +141,61 @@ function PanelHead({ title }: { title: string }) {
   return (
     <div className="border-b border-ink-700/70 px-3 py-2.5 text-xs font-semibold uppercase tracking-wide text-slate-400">
       {title}
+    </div>
+  );
+}
+
+/** Project-wide asset library: add by URL/path, upload, rename, copy, delete. */
+function AssetsPanel() {
+  const project = useStore((s) => s.current());
+  const addAsset = useStore((s) => s.addAsset);
+  const uploadAsset = useStore((s) => s.uploadAsset);
+  const removeAsset = useStore((s) => s.removeAsset);
+  const renameAsset = useStore((s) => s.renameAsset);
+  const [url, setUrl] = useState("");
+  const [copied, setCopied] = useState<string | null>(null);
+  const assets = project?.assets ?? [];
+
+  const add = () => { if (url.trim()) { addAsset({ url }); setUrl(""); } };
+  const copy = (a: { id: string; url: string }) => {
+    navigator.clipboard?.writeText(a.url).catch(() => {});
+    setCopied(a.id);
+    setTimeout(() => setCopied((c) => (c === a.id ? null : c)), 1200);
+  };
+
+  return (
+    <div className="flex h-full flex-col">
+      <PanelHead title="Assets" />
+      <div className="flex-1 overflow-y-auto scroll-thin p-3">
+        <p className="mb-2 text-[11px] leading-relaxed text-slate-500">Add images/videos by <b className="text-slate-300">link or public path</b>, or <b className="text-slate-300">upload</b> from your computer. Use them in any image field.</p>
+        <div className="flex gap-1.5">
+          <input className="input flex-1" placeholder="https://…  or  /assets/pic.jpg" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
+          <button onClick={add} className="shrink-0 rounded-lg bg-brand px-2.5 text-white hover:bg-brand-600" title="Add"><Plus size={15} /></button>
+        </div>
+        <label className="mt-2 flex cursor-pointer items-center justify-center gap-1.5 rounded-lg border border-dashed border-brand/50 bg-brand/5 px-2 py-2.5 text-[11px] text-brand-400 hover:bg-brand/10">
+          <Upload size={13} /> Upload image / video
+          <input type="file" accept="image/*,video/*" multiple className="hidden" onChange={(e) => { Array.from(e.target.files ?? []).forEach((f) => uploadAsset(f)); e.currentTarget.value = ""; }} />
+        </label>
+
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          {assets.map((a) => (
+            <div key={a.id} className="group relative overflow-hidden rounded-lg border border-ink-700 bg-ink-850">
+              <div className="aspect-square bg-ink-900">
+                {a.kind === "video"
+                  ? <video src={a.url} muted className="h-full w-full object-cover" />
+                  : <img src={a.url} alt="" className="h-full w-full object-cover" />}
+              </div>
+              <div className="absolute inset-x-0 top-0 flex justify-end gap-1 p-1 opacity-0 transition-opacity group-hover:opacity-100">
+                <button onClick={() => copy(a)} className="grid h-6 w-6 place-items-center rounded bg-black/60 text-white hover:bg-black/80" title="Copy URL/path"><Copy size={12} /></button>
+                <button onClick={() => removeAsset(a.id)} className="grid h-6 w-6 place-items-center rounded bg-black/60 text-white hover:bg-red-500" title="Delete"><Trash2 size={12} /></button>
+              </div>
+              {copied === a.id && <div className="absolute inset-x-0 top-0 bg-emerald-500/90 py-0.5 text-center text-[9px] font-medium text-white">Copied!</div>}
+              <input className="w-full border-t border-ink-700 bg-transparent px-1.5 py-1 text-[10px] text-slate-300 outline-none" value={a.name} onChange={(e) => renameAsset(a.id, e.target.value)} />
+            </div>
+          ))}
+        </div>
+        {assets.length === 0 && <p className="mt-6 text-center text-[11px] text-slate-600">No assets yet.</p>}
+      </div>
     </div>
   );
 }
@@ -368,7 +432,7 @@ function EffectsPanel() {
   if (!project) return null;
   const groups: { key: "cursor" | "background" | "scroll"; label: string; options: string[] }[] = [
     { key: "cursor", label: "Mouse Cursor", options: ["none", "dot", "glow", "ring", "trail", "spotlight", "magnetic"] },
-    { key: "background", label: "Background", options: ["none", "aurora", "particles", "mesh", "noise", "shader", "grid", "image"] },
+    { key: "background", label: "Background", options: ["none", "aurora", "blobs", "particles", "stars", "rain", "snow", "fireflies", "mesh", "noise", "shader", "grid", "image"] },
     { key: "scroll", label: "Scroll", options: ["native", "smooth-lenis"] },
   ];
   return (

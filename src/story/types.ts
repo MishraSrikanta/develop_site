@@ -65,6 +65,7 @@ export interface SceneObject {
   px: number; py: number; pz: number;
   rx: number; ry: number; rz: number;
   scale: number;
+  scaleX?: number; scaleY?: number; scaleZ?: number; // per-axis multipliers (default 1) — for walls, roads, buildings…
   metalness: number;
   roughness: number;
   spin: number; // auto-spin speed
@@ -90,7 +91,7 @@ export interface StoryBackground {
   worldModel: string; // .glb/.gltf url
 }
 
-export type StoryElType = "heading" | "text" | "image" | "button";
+export type StoryElType = "heading" | "text" | "image" | "button" | "marquee" | "stat" | "gallery" | "divider";
 
 export interface StoryEl {
   id: string;
@@ -110,6 +111,17 @@ export interface StoryEl {
   design?: string;     // text: plain|shadow|gradient|outline|glow|underline|badge — button: solid|outline|ghost|gradient|glow|3d|sharp|minimal
   href?: string;       // button click reference (link)
   newTab?: boolean;    // open href in a new tab
+  // animation
+  anim?: string;       // see EL_ANIMS in anim.ts
+  animSpeed?: number;  // duration multiplier (1 = default)
+  // composite-element data (marquee / gallery / stat / divider)
+  items?: string;      // newline- or comma-separated list (marquee labels, gallery image URLs)
+  variant?: string;    // gallery: grid|masonry|strip — marquee: ltr|rtl — divider: line|dots|gradient
+  blurEdges?: boolean; // marquee edge fade
+  value?: number;      // stat target number
+  suffix?: string;     // stat suffix (%, +, k …)
+  label?: string;      // stat caption / generic sub-label
+  boxW?: number;       // wrapper width as % of the section (marquee/gallery)
 }
 
 export interface StoryProject {
@@ -122,6 +134,8 @@ export interface StoryProject {
   ambient: number; // ambient light intensity
   keyLight: number; // directional light intensity
   orbit: boolean; // optional free-look OrbitControls (disables the scroll camera)
+  scrollProgress?: boolean; // show a top scroll-progress bar
+  cursor?: string; // "none" | "spotlight" — custom cursor effect
   createdAt: number;
   updatedAt: number;
 }

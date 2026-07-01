@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { nanoid } from "nanoid";
 import type { StoryProject, StorySection, SceneObject, CameraKey, StoryEl, StoryElType, SceneLight, LightType } from "./types";
 import { SCENE_PRESETS } from "./presets";
+import { buildTemplateSection } from "./templates";
 
 const KEY = "create-site:story:v1";
 
@@ -13,6 +14,8 @@ function load(): StoryProject[] {
       ...p,
       lights: p.lights ?? [],
       orbit: p.orbit ?? false,
+      scrollProgress: p.scrollProgress ?? false,
+      cursor: p.cursor ?? "none",
       background: { ...p.background, shaderPreset: p.background?.shaderPreset ?? "aurora", useCustomShader: p.background?.useCustomShader ?? false, shaderCode: p.background?.shaderCode ?? "", image: p.background?.image ?? "", hdri: p.background?.hdri ?? "night", worldModel: p.background?.worldModel ?? "" },
       sections: (p.sections ?? []).map((s) => ({ ...s, dur: s.dur ?? 1, transition: s.transition ?? "none", elements: s.elements ?? [] })),
     }));
@@ -79,6 +82,8 @@ export function newStoryProject(name: string): StoryProject {
     ],
     lights: [],
     orbit: false,
+    scrollProgress: false,
+    cursor: "none",
     sections: [
       section("Hero", camAt(0, 0, 8, 50), "A story in motion", "Scroll to begin the journey."),
       section("Introduction", camAt(4, 1, 5, 45), "Built with WebGL", "Cinematic, scroll-driven, deployable."),
@@ -122,6 +127,7 @@ interface StoryStore {
   addObject: (shape: SceneObject["shape"]) => void;
   addModel: (url: string, name: string, scale?: number) => void;
   importModel: (file: File) => void;
+  loadSceneAsset: (asset: { id: string; name: string; url: string }, scale?: number) => void;
   setShowPath: (b: boolean) => void;
   removeObject: (id: string) => void;
 
@@ -137,6 +143,7 @@ interface StoryStore {
   patchLight: (id: string, patch: Partial<SceneLight>) => void;
 
   applyPreset: (id: string) => void;
+  composeScenes: (ids: string[]) => void;
 
   /* styled confirm dialog */
   confirm: { message: string; onYes: () => void } | null;
@@ -146,6 +153,7 @@ interface StoryStore {
   patchObject: (id: string, patch: Partial<SceneObject>) => void;
 
   addSection: () => void;
+  addTemplate: (templateId: string) => void;
   removeSection: (id: string) => void;
   patchSection: (id: string, patch: Partial<StorySection>) => void;
   patchCamera: (id: string, patch: Partial<CameraKey>) => void;
@@ -246,6 +254,28 @@ export const useStory = create<StoryStore>((set, get) => {
       };
       reader.readAsDataURL(file);
     },
+    loadSceneAsset: (asset, scale = 1.5) => {
+      // Fetch the bundled GLB → dataURL → route through the local-asset pipeline so it
+      // renders in the scene, bundles into the export, and is cleaned up on delete.
+      fetch(asset.url)
+        .then((r) => r.blob())
+        .then((blob) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const id = nanoid(6);
+            const url = String(reader.result || "");
+            set((s) => ({ assets: { ...s.assets, [id]: { name: asset.name, url } } }));
+            const obj: SceneObject = {
+              id: nanoid(6), name: asset.name, shape: "model", assetId: id, modelUrl: "", shading: "standard", color: "#ffffff",
+              px: 0, py: 0, pz: 0, rx: 0, ry: 0, rz: 0, scale, metalness: 0.6, roughness: 0.4, spin: 0, float: false,
+            };
+            mutate((p) => ({ ...p, objects: [...p.objects, obj] }));
+            set({ selectedObjectId: obj.id });
+          };
+          reader.readAsDataURL(blob);
+        })
+        .catch(() => { /* asset unavailable — ignore */ });
+    },
 
     /* lights */
     selectLight: (id) => set({ selectedLightId: id, selectedObjectId: null, selectedElId: null }),
@@ -270,6 +300,35 @@ export const useStory = create<StoryStore>((set, get) => {
       if (!preset) return;
       const part = preset.build();
       mutate((p) => ({ ...p, ...part }));
+      set({ selectedObjectId: null, selectedLightId: null, selectedElId: null, currentSection: 0, progress: 0 });
+    },
+    composeScenes: (ids) => {
+      // Build ONE scrolling journey from several scenes. Each scene is placed in its
+      // own region along -Z (GAP apart); the camera flies between them and a transition
+      // veil covers each scene boundary. Fog hides far scenes so only the current shows.
+      const parts = ids.map((id) => SCENE_PRESETS.find((s) => s.id === id)?.build()).filter(Boolean) as ReturnType<NonNullable<(typeof SCENE_PRESETS)[number]["build"]>>[];
+      if (!parts.length) return;
+      const GAP = 150;
+      const TRANSITIONS = ["glass", "fade", "circle", "dark", "zoom"];
+      const objects: SceneObject[] = [];
+      const lights: SceneLight[] = [];
+      const sections: StorySection[] = [];
+      parts.forEach((part, i) => {
+        const dz = -i * GAP;
+        part.objects.forEach((o) => objects.push({ ...o, id: nanoid(6), pz: o.pz + dz }));
+        part.lights.forEach((l) => {
+          const global = l.type === "ambient" || l.type === "hemisphere" || l.type === "directional";
+          if (global && i > 0) return; // keep global lights only from the first scene to avoid over-lighting
+          lights.push({ ...l, id: nanoid(6), pz: global ? l.pz : l.pz + dz });
+        });
+        part.sections.forEach((s, j) => sections.push({
+          ...s, id: nanoid(6),
+          camera: { ...s.camera, pz: s.camera.pz + dz, tz: s.camera.tz + dz },
+          transition: i > 0 && j === 0 ? TRANSITIONS[i % TRANSITIONS.length] : s.transition,
+        }));
+      });
+      const background = { ...parts[0].background, fog: true };
+      mutate((p) => ({ ...p, background, objects, lights, sections }));
       set({ selectedObjectId: null, selectedLightId: null, selectedElId: null, currentSection: 0, progress: 0 });
     },
 
@@ -302,6 +361,14 @@ export const useStory = create<StoryStore>((set, get) => {
       const sec: StorySection = { id: nanoid(6), name: "Section", camera: cam, overlay: { heading: "New section", text: "", cta: "", align: "left", glass: true }, ease: "easeInOut", elements: [], dur: 1, transition: "none" };
       mutate((p2) => ({ ...p2, sections: [...p2.sections, sec] }));
     },
+    addTemplate: (templateId) => {
+      const sec = buildTemplateSection(templateId);
+      if (!sec) return;
+      const last = get().current()?.sections.slice(-1)[0];
+      if (last) sec.camera = { ...sec.camera, pz: last.camera.pz + 3 }; // step the camera back so the new section is distinct
+      mutate((p) => ({ ...p, sections: [...p.sections, sec] }));
+      set({ currentSection: (get().current()?.sections.length ?? 1) - 1 });
+    },
     removeSection: (id) => mutate((p) => (p.sections.length <= 1 ? p : { ...p, sections: p.sections.filter((s) => s.id !== id) })),
     patchSection: (id, patch) => mutate((p) => ({ ...p, sections: p.sections.map((s) => (s.id === id ? { ...s, ...patch } : s)) })),
     patchCamera: (id, patch) => mutate((p) => ({ ...p, sections: p.sections.map((s) => (s.id === id ? { ...s, camera: { ...s.camera, ...patch } } : s)) })),
@@ -312,10 +379,14 @@ export const useStory = create<StoryStore>((set, get) => {
     addElement: (sectionId, type) => {
       const id = nanoid(6);
       const defaults: Record<StoryElType, Partial<StoryEl>> = {
-        heading: { text: "Headline", size: "4xl", color: "#ffffff" },
-        text: { text: "Supporting copy goes here.", size: "lg", color: "#ffffff" },
-        image: { src: "https://images.unsplash.com/photo-1781730655571-852c8f64f198?auto=format&fit=crop&q=80&w=600&h=400", size: "320" },
-        button: { text: "Learn more", size: "md", color: "#6366f1" },
+        heading: { text: "Headline", size: "4xl", color: "#ffffff", anim: "rise" },
+        text: { text: "Supporting copy goes here.", size: "lg", color: "#ffffff", anim: "fade" },
+        image: { src: "https://images.unsplash.com/photo-1781730655571-852c8f64f198?auto=format&fit=crop&q=80&w=600&h=400", size: "320", anim: "zoom" },
+        button: { text: "Learn more", size: "md", color: "#6366f1", anim: "fade" },
+        marquee: { items: "OpenAI, Google, Apple, Tesla, Microsoft, Nvidia, Adobe", boxW: 90, blurEdges: true, variant: "ltr", size: "xl", weight: "700", color: "#cbd5e1" },
+        stat: { value: 100, suffix: "+", label: "Happy users", size: "5xl", color: "#7d5bff", anim: "zoom" },
+        gallery: { items: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&q=80&w=600&h=600\nhttps://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&q=80&w=600&h=600\nhttps://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&q=80&w=600&h=600", variant: "grid", boxW: 70, anim: "fade" },
+        divider: { variant: "gradient", boxW: 40, color: "#475569" },
       };
       const el: StoryEl = { id, type, x: 50, y: 50, text: "", src: "", size: "md", color: "#ffffff", ...defaults[type] } as StoryEl;
       mutate((p) => ({ ...p, sections: p.sections.map((s) => (s.id === sectionId ? { ...s, elements: [...s.elements, el] } : s)) }));

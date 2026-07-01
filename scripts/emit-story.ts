@@ -16,17 +16,29 @@ p.objects[0].shaderCode = [
 p.background.type = "shader";
 p.background.useCustomShader = false;
 p.sections[0].elements = [
-  { id: "e1", type: "heading", x: 30, y: 40, text: "Overlay heading", src: "", size: "4xl", color: "#22d3ee", design: "gradient", font: "display", weight: "800", transform: "uppercase", align: "left", italic: false },
-  { id: "e2", type: "button", x: 30, y: 60, text: "Start", src: "", size: "md", color: "#6366f1", design: "glow", href: "https://example.com", newTab: true, font: "rounded", weight: "700" },
+  { id: "e1", type: "heading", x: 30, y: 40, text: "Overlay heading", src: "", size: "4xl", color: "#22d3ee", design: "gradient", font: "display", weight: "800", transform: "uppercase", align: "left", italic: false, anim: "letters" },
+  { id: "e2", type: "button", x: 30, y: 60, text: "Start", src: "", size: "md", color: "#6366f1", design: "glow", href: "https://example.com", newTab: true, font: "rounded", weight: "700", anim: "zoom" },
 ];
-// exercise orbit controls export path
+// exercise new element types + animations
+p.sections[2].elements = [
+  { id: "m1", type: "marquee", x: 50, y: 30, text: "", src: "", size: "xl", color: "#cbd5e1", items: "OpenAI, Google, Apple, Tesla, Nvidia", variant: "rtl", blurEdges: true, boxW: 90, weight: "700" },
+  { id: "s1", type: "stat", x: 30, y: 60, text: "", src: "", size: "5xl", color: "#7d5bff", value: 120, suffix: "k+", label: "Users", anim: "zoom" },
+  { id: "g1", type: "gallery", x: 50, y: 80, text: "", src: "", size: "md", color: "#fff", items: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?w=400\nhttps://images.unsplash.com/photo-1519681393784-d120267933ba?w=400", variant: "masonry", boxW: 70, anim: "fade" },
+  { id: "d1", type: "divider", x: 50, y: 92, text: "", src: "", size: "md", color: "#475569", variant: "gradient", boxW: 40 },
+];
+p.sections[2].transition = "circle";
+p.sections[3].transition = "glass";
+// exercise orbit controls + micro-interactions export path
 p.orbit = true;
+p.scrollProgress = true;
+p.cursor = "spotlight";
 // exercise lights, mirror, scroll timing + transition
 p.lights = [
   { id: "l1", name: "Sun", type: "directional", color: "#fff2cc", color2: "#404040", intensity: 2, px: 8, py: 14, pz: 6, tx: 0, ty: 0, tz: 0, distance: 0, angle: 0.6, penumbra: 0.4, width: 4, height: 4 },
   { id: "l2", name: "Rect", type: "rectarea", color: "#22d3ee", color2: "#000", intensity: 3, px: 0, py: 5, pz: 5, tx: 0, ty: 0, tz: 0, distance: 0, angle: 0.6, penumbra: 0.4, width: 6, height: 3 },
 ];
 p.objects.push({ id: "mir", name: "Water", shape: "plane", shading: "mirror", color: "#0a1428", px: 0, py: -2, pz: 0, rx: -1.5708, ry: 0, rz: 0, scale: 30, metalness: 0.7, roughness: 0.3, spin: 0, float: false });
+p.objects.push({ id: "wall", name: "Wall", shape: "box", shading: "standard", color: "#888", px: 0, py: 2, pz: -8, rx: 0, ry: 0, rz: 0, scale: 1, scaleX: 8, scaleY: 4, scaleZ: 0.3, metalness: 0.3, roughness: 0.7, spin: 0, float: false });
 p.sections[1].dur = 2.5;
 p.sections[1].transition = "dark";
 const { files } = generateStory(p);

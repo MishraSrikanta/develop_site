@@ -2,6 +2,7 @@ import { useEffect } from "react";
 
 const FONTS = [
   "Inter:wght@400;500;600;700;800;900",
+  "Inter+Tight:wght@400;500;600;700;800",
   "Sora:wght@400;600;700;800",
   "Poppins:wght@400;500;600;700",
   "Space+Grotesk:wght@400;500;600;700",
@@ -11,6 +12,8 @@ const FONTS = [
   "Outfit:wght@400;500;600;700",
   "Bricolage+Grotesque:wght@400;600;700;800",
   "Instrument+Serif:ital@0;1",
+  "Anton",
+  "Urbanist:wght@400;500;600;700;800",
 ];
 
 /** Loads all selectable Google Fonts once so the editor + previews render them live. */

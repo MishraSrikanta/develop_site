@@ -131,7 +131,7 @@ export default function ViewMode() {
                   <BlockFrame block={block} play>
                     <StyleWrap styleId={(block.props._style as string) || project.theme.style} primary={project.theme.primary} foreground={project.theme.foreground}>
                       <div className="relative">
-                        <Preview props={block.props} theme={block.props._transparent === true ? { ...project.theme, background: "transparent" } : project.theme} slot={slot} nav={navItems} />
+                        <Preview props={block.props} theme={block.props._transparent === true ? { ...project.theme, background: "transparent" } : project.theme} slot={slot} nav={navItems} play />
                         {overlay && <div className="pointer-events-none absolute inset-0 [&>*]:pointer-events-auto">{overlay}</div>}
                       </div>
                     </StyleWrap>

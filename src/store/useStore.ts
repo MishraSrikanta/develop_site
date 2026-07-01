@@ -6,6 +6,7 @@ import type {
   Orientation,
   Page,
   Project,
+  ProjectAsset,
   PropValue,
   SceneConfig,
   SiteMode,
@@ -127,7 +128,14 @@ interface Store {
   createFromTemplate: (tpl: TemplateMeta) => void;
   openProject: (id: string) => void;
   deleteProject: (id: string) => void;
+  deleteProjects: (ids: string[]) => void;
+  deleteAllProjects: () => void;
   renameProject: (id: string, name: string) => void;
+  /* project-wide asset library */
+  addAsset: (asset: { name?: string; url: string; kind?: ProjectAsset["kind"] }) => void;
+  uploadAsset: (file: File) => void;
+  removeAsset: (id: string) => void;
+  renameAsset: (id: string, name: string) => void;
   goDashboard: () => void;
   importProject: (p: Project) => void;
 
@@ -294,6 +302,32 @@ export const useStore = create<Store>((set, get) => {
       set((s) => ({ projects: s.projects.filter((p) => p.id !== id) }));
       persist();
     },
+    deleteProjects: (ids) => {
+      const set2 = new Set(ids);
+      set((s) => ({ projects: s.projects.filter((p) => !set2.has(p.id)) }));
+      persist();
+    },
+    deleteAllProjects: () => {
+      set({ projects: [] });
+      persist();
+    },
+
+    addAsset: ({ name, url, kind }) => {
+      if (!url.trim()) return;
+      const guessKind = (u: string): ProjectAsset["kind"] => (/\.(mp4|webm|mov|m4v)(\?|$)/i.test(u) ? "video" : /\.(png|jpe?g|gif|webp|svg|avif)(\?|$)/i.test(u) ? "image" : "image");
+      mutate((p) => ({ ...p, assets: [{ id: nanoid(6), name: name || url.split("/").pop()?.split("?")[0]?.slice(0, 28) || "asset", kind: kind || guessKind(url), url: url.trim() }, ...(p.assets ?? [])] }));
+    },
+    uploadAsset: (file) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const url = String(reader.result || "");
+        const kind: ProjectAsset["kind"] = file.type.startsWith("video") ? "video" : file.type.startsWith("image") ? "image" : "other";
+        mutate((p) => ({ ...p, assets: [{ id: nanoid(6), name: file.name, kind, url }, ...(p.assets ?? [])] }));
+      };
+      reader.readAsDataURL(file);
+    },
+    removeAsset: (id) => mutate((p) => ({ ...p, assets: (p.assets ?? []).filter((a) => a.id !== id) })),
+    renameAsset: (id, name) => mutate((p) => ({ ...p, assets: (p.assets ?? []).map((a) => (a.id === id ? { ...a, name } : a)) })),
 
     renameProject: (id, name) => {
       set((s) => ({

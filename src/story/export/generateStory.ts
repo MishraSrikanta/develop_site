@@ -1,10 +1,13 @@
 import type { StoryProject } from "../types";
 import { fontStack, textStyle, buttonStyle, buttonLabel } from "../elStyle";
+import { ANIM_CSS, isLoopAnim, isSplitAnim, splitTokens } from "../anim";
 
 export type FileMap = Record<string, string>;
-// Embed a self-contained resolver as source, annotating its single param so the
+// Embed a self-contained resolver as source, annotating each param `: any` so the
 // emitted code satisfies the exported project's strict `noImplicitAny`.
-const emitFn = (fn: (el: any) => any) => fn.toString().replace(/^(\s*function\s+\w+\s*)\(\s*(\w+)\s*\)/, "$1($2: any)");
+const emitFn = (fn: (...a: any[]) => any) =>
+  fn.toString().replace(/^(\s*function\s+\w+\s*)\(([^)]*)\)/, (_m, head, params) =>
+    head + "(" + String(params).split(",").map((p) => p.trim()).filter(Boolean).map((p) => p + ": any").join(", ") + ")");
 export interface StoryAssets { [id: string]: { name: string; url: string } }
 export interface StoryBundle { files: FileMap; models: { path: string; dataUrl: string }[] }
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "story";
@@ -81,15 +84,16 @@ export default function Page() { return <StoryExperience />; }
 `;
 
 function storyExperience(p: StoryProject, objectsOverride: StoryProject["objects"]) {
-  const data = JSON.stringify({ background: p.background, objects: objectsOverride, lights: p.lights, sections: p.sections, ambient: p.ambient, keyLight: p.keyLight, orbit: p.orbit });
+  const data = JSON.stringify({ background: p.background, objects: objectsOverride, lights: p.lights, sections: p.sections, ambient: p.ambient, keyLight: p.keyLight, orbit: p.orbit, scrollProgress: p.scrollProgress, cursor: p.cursor });
   return `"use client";
-import { Component, Suspense, useEffect, useMemo, useRef } from "react";
+import { Component, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Canvas, useFrame, useThree, useLoader } from "@react-three/fiber";
 import { Stars, Environment, useGLTF, MeshReflectorMaterial, OrbitControls } from "@react-three/drei";
 import * as THREE from "three";
 import { RectAreaLightUniformsLib } from "three/examples/jsm/lights/RectAreaLightUniformsLib.js";
 
 const STORY: any = ${data};
+const ANIM_CSS = ${JSON.stringify(ANIM_CSS)};
 const prog = { value: 0 };
 
 const EASE: Record<string, (t: number) => number> = {
@@ -109,9 +113,18 @@ function interpCamera(sections: any[], t: number) {
   return { px: m(a.px, b.px), py: m(a.py, b.py), pz: m(a.pz, b.pz), tx: m(a.tx, b.tx), ty: m(a.ty, b.ty), tz: m(a.tz, b.tz), fov: m(a.fov, b.fov) };
 }
 function veilAt(sections: any[], t: number) {
-  const { segs, total } = segWeights(sections); let acc = 0; let best = { opacity: 0, color: "#000000" };
-  for (let i = 0; i < segs.length; i++){ acc += segs[i]; const boundary = acc/total; const sec = sections[i+1]; if(!sec||!sec.transition||sec.transition==="none") continue; const half = Math.min(0.14, segs[i]/total/2+0.05); const pulse = Math.max(0, 1-Math.abs(t-boundary)/half); if(pulse>best.opacity) best={opacity:pulse*0.92, color: sec.transition==="light"?"#ffffff":sec.transition==="dark"?"#000000":"#0a0a1a"}; }
+  const { segs, total } = segWeights(sections); let acc = 0; let best = { opacity: 0, color: "#000000", type: "none" };
+  for (let i = 0; i < segs.length; i++){ acc += segs[i]; const boundary = acc/total; const sec = sections[i+1]; if(!sec||!sec.transition||sec.transition==="none") continue; const half = Math.min(0.14, segs[i]/total/2+0.05); const pulse = Math.max(0, 1-Math.abs(t-boundary)/half); if(pulse>best.opacity){ const type=sec.transition; const color = type==="light"||type==="flash"?"#ffffff":type==="dark"?"#000000":"#0a0a1a"; best={opacity:pulse, color, type}; } }
   return best;
+}
+function veilStyle(v: any): any {
+  const o = v.opacity; const base: any = { position: "fixed", inset: 0, pointerEvents: "none", zIndex: 6 };
+  if (!o || v.type === "none") return { ...base, opacity: 0 };
+  if (v.type === "glass") return { ...base, opacity: 1, backdropFilter: "blur(" + (o*18).toFixed(1) + "px)", WebkitBackdropFilter: "blur(" + (o*18).toFixed(1) + "px)", background: "rgba(255,255,255," + (o*0.06).toFixed(3) + ")" };
+  if (v.type === "zoom") return { ...base, opacity: 1, backdropFilter: "blur(" + (o*14).toFixed(1) + "px)", WebkitBackdropFilter: "blur(" + (o*14).toFixed(1) + "px)", background: "rgba(0,0,0," + (o*0.45).toFixed(3) + ")", transform: "scale(" + (1+o*0.06).toFixed(3) + ")" };
+  if (v.type === "circle") return { ...base, opacity: 1, background: "radial-gradient(circle at 50% 50%, transparent " + ((1-o)*70).toFixed(1) + "%, " + v.color + " " + ((1-o)*70+30).toFixed(1) + "%)" };
+  if (v.type === "flash") return { ...base, opacity: Math.min(1, o*1.1), background: v.color };
+  return { ...base, opacity: o*0.92, background: v.color };
 }
 function Lights() {
   useEffect(() => { RectAreaLightUniformsLib.init(); }, []);
@@ -129,8 +142,36 @@ function Lights() {
 }
 function Veil() {
   const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => { let raf = 0; const loop = () => { const el = ref.current; if (el) { const v = veilAt(STORY.sections, prog.value); el.style.opacity = String(v.opacity); el.style.background = v.color; } raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf); }, []);
-  return <div ref={ref} style={{ position: "fixed", inset: 0, pointerEvents: "none", opacity: 0, zIndex: 5 }} />;
+  useEffect(() => { let raf = 0; const loop = () => { const el = ref.current; if (el) { const s: any = veilStyle(veilAt(STORY.sections, prog.value)); for (const k in s) (el.style as any)[k] = s[k]; } raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf); }, []);
+  return <div ref={ref} style={{ position: "fixed", inset: 0, pointerEvents: "none", opacity: 0, zIndex: 6 }} />;
+}
+/* scroll-into-view reveal wrapper */
+function Reveal({ el, children }: any) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [inView, setInView] = useState(false);
+  useEffect(() => { const n = ref.current; if (!n) return; const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) setInView(true); }), { threshold: 0.12 }); io.observe(n); return () => io.disconnect(); }, []);
+  const a = el.anim; let cls = ""; const style: any = {};
+  if (a && a !== "none") {
+    if (isLoopAnim(a)) cls = "sa-" + a;
+    else { const dur = el.animSpeed && el.animSpeed > 0 ? 0.8 / el.animSpeed : 0.8; style["--sa-dur"] = dur + "s"; cls = isSplitAnim(a) ? "sa-anim sa-split sa-" + a : "sa-anim sa-" + a; }
+  }
+  return <div ref={ref} className={cls + (inView ? " sa-in" : "")} style={style}>{typeof children === "function" ? children(inView) : children}</div>;
+}
+function Counter({ el, run }: any) {
+  const target = Number(el.value) || 0; const [n, setN] = useState(0);
+  useEffect(() => { if (!run) return; let raf = 0; const t0 = performance.now(); const dur = 1500; const tick = (t: number) => { const k = Math.min(1, (t - t0) / dur); setN(Math.round(target * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf); }, [run, target]);
+  return (<div style={{ textAlign: "center" }}><div style={{ ...textStyle({ ...el, type: "heading" }), margin: 0 }}>{n}{el.suffix || ""}</div>{el.label && <div style={{ color: "#94a3b8", fontSize: "0.95rem", marginTop: 6 }}>{el.label}</div>}</div>);
+}
+function parseList(s: any): string[] { return String(s || "").split(/[\\n,]/).map((x: string) => x.trim()).filter(Boolean); }
+function ProgressBar() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { let raf = 0; const loop = () => { if (ref.current) ref.current.style.width = (prog.value * 100).toFixed(2) + "%"; raf = requestAnimationFrame(loop); }; raf = requestAnimationFrame(loop); return () => cancelAnimationFrame(raf); }, []);
+  return <div ref={ref} className="sa-progress" />;
+}
+function Cursor() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => { const m = (e: MouseEvent) => { if (ref.current) { ref.current.style.left = e.clientX + "px"; ref.current.style.top = e.clientY + "px"; } }; window.addEventListener("mousemove", m); return () => window.removeEventListener("mousemove", m); }, []);
+  return <div ref={ref} className="sa-cursor" />;
 }
 
 /* ---- shaders ---- */
@@ -190,7 +231,7 @@ function Obj({ o }: any) {
   const ref = useRef<THREE.Group>(null);
   useFrame((state,d)=>{ const m=ref.current; if(!m) return; if(o.spin) m.rotation.y+=d*o.spin; m.position.y=o.py+(o.float?Math.sin(state.clock.elapsedTime+o.px)*0.25:0); });
   const isModel = o.shape === "model" && o.modelUrl;
-  return <group ref={ref} position={[o.px,o.py,o.pz]} rotation={[o.rx,o.ry,o.rz]} scale={o.scale}>
+  return <group ref={ref} position={[o.px,o.py,o.pz]} rotation={[o.rx,o.ry,o.rz]} scale={[o.scale*(o.scaleX??1), o.scale*(o.scaleY??1), o.scale*(o.scaleZ??1)]}>
     {isModel ? <Boundary><Suspense fallback={null}><Gltf url={o.modelUrl} /></Suspense></Boundary> : o.shape !== "model" ? <mesh>{GEOM[o.shape] ?? GEOM.box}<Mat o={o} /></mesh> : null}
   </group>;
 }
@@ -226,13 +267,42 @@ ${emitFn(fontStack)}
 ${emitFn(textStyle)}
 ${emitFn(buttonStyle)}
 ${emitFn(buttonLabel)}
+${emitFn(isLoopAnim)}
+${emitFn(isSplitAnim)}
+${emitFn(splitTokens)}
+function ElInner({ el, inView }: any) {
+  switch (el.type) {
+    case "heading":
+    case "text": {
+      const Tag: any = el.type === "heading" ? "h2" : "p";
+      if (isSplitAnim(el.anim)) return <Tag style={textStyle(el)}>{splitTokens(el.text, el.anim).map((t: string, i: number) => <span key={i} className="sa-tok" style={{ ["--i" as any]: i }}>{t}</span>)}</Tag>;
+      return <Tag style={textStyle(el)}>{el.text}</Tag>;
+    }
+    case "image": return <img src={el.src} alt="" style={{ display:"block", width:Number(el.size)||320, maxWidth:"70vw", borderRadius:14, boxShadow:"0 20px 60px -20px rgba(0,0,0,.6)" }} />;
+    case "button": return el.href ? <a href={el.href} target={el.newTab?"_blank":undefined} rel={el.newTab?"noreferrer":undefined} style={buttonStyle(el)}>{buttonLabel(el)}</a> : <button type="button" style={buttonStyle(el)}>{buttonLabel(el)}</button>;
+    case "stat": return <Counter el={el} run={inView} />;
+    case "divider": {
+      if (el.variant==="dots") return <div style={{ width:"100%", textAlign:"center", color:el.color||"#475569", letterSpacing:"0.6em", fontSize:12 }}>● ● ●</div>;
+      const bg = el.variant==="gradient" ? "linear-gradient(90deg,transparent,"+(el.color||"#475569")+",transparent)" : (el.color||"#475569");
+      return <div style={{ width:"100%", height:2, background:bg, borderRadius:2 }} />;
+    }
+    case "marquee": {
+      const items = parseList(el.items);
+      const mask = el.blurEdges ? "linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)" : "none";
+      const row = (key: string) => <div className="sa-marquee-track" key={key} aria-hidden={key==="b"}>{items.map((it: string, i: number) => <span key={i} style={{ ...textStyle({ ...el, type:"heading", design:"plain" }), fontSize:undefined, whiteSpace:"nowrap" }}>{it}</span>)}</div>;
+      return <div className={"sa-marquee "+(el.variant==="rtl"?"sa-rev":"")} style={{ width:"100%", ["--sa-mask" as any]:mask, fontSize:textStyle(el).fontSize }}>{row("a")}{row("b")}</div>;
+    }
+    case "gallery": {
+      const imgs = parseList(el.items); const v = el.variant||"grid";
+      const cls = v==="masonry"?"sa-gal sa-gal-masonry sa-hoverzoom":v==="strip"?"sa-gal sa-gal-strip sa-hoverzoom":"sa-gal sa-gal-grid sa-hoverzoom";
+      return <div className={cls} style={{ width:"100%", ["--sa-cols" as any]:3 }}>{imgs.map((src: string, i: number) => <img key={i} src={src} alt="" loading="lazy" />)}</div>;
+    }
+    default: return null;
+  }
+}
 function El({ el }: any) {
-  const pos: any = { position:"absolute", left: el.x+"%", top: el.y+"%", transform:"translate(-50%,-50%)" };
-  if(el.type==="heading") return <h2 style={{...pos, ...textStyle(el)}}>{el.text}</h2>;
-  if(el.type==="text") return <p style={{...pos, ...textStyle(el)}}>{el.text}</p>;
-  if(el.type==="image") return <img src={el.src} alt="" style={{...pos, width:Number(el.size)||320, maxWidth:"70vw", borderRadius:14}} />;
-  if(el.href) return <a href={el.href} target={el.newTab?"_blank":undefined} rel={el.newTab?"noreferrer":undefined} style={{...pos, ...buttonStyle(el)}}>{buttonLabel(el)}</a>;
-  return <button type="button" style={{...pos, ...buttonStyle(el)}}>{buttonLabel(el)}</button>;
+  const pos: any = { position:"absolute", left: el.x+"%", top: el.y+"%", transform:"translate(-50%,-50%)", width: el.boxW?el.boxW+"%":undefined, display:"flex", justifyContent:"center" };
+  return <div style={pos}><Reveal el={el}>{(inView: boolean) => <ElInner el={el} inView={inView} />}</Reveal></div>;
 }
 function Overlay({ s }: any) {
   const o = s.overlay;
@@ -258,6 +328,9 @@ export default function StoryExperience() {
   useEffect(() => { onScroll(); }, []);
   return (
     <div style={{ position: "fixed", inset: 0, background: STORY.background.colorA }}>
+      <style dangerouslySetInnerHTML={{ __html: ANIM_CSS }} />
+      {STORY.scrollProgress && <ProgressBar />}
+      {STORY.cursor === "spotlight" && <Cursor />}
       <div style={{ position: "fixed", inset: 0, pointerEvents: STORY.orbit ? "auto" : "none" }}>
         <Canvas camera={{ position: [0, 0, 8], fov: 50 }} dpr={[1, 1.8]} gl={{ antialias: true }}>
           <ambientLight intensity={STORY.ambient} />

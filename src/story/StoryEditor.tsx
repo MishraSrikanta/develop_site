@@ -5,9 +5,12 @@ import {
 import clsx from "clsx";
 import { useStory } from "./store";
 import { ASSET_MODELS } from "./assets";
-import { SCENE_PRESETS } from "./presets";
-import StoryCanvas, { OverlayCard, ElementView } from "./StoryCanvas";
+import { SCENE_PRESETS, SCENE_JOURNEYS } from "./presets";
+import StoryCanvas, { OverlayCard, ElementView, AnimStyles } from "./StoryCanvas";
 import { EL_FONTS, EL_WEIGHTS, EL_TRANSFORMS, EL_ALIGNS, TEXT_DESIGNS, BTN_DESIGNS } from "./elStyle";
+import { EL_ANIMS } from "./anim";
+import { SECTION_TEMPLATES } from "./templates";
+import { SCENE_LIBRARY } from "./sceneLibrary";
 import type { LightType } from "./types";
 import StoryPreview from "./StoryPreview";
 import StoryExportModal from "./StoryExportModal";
@@ -153,13 +156,16 @@ function LeftPanel({ tab, curIdx }: { tab: string; curIdx: number }) {
   const selectObject = useStory((s) => s.selectObject);
   const selectedObjectId = useStory((s) => s.selectedObjectId);
   const addSection = useStory((s) => s.addSection);
+  const addTemplate = useStory((s) => s.addTemplate);
   const removeSection = useStory((s) => s.removeSection);
   const setCurrentSection = useStory((s) => s.setCurrentSection);
   const patchBackground = useStory((s) => s.patchBackground);
   const patchProject = useStory((s) => s.patchProject);
   const applyPreset = useStory((s) => s.applyPreset);
+  const composeScenesTop = useStory((s) => s.composeScenes);
   const ask = useStory((s) => s.ask);
   const importModel = useStory((s) => s.importModel);
+  const loadSceneAsset = useStory((s) => s.loadSceneAsset);
   const addLight = useStory((s) => s.addLight);
   const addLightPreset = useStory((s) => s.addLightPreset);
   const removeLight = useStory((s) => s.removeLight);
@@ -170,16 +176,55 @@ function LeftPanel({ tab, curIdx }: { tab: string; curIdx: number }) {
     <div className="hidden w-60 flex-col overflow-y-auto scroll-thin border-r border-ink-700/70 bg-ink-900 sm:flex">
       {tab === "scenes" && (
         <Section title="Inbuilt Scenes">
-          <div className="grid grid-cols-2 gap-1.5">
-            {SCENE_PRESETS.map((s) => (
-              <button key={s.id} onClick={() => ask(`Replace the current scene with the “${s.name}” preset? This clears your current objects, lights and sections.`, () => applyPreset(s.id))} className="rounded-lg border border-ink-700 bg-ink-850 px-2 py-2.5 text-[11px] text-slate-300 hover:border-brand/60">
-                <div className="text-base leading-none">{s.emoji}</div>{s.name}
-              </button>
-            ))}
-          </div>
+          {[...new Set(SCENE_PRESETS.map((s) => s.group))].map((group) => (
+            <div key={group} className="mb-2">
+              <div className="field-label mb-1">{group}</div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {SCENE_PRESETS.filter((s) => s.group === group).map((s) => (
+                  <button key={s.id} onClick={() => ask(`Replace the current scene with the “${s.name}” preset? This clears your current objects, lights and sections.`, () => applyPreset(s.id))} className="rounded-lg border border-ink-700 bg-ink-850 px-2 py-2.5 text-[11px] text-slate-300 hover:border-brand/60">
+                    <div className="text-base leading-none">{s.emoji}</div>{s.name}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
           <p className="mt-1 text-[10px] text-slate-500">Presets replace the current background, objects, lights & sections.</p>
         </Section>
       )}
+      {tab === "scenes" && (
+        <Section title="Story Journeys ✨">
+          <p className="mb-1.5 text-[10px] leading-relaxed text-slate-500">One-click cinematic sequences — scroll from one scene into the next with built-in transitions.</p>
+          <div className="space-y-1">
+            {SCENE_JOURNEYS.map((j) => (
+              <button key={j.id} onClick={() => ask(`Build the “${j.name}” journey (${j.scenes.length} scenes)? This replaces the current scene, objects, lights & sections.`, () => composeScenesTop(j.scenes))} className="flex w-full items-center gap-2 rounded-lg border border-ink-700 bg-ink-850 px-2.5 py-2 text-left text-[12px] text-slate-300 hover:border-brand/60">
+                <span className="text-base leading-none">{j.emoji}</span>
+                <span className="min-w-0"><span className="block truncate font-medium text-slate-200">{j.name}</span><span className="text-[9px] text-slate-500">{j.scenes.length} scenes</span></span>
+              </button>
+            ))}
+          </div>
+        </Section>
+      )}
+      {tab === "scenes" && (
+        <Section title="Scene Library (GLB)">
+          {SCENE_LIBRARY.length === 0 ? (
+            <p className="text-[11px] leading-relaxed text-slate-500">
+              Drop <b className="text-slate-300">.glb / .gltf</b> files into <b className="text-slate-300">src/story/scenes/</b> and they appear here automatically. Selecting one loads it into the scene and bundles it into the export.
+            </p>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 gap-1.5">
+                {SCENE_LIBRARY.map((sc) => (
+                  <button key={sc.id} onClick={() => loadSceneAsset(sc)} className="flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-850 px-2 py-2 text-left text-[11px] text-slate-300 hover:border-brand/60">
+                    <Boxes size={13} className="shrink-0 text-brand-400" /><span className="truncate">{sc.name}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-1 text-[10px] text-slate-500">Loaded models are added to the scene & bundled into the exported app's <b className="text-slate-400">/public/models</b>.</p>
+            </>
+          )}
+        </Section>
+      )}
+      {tab === "scenes" && <SceneJourney />}
       {tab === "scenes" && (
         <Section title="Story Sections" action={<button onClick={addSection} className="text-brand-400 hover:text-brand"><Plus size={15} /></button>}>
           {project.sections.map((s, i) => (
@@ -189,6 +234,19 @@ function LeftPanel({ tab, curIdx }: { tab: string; curIdx: number }) {
             </div>
           ))}
           <p className="px-1 pt-2 text-[11px] text-slate-500">Each section is a scroll point with its own camera keyframe + overlay. Edit them on the right.</p>
+        </Section>
+      )}
+      {tab === "scenes" && (
+        <Section title="Section Library">
+          <p className="mb-1.5 text-[10px] text-slate-500">Insert a ready-made section — heading, layout, animations & a stepped camera, all editable.</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {SECTION_TEMPLATES.map((t) => (
+              <button key={t.id} onClick={() => addTemplate(t.id)} className="rounded-lg border border-ink-700 bg-ink-850 px-2 py-2 text-left text-[11px] text-slate-300 hover:border-brand/60">
+                <div className="truncate font-medium text-slate-200">{t.label}</div>
+                <div className="text-[9px] text-slate-500">{t.group}</div>
+              </button>
+            ))}
+          </div>
         </Section>
       )}
 
@@ -250,6 +308,10 @@ function LeftPanel({ tab, curIdx }: { tab: string; curIdx: number }) {
           <div className="mt-2 h-px bg-ink-700/70" />
           <Toggle label="Orbit controls (free look)" on={project.orbit} onClick={() => patchProject({ orbit: !project.orbit })} />
           <p className="text-[10px] text-slate-500">When on, the viewer can orbit/zoom the scene freely and the scroll-driven camera is disabled.</p>
+          <div className="mt-2 h-px bg-ink-700/70" />
+          <div className="field-label mt-1">Interactions</div>
+          <Toggle label="Scroll progress bar" on={!!project.scrollProgress} onClick={() => patchProject({ scrollProgress: !project.scrollProgress })} />
+          <Toggle label="Cursor spotlight" on={project.cursor === "spotlight"} onClick={() => patchProject({ cursor: project.cursor === "spotlight" ? "none" : "spotlight" })} />
         </Section>
       )}
 
@@ -292,6 +354,7 @@ function EditorElements({ section }: { section: { id: string; elements: any[] } 
   const layer = useRef<HTMLDivElement>(null);
   return (
     <div ref={layer} className="absolute inset-0">
+      <AnimStyles />
       {section.elements.map((el) => {
         const drag = (e: React.PointerEvent) => {
           e.stopPropagation();
@@ -306,8 +369,8 @@ function EditorElements({ section }: { section: { id: string; elements: any[] } 
           window.addEventListener("pointerup", up);
         };
         return (
-          <div key={el.id} onPointerDown={drag} className={clsx("cursor-move", selectedElId === el.id && "outline outline-2 outline-brand")} style={{ position: "absolute", left: `${el.x}%`, top: `${el.y}%`, transform: "translate(-50%,-50%)" }}>
-            <ElementView el={el} />
+          <div key={el.id} onPointerDown={drag} className={clsx("cursor-move", selectedElId === el.id && "outline outline-2 outline-brand")} style={{ position: "absolute", left: `${el.x}%`, top: `${el.y}%`, transform: "translate(-50%,-50%)", width: el.boxW ? `${el.boxW}%` : undefined, display: "flex", justifyContent: "center" }}>
+            <ElementView el={el} reveal={false} />
           </div>
         );
       })}
@@ -388,6 +451,41 @@ function Inspector({ curIdx }: { curIdx: number }) {
               <Field label="Image URL"><input className="input" value={el.src} onChange={(e) => patchElement(sec.id, el.id, { src: e.target.value })} /></Field>
               <Slider label={`Width ${el.size}px`} min={80} max={900} step={10} value={Number(el.size) || 320} onChange={(v) => patchElement(sec.id, el.id, { size: String(v) })} />
             </>
+          ) : el.type === "divider" ? (
+            <>
+              <Field label="Style"><select className="input" value={el.variant ?? "gradient"} onChange={(e) => patchElement(sec.id, el.id, { variant: e.target.value })}>{["line", "gradient", "dots"].map((v) => <option key={v}>{v}</option>)}</select></Field>
+              <Field label="Color"><ColorRow value={el.color} onChange={(v) => patchElement(sec.id, el.id, { color: v })} /></Field>
+              <Slider label={`Width ${el.boxW ?? 40}%`} min={10} max={100} step={5} value={el.boxW ?? 40} onChange={(v) => patchElement(sec.id, el.id, { boxW: v })} />
+            </>
+          ) : el.type === "gallery" ? (
+            <>
+              <Field label="Image URLs (one per line)"><textarea rows={5} className="input" value={el.items ?? ""} onChange={(e) => patchElement(sec.id, el.id, { items: e.target.value })} /></Field>
+              <Field label="Layout"><select className="input" value={el.variant ?? "grid"} onChange={(e) => patchElement(sec.id, el.id, { variant: e.target.value })}>{["grid", "masonry", "strip"].map((v) => <option key={v}>{v}</option>)}</select></Field>
+              <Slider label={`Width ${el.boxW ?? 70}%`} min={30} max={100} step={5} value={el.boxW ?? 70} onChange={(v) => patchElement(sec.id, el.id, { boxW: v })} />
+            </>
+          ) : el.type === "marquee" ? (
+            <>
+              <Field label="Items (comma or newline)"><textarea rows={3} className="input" value={el.items ?? ""} onChange={(e) => patchElement(sec.id, el.id, { items: e.target.value })} /></Field>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Direction"><select className="input" value={el.variant ?? "ltr"} onChange={(e) => patchElement(sec.id, el.id, { variant: e.target.value })}>{["ltr", "rtl"].map((v) => <option key={v}>{v === "ltr" ? "Left ←" : "Right →"}</option>)}</select></Field>
+                <Field label="Size"><select className="input" value={el.size} onChange={(e) => patchElement(sec.id, el.id, { size: e.target.value })}>{["md", "lg", "xl", "2xl", "3xl"].map((s) => <option key={s}>{s}</option>)}</select></Field>
+                <Field label="Font"><select className="input" value={el.font ?? "sans"} onChange={(e) => patchElement(sec.id, el.id, { font: e.target.value })}>{EL_FONTS.map((f) => <option key={f.id} value={f.id}>{f.label}</option>)}</select></Field>
+                <Field label="Weight"><select className="input" value={el.weight ?? "700"} onChange={(e) => patchElement(sec.id, el.id, { weight: e.target.value })}>{EL_WEIGHTS.map((w) => <option key={w.id} value={w.id}>{w.label}</option>)}</select></Field>
+              </div>
+              <Field label="Color"><ColorRow value={el.color} onChange={(v) => patchElement(sec.id, el.id, { color: v })} /></Field>
+              <Slider label={`Width ${el.boxW ?? 90}%`} min={40} max={100} step={5} value={el.boxW ?? 90} onChange={(v) => patchElement(sec.id, el.id, { boxW: v })} />
+              <Toggle label="Blur edges" on={!!el.blurEdges} onClick={() => patchElement(sec.id, el.id, { blurEdges: !el.blurEdges })} />
+            </>
+          ) : el.type === "stat" ? (
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <Field label="Number"><input type="number" className="input" value={el.value ?? 0} onChange={(e) => patchElement(sec.id, el.id, { value: Number(e.target.value) })} /></Field>
+                <Field label="Suffix"><input className="input" placeholder="% + k" value={el.suffix ?? ""} onChange={(e) => patchElement(sec.id, el.id, { suffix: e.target.value })} /></Field>
+              </div>
+              <Field label="Label"><input className="input" value={el.label ?? ""} onChange={(e) => patchElement(sec.id, el.id, { label: e.target.value })} /></Field>
+              <Field label="Size"><select className="input" value={el.size} onChange={(e) => patchElement(sec.id, el.id, { size: e.target.value })}>{["2xl", "3xl", "4xl", "5xl", "6xl"].map((s) => <option key={s}>{s}</option>)}</select></Field>
+              <Field label="Color"><ColorRow value={el.color} onChange={(v) => patchElement(sec.id, el.id, { color: v })} /></Field>
+            </>
           ) : (
             <>
               <Field label="Text"><textarea rows={2} className="input" value={el.text} onChange={(e) => patchElement(sec.id, el.id, { text: e.target.value })} /></Field>
@@ -423,6 +521,15 @@ function Inspector({ curIdx }: { curIdx: number }) {
               )}
             </>
           )}
+
+          {el.type !== "divider" && (
+            <>
+              <div className="field-label mt-1">Animation</div>
+              <Field label="Effect"><select className="input" value={el.anim ?? "none"} onChange={(e) => patchElement(sec.id, el.id, { anim: e.target.value })}>{EL_ANIMS.map((a) => <option key={a.id} value={a.id}>{a.label}</option>)}</select></Field>
+              <Slider label={`Speed ${(el.animSpeed ?? 1).toFixed(1)}×`} min={0.3} max={3} step={0.1} value={el.animSpeed ?? 1} onChange={(v) => patchElement(sec.id, el.id, { animSpeed: v })} />
+            </>
+          )}
+
           <div className="grid grid-cols-2 gap-2">
             <Slider label={`X ${el.x.toFixed(0)}%`} min={0} max={100} step={1} value={el.x} onChange={(v) => patchElement(sec.id, el.id, { x: v })} />
             <Slider label={`Y ${el.y.toFixed(0)}%`} min={0} max={100} step={1} value={el.y} onChange={(v) => patchElement(sec.id, el.id, { y: v })} />
@@ -445,6 +552,11 @@ function Inspector({ curIdx }: { curIdx: number }) {
             <Field label="Color"><ColorRow value={obj.color} onChange={(v) => patchObject(obj.id, { color: v })} /></Field>
           )}
           <Slider label={`Scale ${obj.scale.toFixed(2)}`} min={0.1} max={5} step={0.05} value={obj.scale} onChange={(v) => patchObject(obj.id, { scale: v })} />
+          <Vec3 label="Stretch (per-axis)" items={[
+            { l: "X", v: obj.scaleX ?? 1, min: 0.05, max: 30, step: 0.05, on: (v) => patchObject(obj.id, { scaleX: v }) },
+            { l: "Y", v: obj.scaleY ?? 1, min: 0.05, max: 30, step: 0.05, on: (v) => patchObject(obj.id, { scaleY: v }) },
+            { l: "Z", v: obj.scaleZ ?? 1, min: 0.05, max: 30, step: 0.05, on: (v) => patchObject(obj.id, { scaleZ: v }) },
+          ]} />
           <Vec3 label="Position" items={[
             { l: "X", v: obj.px, min: -20, max: 20, step: 0.1, on: (v) => patchObject(obj.id, { px: v }) },
             { l: "Y", v: obj.py, min: -20, max: 20, step: 0.1, on: (v) => patchObject(obj.id, { py: v }) },
@@ -464,7 +576,7 @@ function Inspector({ curIdx }: { curIdx: number }) {
         <Section title={`Section ${curIdx + 1}: Camera & Overlay`}>
           <Field label="Name"><input className="input" value={sec.name} onChange={(e) => patchSection(sec.id, { name: e.target.value })} /></Field>
           <Slider label={`Scroll length ${(sec.dur ?? 1).toFixed(1)}×`} min={0.3} max={5} step={0.1} value={sec.dur ?? 1} onChange={(v) => patchSection(sec.id, { dur: v })} />
-          <Field label="Transition in"><select className="input" value={sec.transition ?? "none"} onChange={(e) => patchSection(sec.id, { transition: e.target.value })}>{["none", "fade", "dark", "light"].map((s) => <option key={s}>{s}</option>)}</select></Field>
+          <Field label="Transition in"><select className="input" value={sec.transition ?? "none"} onChange={(e) => patchSection(sec.id, { transition: e.target.value })}>{["none", "fade", "dark", "light", "flash", "circle", "glass", "zoom"].map((s) => <option key={s}>{s}</option>)}</select></Field>
           <div className="field-label mt-1">Camera keyframe</div>
           <Vec3 label="Position" items={[
             { l: "X", v: sec.camera.px, min: -50, max: 50, step: 0.1, on: (v) => patchCamera(sec.id, { px: v }) },
@@ -491,6 +603,41 @@ function Inspector({ curIdx }: { curIdx: number }) {
   );
 }
 
+/** Pick several scenes (in order) → build one scroll-driven journey through them. */
+function SceneJourney() {
+  const composeScenes = useStory((s) => s.composeScenes);
+  const ask = useStory((s) => s.ask);
+  const [order, setOrder] = useState<string[]>([]);
+  const toggle = (id: string) => setOrder((o) => (o.includes(id) ? o.filter((x) => x !== id) : [...o, id]));
+  return (
+    <Section title="Scene Journey (scroll)">
+      <p className="mb-2 text-[10px] leading-relaxed text-slate-500">
+        Pick scenes in order — they're chained into a single story so the viewer <b className="text-slate-300">scrolls from one scene to the next</b>, with a transition + fog covering each change. Edit each section's transition / overlay afterwards.
+      </p>
+      <div className="space-y-1">
+        {SCENE_PRESETS.map((sc) => {
+          const idx = order.indexOf(sc.id);
+          const sel = idx >= 0;
+          return (
+            <button key={sc.id} onClick={() => toggle(sc.id)} className={clsx("flex w-full items-center justify-between rounded-lg border px-2.5 py-2 text-[12px]", sel ? "border-brand bg-brand/10 text-white" : "border-ink-700 bg-ink-850 text-slate-300 hover:border-brand/50")}>
+              <span className="flex items-center gap-2"><span>{sc.emoji}</span>{sc.name}</span>
+              {sel && <span className="grid h-5 w-5 place-items-center rounded-full bg-brand text-[10px] font-bold text-white">{idx + 1}</span>}
+            </button>
+          );
+        })}
+      </div>
+      <button
+        disabled={order.length < 2}
+        onClick={() => ask(`Build a scrolling journey through ${order.length} scenes? This replaces the current scene, objects, lights & sections.`, () => { composeScenes(order); setOrder([]); })}
+        className="mt-2 w-full rounded-lg bg-brand px-3 py-2 text-sm font-semibold text-white enabled:hover:bg-brand-600 disabled:opacity-40"
+      >
+        Build journey ({order.length})
+      </button>
+      {order.length === 1 && <p className="mt-1 text-[10px] text-amber-400/80">Pick at least 2 scenes to chain them.</p>}
+    </Section>
+  );
+}
+
 function ElementsManager({ section }: { section: { id: string; elements: any[] } }) {
   const addElement = useStory((s) => s.addElement);
   const removeElement = useStory((s) => s.removeElement);
@@ -499,7 +646,7 @@ function ElementsManager({ section }: { section: { id: string; elements: any[] }
     <div className="mt-2 rounded-lg border border-ink-700 bg-ink-850 p-2.5">
       <div className="field-label mb-1.5">Add element</div>
       <div className="grid grid-cols-4 gap-1">
-        {(["heading", "text", "image", "button"] as const).map((tp) => (
+        {(["heading", "text", "image", "button", "marquee", "stat", "gallery", "divider"] as const).map((tp) => (
           <button key={tp} onClick={() => addElement(section.id, tp)} className="rounded-md border border-ink-700 bg-ink-900 px-1 py-1.5 text-[10px] capitalize text-slate-300 hover:border-brand/60">{tp}</button>
         ))}
       </div>

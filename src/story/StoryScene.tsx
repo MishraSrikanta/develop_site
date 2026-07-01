@@ -46,11 +46,11 @@ export function interpCamera(sections: StorySection[], t: number): CameraKey {
   return { px: m(a.px, b.px), py: m(a.py, b.py), pz: m(a.pz, b.pz), tx: m(a.tx, b.tx), ty: m(a.ty, b.ty), tz: m(a.tz, b.tz), fov: m(a.fov, b.fov) };
 }
 
-/** Transition veil (fade/dark/light) opacity + color at scroll position t. */
-export function veilAt(sections: StorySection[], t: number): { opacity: number; color: string } {
+/** Transition veil pulse at scroll position t: which transition is active and how strong. */
+export function veilAt(sections: StorySection[], t: number): { opacity: number; color: string; type: string } {
   const { segs, total } = segWeights(sections);
   let acc = 0;
-  let best = { opacity: 0, color: "#000000" };
+  let best = { opacity: 0, color: "#000000", type: "none" };
   for (let i = 0; i < segs.length; i++) {
     acc += segs[i];
     const boundary = acc / total;
@@ -58,9 +58,25 @@ export function veilAt(sections: StorySection[], t: number): { opacity: number; 
     if (!sec || !sec.transition || sec.transition === "none") continue;
     const half = Math.min(0.14, segs[i] / total / 2 + 0.05);
     const pulse = Math.max(0, 1 - Math.abs(t - boundary) / half);
-    if (pulse > best.opacity) best = { opacity: pulse * 0.92, color: sec.transition === "light" ? "#ffffff" : sec.transition === "dark" ? "#000000" : "#0a0a1a" };
+    if (pulse > best.opacity) {
+      const type = sec.transition;
+      const color = type === "light" || type === "flash" ? "#ffffff" : type === "dark" ? "#000000" : "#0a0a1a";
+      best = { opacity: pulse, color, type };
+    }
   }
   return best;
+}
+
+/** Resolve the veil overlay CSS for a given pulse. SELF-CONTAINED (embedded in export). */
+export function veilStyle(v: { opacity: number; color: string; type: string }): any {
+  var o = v.opacity;
+  var base: any = { position: "fixed", inset: 0, pointerEvents: "none", zIndex: 85 };
+  if (!o || v.type === "none") return { ...base, opacity: 0 };
+  if (v.type === "glass") return { ...base, opacity: 1, backdropFilter: "blur(" + (o * 18).toFixed(1) + "px)", WebkitBackdropFilter: "blur(" + (o * 18).toFixed(1) + "px)", background: "rgba(255,255,255," + (o * 0.06).toFixed(3) + ")" };
+  if (v.type === "zoom") return { ...base, opacity: 1, backdropFilter: "blur(" + (o * 14).toFixed(1) + "px)", WebkitBackdropFilter: "blur(" + (o * 14).toFixed(1) + "px)", background: "rgba(0,0,0," + (o * 0.45).toFixed(3) + ")", transform: "scale(" + (1 + o * 0.06).toFixed(3) + ")" };
+  if (v.type === "circle") return { ...base, opacity: 1, background: "radial-gradient(circle at 50% 50%, transparent " + ((1 - o) * 70).toFixed(1) + "%, " + v.color + " " + ((1 - o) * 70 + 30).toFixed(1) + "%)" };
+  if (v.type === "flash") return { ...base, opacity: Math.min(1, o * 1.1), background: v.color };
+  return { ...base, opacity: o * 0.92, background: v.color };
 }
 
 /* ---------- shader background presets (shared with the 2D builder) ---------- */
@@ -171,7 +187,7 @@ function Obj({ o }: { o: SceneObject }) {
   });
   const url = o.shape === "model" ? (o.assetId ? assets[o.assetId]?.url : o.modelUrl) : "";
   return (
-    <group ref={ref} position={[o.px, o.py, o.pz]} rotation={[o.rx, o.ry, o.rz]} scale={o.scale}>
+    <group ref={ref} position={[o.px, o.py, o.pz]} rotation={[o.rx, o.ry, o.rz]} scale={[o.scale * (o.scaleX ?? 1), o.scale * (o.scaleY ?? 1), o.scale * (o.scaleZ ?? 1)]}>
       {o.shape === "model" && url ? (
         <Boundary><Suspense fallback={null}><Gltf url={url} /></Suspense></Boundary>
       ) : o.shape !== "model" ? (

@@ -22,6 +22,12 @@ export const ANIM_VARIANTS: Record<string, AnimVariant> = {
   "blur-in": { label: "Blur Reveal", initial: { opacity: 0, filter: "blur(14px)" }, animate: { opacity: 1, filter: "blur(0px)" } },
   "rotate-in": { label: "Rotate In", initial: { opacity: 0, rotate: -8, scale: 0.95 }, animate: { opacity: 1, rotate: 0, scale: 1 } },
   "flip-up": { label: "Flip Up", initial: { opacity: 0, rotateX: 50 }, animate: { opacity: 1, rotateX: 0 } },
+  "flip-down": { label: "Flip Down", initial: { opacity: 0, rotateX: -50 }, animate: { opacity: 1, rotateX: 0 } },
+  "skew-in": { label: "Skew In", initial: { opacity: 0, skewX: 12, x: 40 }, animate: { opacity: 1, skewX: 0, x: 0 } },
+  "roll-in": { label: "Roll In", initial: { opacity: 0, rotate: -90, x: -60 }, animate: { opacity: 1, rotate: 0, x: 0 } },
+  "swing-in": { label: "Swing In", initial: { opacity: 0, rotate: 7, y: -34 }, animate: { opacity: 1, rotate: 0, y: 0 } },
+  expand: { label: "Expand", initial: { opacity: 0, scaleX: 0.6 }, animate: { opacity: 1, scaleX: 1 } },
+  "blur-up": { label: "Blur Up", initial: { opacity: 0, y: 40, filter: "blur(12px)" }, animate: { opacity: 1, y: 0, filter: "blur(0px)" } },
 };
 
 export const HOVER_VARIANTS: Record<string, { label: string; props: Record<string, any> }> = {
@@ -30,8 +36,12 @@ export const HOVER_VARIANTS: Record<string, { label: string; props: Record<strin
   "zoom-sm": { label: "Zoom (subtle)", props: { scale: 1.02 } },
   glow: { label: "Glow", props: { boxShadow: "0 24px 70px -12px rgba(99,102,241,0.65)" } },
   tilt: { label: "Tilt", props: { rotate: 2, scale: 1.03 } },
+  "tilt-3d": { label: "Tilt 3D", props: { rotateX: 8, rotateY: -8, scale: 1.03 } },
   rotate: { label: "Rotate", props: { rotate: 4 } },
   "push-down": { label: "Push", props: { y: 4, scale: 0.98 } },
+  expand: { label: "Expand", props: { scale: 1.08 } },
+  float: { label: "Float", props: { y: -12 } },
+  shrink: { label: "Shrink", props: { scale: 0.96 } },
 };
 
 /** Scroll-driven behaviours. "scrub-*" are 2-way (animate down AND back up). */

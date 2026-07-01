@@ -77,8 +77,18 @@ export interface Project {
   };
   /** page-level 3D/shader background (behind all sections) */
   scene?: SceneConfig;
+  /** project-wide asset library (images/videos) usable in any image field */
+  assets?: ProjectAsset[];
   createdAt: number;
   updatedAt: number;
+}
+
+export interface ProjectAsset {
+  id: string;
+  name: string;
+  kind: "image" | "video" | "other";
+  /** external URL, local/public path, or a data: URL (uploaded file) */
+  url: string;
 }
 
 /* ---------- Section registry types ---------- */
@@ -130,7 +140,7 @@ export interface SectionDef {
   defaults: Record<string, PropValue>;
   fields: FieldDef[];
   /** live preview component used inside the builder canvas */
-  Preview: React.FC<{ props: Record<string, PropValue>; theme: ThemeTokens; slot?: React.ReactNode; nav?: NavItem[] }>;
+  Preview: React.FC<{ props: Record<string, PropValue>; theme: ThemeTokens; slot?: React.ReactNode; nav?: NavItem[]; play?: boolean }>;
   /**
    * Emits the exported React/TSX source for this block instance.
    * `slot` is the already-rendered children JSX string for slot sections.

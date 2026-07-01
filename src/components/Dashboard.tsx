@@ -15,11 +15,17 @@ import {
   Settings,
   ChevronDown,
   Film,
+  CheckSquare,
+  Square,
+  ListChecks,
 } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStory } from "@/story/store";
 import { TEMPLATES } from "@/data/templates";
+import ConfirmDialog, { type ConfirmDialogProps } from "@/components/ui/ConfirmDialog";
 import type { SiteMode } from "@/types";
+
+type Ask = Omit<ConfirmDialogProps, "open" | "onCancel">;
 
 function timeAgo(ts: number) {
   const s = Math.floor((Date.now() - ts) / 1000);
@@ -35,10 +41,23 @@ export default function Dashboard() {
   const createFromTemplate = useStore((s) => s.createFromTemplate);
   const openProject = useStore((s) => s.openProject);
   const deleteProject = useStore((s) => s.deleteProject);
+  const deleteProjects = useStore((s) => s.deleteProjects);
+  const deleteAllProjects = useStore((s) => s.deleteAllProjects);
   const [name, setName] = useState("Untitled Site");
   const [heading, setHeading] = useState("");
   const [image, setImage] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const [selecting, setSelecting] = useState(false);
+  const [selected, setSelected] = useState<Set<string>>(new Set());
+  const [ask, setAsk] = useState<Ask | null>(null);
+
+  const toggleSel = (id: string) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  const exitSelect = () => { setSelecting(false); setSelected(new Set()); };
 
   const start = (mode: SiteMode) =>
     createProject(name.trim() || "Untitled Site", mode, true, { heading: heading.trim(), image: image.trim() });
@@ -205,7 +224,55 @@ export default function Dashboard() {
 
         {/* Recent projects */}
         <section className="mt-12 pb-16">
-          <SectionHead title="Recent Projects" hint={`${projects.length} saved locally`} />
+          <SectionHead
+            title="Recent Projects"
+            hint={`${projects.length} saved locally`}
+            action={
+              projects.length > 0 ? (
+                <div className="flex items-center gap-2 text-xs">
+                  {selecting ? (
+                    <>
+                      <span className="text-slate-500">{selected.size} selected</span>
+                      <button
+                        disabled={selected.size === 0}
+                        onClick={() =>
+                          setAsk({
+                            title: `Delete ${selected.size} project${selected.size > 1 ? "s" : ""}?`,
+                            message: "The selected projects will be permanently removed from this browser. This can't be undone.",
+                            confirmLabel: "Delete selected",
+                            onConfirm: () => { deleteProjects([...selected]); exitSelect(); setAsk(null); },
+                          })
+                        }
+                        className="rounded-lg bg-red-500/90 px-3 py-1.5 font-medium text-white enabled:hover:bg-red-600 disabled:opacity-40"
+                      >
+                        <Trash2 size={13} className="mr-1 inline" /> Delete selected
+                      </button>
+                      <button onClick={exitSelect} className="rounded-lg bg-ink-800 px-3 py-1.5 font-medium text-slate-300 hover:bg-ink-700">Cancel</button>
+                    </>
+                  ) : (
+                    <>
+                      <button onClick={() => setSelecting(true)} className="flex items-center gap-1.5 rounded-lg bg-ink-800 px-3 py-1.5 font-medium text-slate-300 hover:bg-ink-700">
+                        <ListChecks size={14} /> Select
+                      </button>
+                      <button
+                        onClick={() =>
+                          setAsk({
+                            title: "Delete all projects?",
+                            message: `All ${projects.length} saved project${projects.length > 1 ? "s" : ""} will be permanently removed from this browser. This can't be undone.`,
+                            confirmLabel: "Delete all",
+                            onConfirm: () => { deleteAllProjects(); exitSelect(); setAsk(null); },
+                          })
+                        }
+                        className="flex items-center gap-1.5 rounded-lg bg-ink-800 px-3 py-1.5 font-medium text-slate-300 hover:bg-red-500/90 hover:text-white"
+                      >
+                        <Trash2 size={14} /> Delete all
+                      </button>
+                    </>
+                  )}
+                </div>
+              ) : undefined
+            }
+          />
           {projects.length === 0 ? (
             <div className="panel rounded-2xl p-10 text-center text-slate-400">
               <Clock className="mx-auto mb-3 opacity-50" />
@@ -213,12 +280,22 @@ export default function Dashboard() {
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {projects.map((proj) => (
+              {projects.map((proj) => {
+                const isSel = selected.has(proj.id);
+                return (
                 <div
                   key={proj.id}
-                  className="group panel overflow-hidden rounded-2xl hover:border-brand/60 transition-colors cursor-pointer"
-                  onClick={() => openProject(proj.id)}
+                  className={clsx(
+                    "group panel relative overflow-hidden rounded-2xl transition-colors cursor-pointer",
+                    selecting && isSel ? "border-brand ring-2 ring-brand/60" : "hover:border-brand/60",
+                  )}
+                  onClick={() => (selecting ? toggleSel(proj.id) : openProject(proj.id))}
                 >
+                  {selecting && (
+                    <span className={clsx("absolute right-2.5 top-2.5 z-10 grid h-6 w-6 place-items-center rounded-md", isSel ? "bg-brand text-white" : "bg-black/50 text-white/80")}>
+                      {isSel ? <CheckSquare size={15} /> : <Square size={15} />}
+                    </span>
+                  )}
                   {/* cover image */}
                   {proj.image ? (
                     <div className="h-24 bg-cover bg-center" style={{ backgroundImage: `url(${proj.image})` }} />
@@ -244,15 +321,22 @@ export default function Dashboard() {
                         </div>
                       </div>
                     </div>
+                    {!selecting && (
                     <button
                       onClick={(e) => {
                         e.stopPropagation();
-                        if (confirm(`Delete “${proj.name}”?`)) deleteProject(proj.id);
+                        setAsk({
+                          title: "Delete project?",
+                          message: <>“<span className="text-slate-200">{proj.name}</span>” will be permanently removed from this browser. This can't be undone.</>,
+                          confirmLabel: "Delete",
+                          onConfirm: () => { deleteProject(proj.id); setAsk(null); },
+                        });
                       }}
                       className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400 transition"
                     >
                       <Trash2 size={15} />
                     </button>
+                    )}
                   </div>
                   <div className="mt-3 flex flex-wrap gap-1">
                     {proj.pages[0].blocks.slice(0, 5).map((b) => (
@@ -263,10 +347,20 @@ export default function Dashboard() {
                   </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </section>
+
+        <ConfirmDialog
+          open={!!ask}
+          title={ask?.title ?? ""}
+          message={ask?.message ?? ""}
+          confirmLabel={ask?.confirmLabel}
+          onConfirm={() => ask?.onConfirm()}
+          onCancel={() => setAsk(null)}
+        />
       </div>
     </div>
   );
@@ -304,9 +398,11 @@ function StoriesStrip() {
   const stories = useStory((s) => s.projects);
   const open = useStory((s) => s.open);
   const remove = useStory((s) => s.remove);
+  const [ask, setAsk] = useState<Ask | null>(null);
   if (stories.length === 0) return null;
   return (
     <section className="mt-12">
+      <ConfirmDialog open={!!ask} title={ask?.title ?? ""} message={ask?.message ?? ""} confirmLabel={ask?.confirmLabel} onConfirm={() => ask?.onConfirm()} onCancel={() => setAsk(null)} />
       <SectionHead title="3D Stories" hint={`${stories.length} saved locally`} />
       <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
         {stories.map((s) => (
@@ -318,7 +414,7 @@ function StoriesStrip() {
                 <div className="text-[11px] text-slate-400">{s.sections.length} sections · {s.objects.length} objects</div>
               </div>
             </div>
-            <button onClick={(e) => { e.stopPropagation(); if (confirm(`Delete “${s.name}”?`)) remove(s.id); }} className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400"><Trash2 size={15} /></button>
+            <button onClick={(e) => { e.stopPropagation(); setAsk({ title: "Delete story?", message: <>“<span className="text-slate-200">{s.name}</span>” will be permanently removed. This can't be undone.</>, confirmLabel: "Delete", onConfirm: () => { remove(s.id); setAsk(null); } }); }} className="opacity-0 group-hover:opacity-100 text-slate-500 hover:text-red-400"><Trash2 size={15} /></button>
           </div>
         ))}
       </div>
@@ -326,11 +422,11 @@ function StoriesStrip() {
   );
 }
 
-function SectionHead({ title, hint }: { title: string; hint: string }) {
+function SectionHead({ title, hint, action }: { title: string; hint: string; action?: React.ReactNode }) {
   return (
-    <div className="mb-4 flex items-end justify-between">
+    <div className="mb-4 flex items-end justify-between gap-3">
       <h2 className="text-lg font-bold">{title}</h2>
-      <span className="text-xs text-slate-500">{hint}</span>
+      {action ?? <span className="text-xs text-slate-500">{hint}</span>}
     </div>
   );
 }

@@ -1,6 +1,9 @@
 import React from "react";
 import type { PropValue, SectionDef, ThemeTokens, FieldDef, Block, NavItem } from "@/types";
 import { ParticleFieldLive, MeshObjectLive, ShaderBackgroundLive, ParticleMorphLive } from "@/components/three/ThreeLive";
+import MosaicGrid from "@/components/Editor/MosaicGrid";
+import Carousel3D from "@/components/Editor/Carousel3D";
+import OrbitHero from "@/components/Editor/OrbitHero";
 import { asset } from "@/data/assets";
 
 /* ============================================================================
@@ -25,6 +28,24 @@ const pn = (props: Record<string, PropValue>, k: string, fb = 0): number =>
 /** JSX-safe text node: {"..."} */
 const t = (s: string) => `{${JSON.stringify(s)}}`;
 const list = (s: string) => s.split("|").map((x) => x.trim()).filter(Boolean);
+
+/* ---- shared typography controls for text elements (font / weight) ---- */
+const TYPE_FONTS = ["Inherit", "Inter", "Inter Tight", "Sora", "Poppins", "Space Grotesk", "Manrope", "Playfair Display", "DM Sans", "Outfit"];
+const TYPE_WEIGHTS = ["300", "400", "500", "600", "700", "800"];
+const typeStyle = (props: Record<string, PropValue>): React.CSSProperties => {
+  const font = p(props, "font", "Inherit"), weight = p(props, "weight", "");
+  const s: React.CSSProperties = {};
+  if (font && font !== "Inherit") s.fontFamily = `"${font}", sans-serif`;
+  if (weight) s.fontWeight = Number(weight);
+  return s;
+};
+const typeStyleEmit = (props: Record<string, PropValue>): string => {
+  const font = p(props, "font", "Inherit"), weight = p(props, "weight", "");
+  let out = "";
+  if (font && font !== "Inherit") out += `fontFamily: ${JSON.stringify(`"${font}", sans-serif`)}, `;
+  if (weight) out += `fontWeight: ${Number(weight)}, `;
+  return out;
+};
 
 /* ---- navbar auto-links from the page's sections ---- */
 function navOrManual(props: Record<string, PropValue>, nav?: NavItem[]): NavItem[] {
@@ -162,7 +183,7 @@ const navbar: SectionDef = {
   Preview: ({ props, theme, nav }) => {
     const items = navOrManual(props, nav);
     return (
-      <nav className="relative flex items-center justify-between px-6 @[640px]:px-10 py-4 backdrop-blur-xl" style={{ background: `${theme.background}cc`, borderBottom: `1px solid ${theme.foreground}14` }}>
+      <nav className="relative z-[60] flex items-center justify-between px-6 @[640px]:px-10 py-4 backdrop-blur-xl" style={{ background: `${theme.background}cc`, borderBottom: `1px solid ${theme.foreground}14` }}>
         <div className="flex items-center gap-2 font-bold text-lg" style={{ color: theme.foreground }}>
           <span className="grid place-items-center w-7 h-7 rounded-lg text-white" style={{ background: theme.primary }}>◆</span>
           {p(props, "brand")}
@@ -534,6 +555,560 @@ const logos: SectionDef = {
         ${list(p(props, "brands")).map((b) => `<span className="text-xl font-semibold opacity-50 ${FG}">${t(b)}</span>`).join("\n        ")}
       </div>
     </section>`,
+};
+
+/* ============================================================================
+ * LOGOS — MARQUEE (infinite horizontal movement)
+ * ========================================================================== */
+const MARQUEE_CSS = "@keyframes lm-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}} .lm-wrap:hover .lm-track{animation-play-state:paused}";
+const logosMarquee: SectionDef = {
+  type: "logos-marquee",
+  name: "Logos — Marquee",
+  category: "Social Proof",
+  blurb: "Infinite horizontal scrolling clients / logos",
+  defaults: { label: "Trusted by industry leaders", brands: "OpenAI | Google | Apple | Tesla | Microsoft | Nvidia | Adobe | Stripe", speed: 24, dir: "left", blur: true },
+  fields: [
+    f.text("label", "Label"),
+    f.list("brands", "Brands", [{ key: "name", label: "Brand" }]),
+    f.range("speed", "Duration (s)", 8, 60, 1, "Style"),
+    f.select("dir", "Direction", ["left", "right"]),
+    f.bool("blur", "Blur edges"),
+  ],
+  Preview: ({ props, theme }) => {
+    const brands = list(p(props, "brands"));
+    const speed = pn(props, "speed", 24);
+    const dir = p(props, "dir", "left");
+    const mask = props.blur !== false ? "linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)" : undefined;
+    return (
+      <section className="py-14" style={{ background: theme.background }}>
+        {p(props, "label") && <p className="mb-6 text-center text-xs uppercase tracking-[0.2em]" style={{ color: theme.muted }}>{p(props, "label")}</p>}
+        <div className="lm-wrap" style={{ display: "flex", overflow: "hidden", WebkitMaskImage: mask, maskImage: mask }}>
+          <div className="lm-track" style={{ display: "flex", gap: "3.5rem", paddingRight: "3.5rem", width: "max-content", animation: `lm-marq ${speed}s linear infinite`, animationDirection: dir === "right" ? "reverse" : "normal" }}>
+            {[...brands, ...brands].map((b, i) => (
+              <span key={i} className="text-xl font-semibold opacity-50" style={{ color: theme.foreground, whiteSpace: "nowrap" }}>{b}</span>
+            ))}
+          </div>
+        </div>
+        <style>{MARQUEE_CSS}</style>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const brands = list(p(props, "brands"));
+    const speed = pn(props, "speed", 24);
+    const dir = p(props, "dir", "left");
+    const mask = props.blur !== false ? '"linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)"' : "undefined";
+    const spans = [...brands, ...brands].map((b) => `<span className="text-xl font-semibold opacity-50 ${FG}" style={{ whiteSpace: "nowrap" }}>${t(b)}</span>`).join("\n            ");
+    return `<section className="py-14" style={{ background: "var(--bg)" }}>
+      <p className="mb-6 text-center text-xs uppercase tracking-[0.2em] ${MUTED}">${t(p(props, "label"))}</p>
+      <div className="lm-wrap" style={{ display: "flex", overflow: "hidden", WebkitMaskImage: ${mask}, maskImage: ${mask} }}>
+        <div className="lm-track" style={{ display: "flex", gap: "3.5rem", paddingRight: "3.5rem", width: "max-content", animation: "lm-marq ${speed}s linear infinite", animationDirection: "${dir === "right" ? "reverse" : "normal"}" }}>
+            ${spans}
+        </div>
+      </div>
+      <style>{${JSON.stringify(MARQUEE_CSS)}}</style>
+    </section>`;
+  },
+};
+
+/* ============================================================================
+ * VIDEO HERO — full-viewport video with mix-blend-exclusion overlays + pill CTA.
+ * Inspired by editorial fashion/archive landing pages ("prmpt"-style).
+ * ========================================================================== */
+const IT = '"Inter Tight", system-ui, sans-serif';
+const videoHero: SectionDef = {
+  type: "video-hero",
+  name: "Video Hero — Editorial",
+  category: "Hero",
+  blurb: "Full-screen video with exclusion-blend overlays + pill CTA",
+  defaults: {
+    video: "https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260625_154401_a664f076-b971-4557-8728-40ef9ea4c49b.mp4",
+    poster: "",
+    brand: "prmpt",
+    about: "ABOUT",
+    cart: "[ CART ]",
+    caption: "A scroll-driven archive of seasonal pieces. Move through the collection — each frame is a garment, each garment a moment.",
+    collection: "ARCHIVE COLLECTION\n“PROMPT”",
+    price: "$97,33",
+    cta: "view",
+    footerA: "PRMPT (R) 2026",
+    footerB: "PRIVACY POLICY",
+  },
+  fields: [
+    f.url("video", "Background video (mp4)"),
+    f.url("poster", "Poster image (fallback)"),
+    f.text("brand", "Brand wordmark"),
+    f.text("about", "Nav — left label"),
+    f.text("cart", "Nav — cart label"),
+    f.area("caption", "Caption (top-left)"),
+    f.area("collection", "Collection label (2 lines)"),
+    f.text("price", "Price"),
+    f.text("cta", "Pill CTA"),
+    f.text("footerA", "Footer left"),
+    f.text("footerB", "Footer right"),
+  ],
+  Preview: ({ props, theme }) => {
+    void theme;
+    return (
+      <section className="relative min-h-[92vh] w-full overflow-hidden bg-black" style={{ fontFamily: IT }}>
+        <video src={p(props, "video")} poster={p(props, "poster") || undefined} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+        <div className="pointer-events-none absolute inset-0" style={{ mixBlendMode: "exclusion" }}>
+          <div className="absolute left-4 top-4 @[640px]:left-8 @[640px]:top-8 text-3xl @[640px]:text-5xl font-semibold lowercase text-white" style={{ letterSpacing: "-0.04em" }}>{p(props, "brand")}</div>
+          <p className="absolute left-4 @[640px]:left-8 top-20 @[640px]:top-40 max-w-[260px] @[640px]:max-w-md text-white" style={{ fontSize: 12, lineHeight: "140%", letterSpacing: "-0.04em" }}>{p(props, "caption")}</p>
+          <div className="absolute right-4 top-4 @[640px]:right-8 @[640px]:top-9 flex items-center gap-5 @[640px]:gap-12 text-white uppercase" style={{ fontSize: 15 }}>
+            <span className="hidden @[640px]:inline">{p(props, "about")}</span>
+            <span className="text-2xl leading-none">≡</span>
+            <span>{p(props, "cart")}</span>
+          </div>
+          <div className="absolute inset-x-0 bottom-28 @[640px]:bottom-40 flex flex-col items-center text-center text-white">
+            <div className="uppercase" style={{ fontSize: 22, lineHeight: "100%", letterSpacing: "-0.04em", whiteSpace: "pre-line" }}>{p(props, "collection")}</div>
+            <div className="mt-2 @[640px]:mt-3" style={{ fontSize: 72, lineHeight: "100%", letterSpacing: "-0.04em" }}>{p(props, "price")}</div>
+          </div>
+          <div className="absolute left-4 bottom-4 flex gap-8 text-white uppercase" style={{ fontSize: 11, letterSpacing: "-0.02em" }}>
+            <span>{p(props, "footerA")}</span><span>{p(props, "footerB")}</span>
+          </div>
+        </div>
+        <div className="absolute inset-x-4 bottom-6 flex h-24 items-center justify-center rounded-full bg-white @[640px]:inset-x-auto @[640px]:right-8 @[640px]:bottom-8 @[640px]:h-40 @[640px]:w-80">
+          <span style={{ fontSize: 72, letterSpacing: "-0.04em", color: "#fff", mixBlendMode: "exclusion" }}>{p(props, "cta")}</span>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => `<section className="relative min-h-[92vh] w-full overflow-hidden bg-black" style={{ fontFamily: ${JSON.stringify(IT)} }}>
+      <video src=${JSON.stringify(p(props, "video"))} ${p(props, "poster") ? `poster=${JSON.stringify(p(props, "poster"))} ` : ""}autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" />
+      <div className="pointer-events-none absolute inset-0" style={{ mixBlendMode: "exclusion" }}>
+        <div className="absolute left-4 top-4 @[640px]:left-8 @[640px]:top-8 text-3xl @[640px]:text-5xl font-semibold lowercase text-white" style={{ letterSpacing: "-0.04em" }}>${t(p(props, "brand"))}</div>
+        <p className="absolute left-4 @[640px]:left-8 top-20 @[640px]:top-40 max-w-[260px] @[640px]:max-w-md text-white" style={{ fontSize: 12, lineHeight: "140%", letterSpacing: "-0.04em" }}>${t(p(props, "caption"))}</p>
+        <div className="absolute right-4 top-4 @[640px]:right-8 @[640px]:top-9 flex items-center gap-5 @[640px]:gap-12 text-white uppercase" style={{ fontSize: 15 }}>
+          <span className="hidden @[640px]:inline">${t(p(props, "about"))}</span>
+          <span className="text-2xl leading-none">≡</span>
+          <span>${t(p(props, "cart"))}</span>
+        </div>
+        <div className="absolute inset-x-0 bottom-28 @[640px]:bottom-40 flex flex-col items-center text-center text-white">
+          <div className="uppercase" style={{ fontSize: 22, lineHeight: "100%", letterSpacing: "-0.04em", whiteSpace: "pre-line" }}>${t(p(props, "collection"))}</div>
+          <div className="mt-2 @[640px]:mt-3" style={{ fontSize: 72, lineHeight: "100%", letterSpacing: "-0.04em" }}>${t(p(props, "price"))}</div>
+        </div>
+        <div className="absolute left-4 bottom-4 flex gap-8 text-white uppercase" style={{ fontSize: 11, letterSpacing: "-0.02em" }}>
+          <span>${t(p(props, "footerA"))}</span><span>${t(p(props, "footerB"))}</span>
+        </div>
+      </div>
+      <div className="absolute inset-x-4 bottom-6 flex h-24 items-center justify-center rounded-full bg-white @[640px]:inset-x-auto @[640px]:right-8 @[640px]:bottom-8 @[640px]:h-40 @[640px]:w-80">
+        <span style={{ fontSize: 72, letterSpacing: "-0.04em", color: "#fff", mixBlendMode: "exclusion" }}>${t(p(props, "cta"))}</span>
+      </div>
+    </section>`,
+};
+
+/* ============================================================================
+ * SPOTLIGHT HERO — base image + a second image revealed under a mouse spotlight,
+ * word-reveal headline, big background text, expanding pill CTA.
+ * Inspired by creative-studio showcase pages (mouse-mask reveal).
+ * ========================================================================== */
+const SH_CSS = [
+  ".sh-hero{--mx:-999px;--my:-999px;--r:240px}",
+  ".sh-reveal{-webkit-mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 38%,rgba(0,0,0,.45) 62%,transparent 80%);mask-image:radial-gradient(circle var(--r) at var(--mx) var(--my),#000 38%,rgba(0,0,0,.45) 62%,transparent 80%);-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}",
+  ".sh-img-in{opacity:0;animation:sh-img 1.2s cubic-bezier(.25,.46,.45,.94) .2s forwards}",
+  "@keyframes sh-img{from{opacity:0;transform:scale(1.4) rotate(3deg)}to{opacity:1;transform:none}}",
+  ".sh-big{transform:translateY(300px);animation:sh-rise 1s cubic-bezier(.16,1,.3,1) .5s forwards}",
+  "@keyframes sh-rise{to{transform:translateY(0)}}",
+  ".sh-word{opacity:0;display:inline-block;margin-right:.3em;animation:sh-wr .5s ease forwards}",
+  "@keyframes sh-wr{from{opacity:0;transform:translateY(10px);filter:blur(10px)}to{opacity:1;transform:none;filter:blur(0)}}",
+  ".sh-cta{position:relative;overflow:hidden;display:inline-flex;align-items:center;border:none;background:none;cursor:pointer;border-radius:9999px;padding:8px;gap:12px;opacity:0;animation:sh-cta-in .8s cubic-bezier(.25,.46,.45,.94) .9s forwards}",
+  "@keyframes sh-cta-in{from{opacity:0;transform:translateY(40px) scale(.5)}to{opacity:1;transform:none}}",
+  ".sh-cta-bg{position:absolute;top:5px;bottom:5px;left:8px;width:calc(100% - 76px);border-radius:9999px;background:#fff;z-index:0;transition:width .4s cubic-bezier(.25,.46,.45,.94)}",
+  ".sh-cta:hover .sh-cta-bg{width:calc(100% - 16px)}",
+  ".sh-cta-text{position:relative;z-index:1;color:#111;font-weight:500;font-size:17px;padding:14px 34px;white-space:nowrap}",
+  ".sh-cta-circle{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;width:50px;height:50px;border-radius:50%;flex-shrink:0;transition:transform .4s cubic-bezier(.25,.46,.45,.94)}",
+  ".sh-cta:hover .sh-cta-circle{transform:translateX(-7px)}",
+  "@media (prefers-reduced-motion:reduce){.sh-img-in,.sh-big,.sh-word,.sh-cta{animation:none!important;opacity:1!important;transform:none!important;filter:none!important}}",
+].join("");
+const SH_ARROW = `<svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M5 13L13 5M13 5H6M13 5V12" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const shMove = "(e)=>{const el=e.currentTarget;const r=el.getBoundingClientRect();el.style.setProperty('--mx',(e.clientX-r.left)+'px');el.style.setProperty('--my',(e.clientY-r.top)+'px');}";
+const shLeave = "(e)=>{e.currentTarget.style.setProperty('--mx','-999px');e.currentTarget.style.setProperty('--my','-999px');}";
+const spotlightHero: SectionDef = {
+  type: "spotlight-hero",
+  name: "Spotlight Hero",
+  category: "Hero",
+  blurb: "Move the mouse to reveal a hidden image; word-reveal headline",
+  defaults: {
+    baseImg: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1600",
+    revealImg: "https://images.unsplash.com/photo-1441984904996-e0b6ba687e04?auto=format&fit=crop&q=80&w=1600",
+    bigText: "Visuals",
+    headline: "I build compelling visual stories & motion that make ideas shine.",
+    cta: "Start a project now",
+    accent: "#75C5DE",
+  },
+  fields: [
+    f.img("baseImg", "Base image"),
+    f.img("revealImg", "Reveal image (under spotlight)"),
+    f.text("bigText", "Big background text"),
+    f.area("headline", "Headline (word-reveal)"),
+    f.text("cta", "CTA label"),
+    f.color("accent", "Accent (circle)"),
+  ],
+  Preview: ({ props, theme }) => {
+    void theme;
+    const words = p(props, "headline").split(" ");
+    return (
+      <section className="sh-hero relative min-h-[92vh] w-full overflow-hidden" style={{ background: "#E4E4E4", fontFamily: '"Inter", sans-serif' }} onMouseMove={(e) => { const el = e.currentTarget as HTMLElement; const r = el.getBoundingClientRect(); el.style.setProperty("--mx", e.clientX - r.left + "px"); el.style.setProperty("--my", e.clientY - r.top + "px"); }} onMouseLeave={(e) => { const el = e.currentTarget as HTMLElement; el.style.setProperty("--mx", "-999px"); el.style.setProperty("--my", "-999px"); }}>
+        <style>{SH_CSS}</style>
+        <div className="pointer-events-none absolute inset-x-0 bottom-[-30px] z-[2] text-center @[768px]:bottom-[-40px]">
+          <h2 className="sh-big font-medium" style={{ color: "#F4F1E8", lineHeight: "80%", letterSpacing: "-0.04em", whiteSpace: "nowrap", fontSize: "clamp(120px,28vw,520px)" }}>{p(props, "bigText")}</h2>
+        </div>
+        <div className="sh-img-in absolute inset-0 z-[5] bg-cover bg-center" style={{ backgroundImage: `url('${p(props, "baseImg")}')` }} />
+        <div className="sh-reveal absolute inset-0 z-[7] bg-cover bg-center" style={{ backgroundImage: `url('${p(props, "revealImg")}')` }} />
+        <div className="relative z-[8] mx-auto flex w-full max-w-[1600px] flex-col items-start gap-8 px-4 pb-6 pt-28 @[768px]:px-10 @[768px]:pt-40">
+          <h1 className="font-medium" style={{ color: "#111", fontSize: "clamp(22px,2.2vw,28px)", lineHeight: "120%", letterSpacing: "-0.02em", maxWidth: 447 }}>
+            {words.map((w, i) => <span key={i} className="sh-word" style={{ animationDelay: `${0.8 + i * 0.05}s` }}>{w}</span>)}
+          </h1>
+          <button className="sh-cta" type="button">
+            <span className="sh-cta-bg" />
+            <span className="sh-cta-text">{p(props, "cta")}</span>
+            <span className="sh-cta-circle" style={{ background: p(props, "accent", "#75C5DE") }} dangerouslySetInnerHTML={{ __html: SH_ARROW }} />
+          </button>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const words = p(props, "headline").split(" ");
+    const spans = words.map((w, i) => `<span className="sh-word" style={{ animationDelay: "${(0.8 + i * 0.05).toFixed(2)}s" }}>${t(w)}</span>`).join("");
+    return `<section className="sh-hero relative min-h-[92vh] w-full overflow-hidden" style={{ background: "#E4E4E4", fontFamily: '"Inter", sans-serif' }} onMouseMove={${shMove}} onMouseLeave={${shLeave}}>
+      <style>{${JSON.stringify(SH_CSS)}}</style>
+      <div className="pointer-events-none absolute inset-x-0 bottom-[-30px] z-[2] text-center @[768px]:bottom-[-40px]">
+        <h2 className="sh-big font-medium" style={{ color: "#F4F1E8", lineHeight: "80%", letterSpacing: "-0.04em", whiteSpace: "nowrap", fontSize: "clamp(120px,28vw,520px)" }}>${t(p(props, "bigText"))}</h2>
+      </div>
+      <div className="sh-img-in absolute inset-0 z-[5] bg-cover bg-center" style={{ backgroundImage: "url('${p(props, "baseImg")}')" }} />
+      <div className="sh-reveal absolute inset-0 z-[7] bg-cover bg-center" style={{ backgroundImage: "url('${p(props, "revealImg")}')" }} />
+      <div className="relative z-[8] mx-auto flex w-full max-w-[1600px] flex-col items-start gap-8 px-4 pb-6 pt-28 @[768px]:px-10 @[768px]:pt-40">
+        <h1 className="font-medium" style={{ color: "#111", fontSize: "clamp(22px,2.2vw,28px)", lineHeight: "120%", letterSpacing: "-0.02em", maxWidth: 447 }}>${spans}</h1>
+        <button className="sh-cta" type="button">
+          <span className="sh-cta-bg" />
+          <span className="sh-cta-text">${t(p(props, "cta"))}</span>
+          <span className="sh-cta-circle" style={{ background: "${p(props, "accent", "#75C5DE")}" }} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(SH_ARROW)} }} />
+        </button>
+      </div>
+    </section>`;
+  },
+};
+
+/* ============================================================================
+ * BENTO MOSAIC HERO — "masked cards": several cards share ONE image, each a
+ * window into it (seamless mosaic). Inspired by clinic/agency bento layouts.
+ * ========================================================================== */
+const bentoMosaic: SectionDef = {
+  type: "bento-mosaic",
+  name: "Bento Mosaic Hero",
+  category: "Hero",
+  blurb: "Cards share one image as a seamless mosaic (masked cards)",
+  defaults: {
+    image: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260624_113640_ccf3cf97-d447-425b-a134-d7b09fc743fc.png&w=1280&q=85",
+    bar1: "Advanced Dentistry",
+    bar2: "High Quality Equipment",
+    bar3: "Friendly Staff",
+    corner: "We wish to provide professional dental services that match the current technologies",
+    label: "Trusted Dentist in West New York",
+    heading: "Dental\nCare",
+    tag: "Free Consultation",
+    focalX: 80,
+  },
+  fields: [
+    f.img("image", "Shared image"),
+    f.text("bar1", "Bar 1"), f.text("bar2", "Bar 2"), f.text("bar3", "Bar 3"),
+    f.area("corner", "Top-left text"),
+    f.text("label", "Label"),
+    f.area("heading", "Heading (use line breaks)"),
+    f.text("tag", "Bottom-right tag"),
+    f.range("focalX", "Focal X (%)", 0, 100, 5, "Style"),
+  ],
+  Preview: ({ props }) => {
+    const bars = [p(props, "bar1"), p(props, "bar2"), p(props, "bar3")];
+    return (
+      <section className="flex h-screen w-full flex-col overflow-hidden bg-white px-3 pb-2 pt-24 @[768px]:px-5">
+        <MosaicGrid image={p(props, "image")} focalX={pn(props, "focalX", 80) / 100} className="flex flex-1 min-h-0 flex-col gap-1.5 @[768px]:gap-2">
+          {bars.map((b, i) => (
+            <div key={i} data-mask className="relative flex h-14 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl @[768px]:h-20 @[768px]:rounded-2xl">
+              <span className="relative z-10 text-lg font-bold text-black @[768px]:text-3xl">{b}</span>
+            </div>
+          ))}
+          <div data-mask className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl @[768px]:rounded-2xl">
+            <div className="absolute left-4 top-4 z-10 max-w-[200px] text-xs font-semibold leading-4 text-black @[768px]:left-7 @[768px]:top-7 @[768px]:max-w-[300px] @[768px]:text-sm @[768px]:leading-5">{p(props, "corner")}</div>
+            <div className="absolute bottom-5 left-3 z-10 @[768px]:bottom-8 @[768px]:left-4">
+              <span className="mb-1 block text-xs font-semibold text-black @[768px]:mb-2 @[768px]:text-sm">{p(props, "label")}</span>
+              <h1 className="font-bold tracking-tight text-black" style={{ fontSize: "clamp(3rem,11vw,11rem)", lineHeight: 0.79, whiteSpace: "pre-line" }}>{p(props, "heading")}</h1>
+            </div>
+            <div className="absolute bottom-6 right-4 z-10 text-xs font-semibold text-white @[768px]:bottom-10 @[768px]:right-8 @[768px]:text-sm">{p(props, "tag")}</div>
+          </div>
+        </MosaicGrid>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const bars = [p(props, "bar1"), p(props, "bar2"), p(props, "bar3")];
+    const barJsx = bars.map((b) => `<div data-mask className="relative flex h-14 w-full shrink-0 items-center justify-center overflow-hidden rounded-xl @[768px]:h-20 @[768px]:rounded-2xl"><span className="relative z-10 text-lg font-bold text-black @[768px]:text-3xl">${t(b)}</span></div>`).join("\n        ");
+    return `<section className="flex h-screen w-full flex-col overflow-hidden bg-white px-3 pb-2 pt-24 @[768px]:px-5">
+      <MosaicGrid image=${JSON.stringify(p(props, "image"))} focalX={${pn(props, "focalX", 80) / 100}} className="flex flex-1 min-h-0 flex-col gap-1.5 @[768px]:gap-2">
+        ${barJsx}
+        <div data-mask className="relative min-h-0 w-full flex-1 overflow-hidden rounded-xl @[768px]:rounded-2xl">
+          <div className="absolute left-4 top-4 z-10 max-w-[200px] text-xs font-semibold leading-4 text-black @[768px]:left-7 @[768px]:top-7 @[768px]:max-w-[300px] @[768px]:text-sm @[768px]:leading-5">${t(p(props, "corner"))}</div>
+          <div className="absolute bottom-5 left-3 z-10 @[768px]:bottom-8 @[768px]:left-4">
+            <span className="mb-1 block text-xs font-semibold text-black @[768px]:mb-2 @[768px]:text-sm">${t(p(props, "label"))}</span>
+            <h1 className="font-bold tracking-tight text-black" style={{ fontSize: "clamp(3rem,11vw,11rem)", lineHeight: 0.79, whiteSpace: "pre-line" }}>${t(p(props, "heading"))}</h1>
+          </div>
+          <div className="absolute bottom-6 right-4 z-10 text-xs font-semibold text-white @[768px]:bottom-10 @[768px]:right-8 @[768px]:text-sm">${t(p(props, "tag"))}</div>
+        </div>
+      </MosaicGrid>
+    </section>`;
+  },
+};
+
+/* ============================================================================
+ * TOONHUB CAROUSEL HERO — figurine carousel; role-based crossfade over 650ms.
+ * ========================================================================== */
+const parseCarousel = (raw: string) => list(raw).map((row) => { const [src, bg] = row.split("::"); return { src: (src || "").trim(), bg: (bg || "#F4845F").trim() }; });
+const toonhubHero: SectionDef = {
+  type: "toonhub-hero",
+  name: "Carousel Hero (Toon)",
+  category: "Hero",
+  blurb: "Figurine carousel with crossfading background + ghost text",
+  defaults: {
+    brand: "TOONHUB",
+    ghost: "3D SHAPE",
+    headline: "TOONHUB FIGURINES",
+    paragraph: "The artwork is stunning, shipped fully prepared. The finish is a vision, the 3D craft is flawless. Many thanks! Order now.",
+    discover: "DISCOVER IT",
+    items: [
+      "https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/1.02464a56.png::#F4845F",
+      "https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/2.b977faab.png::#6BBF7A",
+      "https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/3.4df853b4.png::#E882B4",
+      "https://fifth-gentle-45902158.figma.site/_components/v2/4de492f6d9cf8244ad5293233e5c6f52407d42fc/4.4457fbce.png::#6EB5FF",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("brand", "Brand label"),
+    f.text("ghost", "Ghost text (behind)"),
+    f.text("headline", "Headline"),
+    f.area("paragraph", "Paragraph"),
+    f.text("discover", "Bottom-right link"),
+    f.list("items", "Figurines", [{ key: "src", label: "Image URL" }, { key: "bg", label: "BG color (#hex)" }]),
+  ],
+  Preview: ({ props }) => (
+    <Carousel3D items={parseCarousel(p(props, "items"))} brand={p(props, "brand")} ghost={p(props, "ghost")} headline={p(props, "headline")} paragraph={p(props, "paragraph")} discover={p(props, "discover")} />
+  ),
+  emit: (props) => `<Carousel3D items={${JSON.stringify(parseCarousel(p(props, "items")))}} brand={${JSON.stringify(p(props, "brand"))}} ghost={${JSON.stringify(p(props, "ghost"))}} headline={${JSON.stringify(p(props, "headline"))}} paragraph={${JSON.stringify(p(props, "paragraph"))}} discover={${JSON.stringify(p(props, "discover"))}} />`,
+};
+
+/* ============================================================================
+ * ORBIT HERO — orbiting avatars + count-up + typewriter heading (talent platform).
+ * ========================================================================== */
+const orbitHero: SectionDef = {
+  type: "orbit-hero",
+  name: "Orbit Hero (Talent)",
+  category: "Hero",
+  blurb: "Rotating avatar orbits + count-up + typewriter headline",
+  defaults: {
+    bgImage: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260624_111401_56af5012-2263-45d3-849a-8688084d7c2a.png&w=1280&q=85",
+    heading: "Unlock Top Marketing Talent You Thought Was Out of Reach — Now Just One Click Away!",
+    splitAt: 67,
+    cta: "Start Project",
+    stat: 20,
+    statSuffix: "k+",
+    statLabel: "Specialists",
+    accent: "#A068FF",
+    avatars: [
+      "https://polo-pecan-73837341.figma.site/_assets/v11/aa51718fb3af3637e6d666b6543fc27a175fada6.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/ca755f7f93c1126fb8bdbf99ab364a33aa9ab272.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/dc01064c7093dcc32674876ee3cf5e41c4a485c6.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/d5470a58b02388336141575048720f19a50de832.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/018736aa5d0275c4ce56cfebaf2ae3007d81ca1e.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/c76d8a0b99676de31c014344bfaf75bad090758d.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/7b1b5f039de7b54cc9913e96c1923c3b15a157fa.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/9ae171d8895199349755c43fbff00e122221a027.png",
+      "https://polo-pecan-73837341.figma.site/_assets/v11/926c9eb7b4bc1df846fa0e39f0b0dc3fefd80671.png",
+    ].join(" | "),
+  },
+  fields: [
+    f.img("bgImage", "Background image"),
+    f.area("heading", "Heading (typewriter)"),
+    f.range("splitAt", "Dark chars", 0, 120, 1, "Style"),
+    f.text("cta", "CTA label"),
+    f.range("stat", "Stat number", 1, 999, 1, "Content"),
+    f.text("statSuffix", "Stat suffix"),
+    f.text("statLabel", "Stat label"),
+    f.color("accent", "Accent"),
+    f.list("avatars", "Avatars", [{ key: "src", label: "Image URL" }]),
+  ],
+  Preview: ({ props }) => (
+    <OrbitHero bgImage={p(props, "bgImage")} heading={p(props, "heading")} splitAt={pn(props, "splitAt", 67)} cta={p(props, "cta")} stat={pn(props, "stat", 20)} statSuffix={p(props, "statSuffix")} statLabel={p(props, "statLabel")} accent={p(props, "accent", "#A068FF")} avatars={list(p(props, "avatars"))} />
+  ),
+  emit: (props) => `<OrbitHero bgImage={${JSON.stringify(p(props, "bgImage"))}} heading={${JSON.stringify(p(props, "heading"))}} splitAt={${pn(props, "splitAt", 67)}} cta={${JSON.stringify(p(props, "cta"))}} stat={${pn(props, "stat", 20)}} statSuffix={${JSON.stringify(p(props, "statSuffix"))}} statLabel={${JSON.stringify(p(props, "statLabel"))}} accent={${JSON.stringify(p(props, "accent", "#A068FF"))}} avatars={${JSON.stringify(list(p(props, "avatars")))}} />`,
+};
+
+/* ============================================================================
+ * MID / FOOTER SECTIONS (themed after the reference prompts)
+ * ========================================================================== */
+const ANTON = '"Anton", system-ui, sans-serif';
+const footerMega: SectionDef = {
+  type: "footer-mega",
+  name: "Footer — Mega Type",
+  category: "Call To Action",
+  blurb: "Oversized brand wordmark + link columns + fine print",
+  defaults: { brand: "TOONHUB", tagline: "Collectible 3D figurines, shipped worldwide.", links: "Work | About | Blog | Contact", email: "studio@toonhub.com", copyright: "© 2026 TOONHUB. All rights reserved." },
+  fields: [f.text("brand", "Brand"), f.area("tagline", "Tagline"), f.list("links", "Links", [{ key: "label", label: "Link" }]), f.text("email", "Email"), f.text("copyright", "Copyright")],
+  Preview: ({ props, theme }) => (
+    <footer className="w-full px-6 pt-16 pb-8 @[768px]:px-12" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto max-w-[1400px]">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <a href={`mailto:${p(props, "email")}`} className="text-sm font-semibold underline underline-offset-4" style={{ color: theme.muted }}>{p(props, "email")}</a>
+          <div className="flex flex-wrap gap-x-8 gap-y-2">{list(p(props, "links")).map((l, i) => <a key={i} href="#" className="text-sm font-semibold uppercase tracking-wide hover:opacity-60" style={{ color: theme.foreground }}>{l}</a>)}</div>
+        </div>
+        <p className="mt-8 max-w-md text-sm" style={{ color: theme.muted }}>{p(props, "tagline")}</p>
+        <div className="mt-6 select-none leading-[0.8]" style={{ fontFamily: ANTON, fontSize: "clamp(64px,18vw,260px)", letterSpacing: "-0.03em", color: theme.foreground }}>{p(props, "brand")}</div>
+        <div className="mt-6 border-t pt-5 text-xs" style={{ borderColor: `${theme.foreground}22`, color: theme.muted }}>{p(props, "copyright")}</div>
+      </div>
+    </footer>
+  ),
+  emit: (props) => `<footer className="w-full px-6 pt-16 pb-8 @[768px]:px-12" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-[1400px]">
+        <div className="flex flex-wrap items-end justify-between gap-6">
+          <a href=${JSON.stringify(`mailto:${p(props, "email")}`)} className="text-sm font-semibold underline underline-offset-4 ${MUTED}">${t(p(props, "email"))}</a>
+          <div className="flex flex-wrap gap-x-8 gap-y-2">${list(p(props, "links")).map((l) => `<a href="#" className="text-sm font-semibold uppercase tracking-wide hover:opacity-60 ${FG}">${t(l)}</a>`).join("")}</div>
+        </div>
+        <p className="mt-8 max-w-md text-sm ${MUTED}">${t(p(props, "tagline"))}</p>
+        <div className="mt-6 select-none leading-[0.8] ${FG}" style={{ fontFamily: ${JSON.stringify(ANTON)}, fontSize: "clamp(64px,18vw,260px)", letterSpacing: "-0.03em" }}>${t(p(props, "brand"))}</div>
+        <div className="mt-6 border-t pt-5 text-xs ${MUTED}" style={{ borderColor: "color-mix(in srgb, var(--fg) 13%, transparent)" }}>${t(p(props, "copyright"))}</div>
+      </div>
+    </footer>`,
+};
+
+const testimonialSpotlight: SectionDef = {
+  type: "testimonial-spotlight",
+  name: "Testimonial — Spotlight",
+  category: "Testimonials",
+  blurb: "One large serif quote, centered",
+  defaults: { quote: "This is the most beautiful builder I have ever shipped with. Our launch felt effortless.", author: "Alex Rivera", role: "CTO, Vertex Studio" },
+  fields: [f.area("quote", "Quote"), f.text("author", "Author"), f.text("role", "Role")],
+  Preview: ({ props, theme }) => (
+    <section className="flex min-h-[70vh] w-full items-center justify-center px-6 py-24 text-center" style={{ background: theme.background }}>
+      <div className="mx-auto max-w-4xl">
+        <p className="text-3xl @[768px]:text-5xl" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: "italic", lineHeight: 1.2, color: theme.foreground }}>“{p(props, "quote")}”</p>
+        <div className="mt-8 text-sm font-semibold uppercase tracking-widest" style={{ color: theme.primary }}>{p(props, "author")}</div>
+        <div className="text-sm" style={{ color: theme.muted }}>{p(props, "role")}</div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="flex min-h-[70vh] w-full items-center justify-center px-6 py-24 text-center" style={{ background: "var(--bg)" }}>
+      <div className="mx-auto max-w-4xl">
+        <p className="text-3xl @[768px]:text-5xl ${FG}" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontStyle: "italic", lineHeight: 1.2 }}>${t("“" + p(props, "quote") + "”")}</p>
+        <div className="mt-8 text-sm font-semibold uppercase tracking-widest" style={{ color: "var(--primary)" }}>${t(p(props, "author"))}</div>
+        <div className="text-sm ${MUTED}">${t(p(props, "role"))}</div>
+      </div>
+    </section>`,
+};
+
+const contactBand: SectionDef = {
+  type: "contact-band",
+  name: "Contact — Details Band",
+  category: "Contact",
+  blurb: "Email, socials & a booking CTA",
+  defaults: { heading: "Let's build something great.", email: "hello@studio.com", socials: "Instagram | Behance | Dribbble | LinkedIn", cta: "Book a call" },
+  fields: [f.area("heading", "Heading"), f.text("email", "Email"), f.list("socials", "Socials", [{ key: "label", label: "Network" }]), f.text("cta", "CTA")],
+  Preview: ({ props, theme }) => (
+    <section className="w-full px-6 py-20 @[768px]:px-12" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-8 @[768px]:flex-row @[768px]:items-end @[768px]:justify-between">
+        <h2 className="max-w-xl text-3xl font-bold tracking-tight @[768px]:text-5xl" style={{ color: theme.foreground }}>{p(props, "heading")}</h2>
+        <div className="flex flex-col items-start gap-4">
+          <a href={`mailto:${p(props, "email")}`} className="text-xl font-semibold underline underline-offset-4 @[768px]:text-2xl" style={{ color: theme.foreground }}>{p(props, "email")}</a>
+          <div className="flex flex-wrap gap-4">{list(p(props, "socials")).map((s, i) => <a key={i} href="#" className="text-sm underline underline-offset-2" style={{ color: theme.muted }}>{s}</a>)}</div>
+          <button className="rounded-full px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: theme.primary }}>{p(props, "cta")}</button>
+        </div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="w-full px-6 py-20 @[768px]:px-12" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto flex max-w-[1200px] flex-col gap-8 @[768px]:flex-row @[768px]:items-end @[768px]:justify-between">
+        <h2 className="max-w-xl text-3xl font-bold tracking-tight @[768px]:text-5xl ${FG}">${t(p(props, "heading"))}</h2>
+        <div className="flex flex-col items-start gap-4">
+          <a href=${JSON.stringify(`mailto:${p(props, "email")}`)} className="text-xl font-semibold underline underline-offset-4 @[768px]:text-2xl ${FG}">${t(p(props, "email"))}</a>
+          <div className="flex flex-wrap gap-4">${list(p(props, "socials")).map((s) => `<a href="#" className="text-sm underline underline-offset-2 ${MUTED}">${t(s)}</a>`).join("")}</div>
+          <button onClick={() => console.log("Button Clicked")} className="rounded-full px-7 py-3.5 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: "var(--primary)" }}>${t(p(props, "cta"))}</button>
+        </div>
+      </div>
+    </section>`,
+};
+
+/* ============================================================================
+ * SCATTER GALLERY — scattered image grid; cards scale in/out on scroll.
+ * Uses CSS scroll-driven animations (animation-timeline: view()) so it works
+ * identically in the editor preview and the exported static site (no JS).
+ * ========================================================================== */
+const SCATTER_CSS = ".sg-card{transform:scale(1);will-change:transform}@supports (animation-timeline:view()){.sg-card{animation:sg-pop linear both;animation-timeline:view();animation-range:entry 0% exit 100%}}@keyframes sg-pop{0%{transform:scale(0)}24%,76%{transform:scale(1)}100%{transform:scale(0)}}@media (prefers-reduced-motion:reduce){.sg-card{animation:none!important;transform:scale(1)}}";
+/** Sparse layout: returns a flat list of cells (image index, or -1 for a spacer). */
+function scatterCells(count: number, cols: number): number[] {
+  const cells: number[] = []; let img = 0, r = 0;
+  while (img < count && r < 60) {
+    const row = new Array(cols).fill(-1);
+    const a = (r * 2 + (r % 2)) % cols;
+    row[a] = img++;
+    if (img < count && r % 3 === 0) { let b = (a + 2) % cols; if (b === a) b = (a + 1) % cols; row[b] = img++; }
+    cells.push(...row); r++;
+  }
+  return cells;
+}
+const scatterGallery: SectionDef = {
+  type: "scatter-gallery",
+  name: "Scatter Gallery",
+  category: "Gallery",
+  blurb: "Scattered images that scale in/out as you scroll",
+  defaults: {
+    title: "",
+    images: [
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_104530_521b2f85-c0f3-4d0e-9704-b578315b4cb9.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103711_76ccdb8b-5043-4f47-9c54-4379713393ea.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103728_394f6a1b-85e2-4386-a4f6-408472a0a5b7.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103748_b2215dc8-a3a7-470d-b19a-5b87fa7d0c37.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103808_013583d0-3386-4547-9832-37c7d8edb3ac.png&w=1920&q=85",
+      "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260629_103937_a0c49d0a-33eb-4ead-aea6-c1baf241acbc.png&w=1920&q=85",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("title", "Heading (optional)"),
+    f.list("images", "Images", [{ key: "url", label: "Image URL" }]),
+  ],
+  Preview: ({ props, theme }) => {
+    void theme;
+    const imgs = list(p(props, "images"));
+    const cols = 4;
+    const cells = scatterCells(imgs.length, cols);
+    return (
+      <section className="relative w-full bg-black px-2 py-16 @[640px]:px-4" style={{ fontFamily: IT }}>
+        <style>{SCATTER_CSS}</style>
+        {p(props, "title") && <h2 className="mb-10 px-4 text-center text-3xl font-semibold uppercase text-white" style={{ letterSpacing: "-0.04em" }}>{p(props, "title")}</h2>}
+        <div className="grid grid-cols-2 gap-2 @[640px]:grid-cols-3 @[1024px]:grid-cols-4 @[640px]:gap-4">
+          {cells.map((idx, i) => idx < 0
+            ? <div key={i} className="hidden @[640px]:block" style={{ aspectRatio: "2/3" }} />
+            : <div key={i} className="sg-card overflow-hidden rounded-lg" style={{ aspectRatio: "2/3", transformOrigin: (i % cols) < cols / 2 ? "right bottom" : "left bottom" }}>
+                <img src={imgs[idx]} alt="" loading="lazy" className="h-full w-full object-cover" />
+              </div>)}
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const imgs = list(p(props, "images"));
+    const cols = 4;
+    const cells = scatterCells(imgs.length, cols);
+    const items = cells.map((idx, i) => idx < 0
+      ? `<div className="hidden @[640px]:block" style={{ aspectRatio: "2/3" }} />`
+      : `<div className="sg-card overflow-hidden rounded-lg" style={{ aspectRatio: "2/3", transformOrigin: ${JSON.stringify((i % cols) < cols / 2 ? "right bottom" : "left bottom")} }}><img src=${JSON.stringify(imgs[idx])} alt="" loading="lazy" className="h-full w-full object-cover" /></div>`
+    ).join("\n          ");
+    return `<section className="relative w-full bg-black px-2 py-16 @[640px]:px-4" style={{ fontFamily: ${JSON.stringify(IT)} }}>
+      <style>{${JSON.stringify(SCATTER_CSS)}}</style>
+      ${p(props, "title") ? `<h2 className="mb-10 px-4 text-center text-3xl font-semibold uppercase text-white" style={{ letterSpacing: "-0.04em" }}>${t(p(props, "title"))}</h2>` : ""}
+      <div className="grid grid-cols-2 gap-2 @[640px]:grid-cols-3 @[1024px]:grid-cols-4 @[640px]:gap-4">
+          ${items}
+      </div>
+    </section>`;
+  },
 };
 
 /* ============================================================================
@@ -1317,6 +1892,44 @@ const shaderBg: SectionDef = {
 /* ============================================================================
  * HORIZONTAL SCROLL GALLERY — pinned; images move/scale/fade on scroll
  * ========================================================================== */
+/** Pinned horizontal scroll for View mode: vertical scroll pans the image row,
+ *  then normal vertical scrolling resumes. Mirrors the exported HorizontalScroll. */
+function HScrollView({ title, theme, imgs, effect }: { title: string; theme: ThemeTokens; imgs: string[]; effect: string }) {
+  const secRef = React.useRef<HTMLElement>(null);
+  const trackRef = React.useRef<HTMLDivElement>(null);
+  React.useEffect(() => {
+    let raf = 0;
+    const tick = () => {
+      const sec = secRef.current, track = trackRef.current;
+      if (sec && track) {
+        const rect = sec.getBoundingClientRect();
+        const vh = window.innerHeight || 1;
+        const dist = rect.height - vh; // vertical distance the section is pinned for
+        const prog = dist > 0 ? Math.min(1, Math.max(0, -rect.top / dist)) : 0;
+        const maxX = Math.max(0, track.scrollWidth - track.clientWidth);
+        const sc = effect === "pan" ? 1 : 0.92 + 0.08 * Math.sin(prog * Math.PI);
+        track.style.transform = `translate3d(${(-prog * maxX).toFixed(1)}px,0,0) scale(${sc.toFixed(3)})`;
+        if (effect === "fade-zoom") track.style.opacity = String(0.4 + 0.6 * Math.sin(Math.min(1, prog * 1.2) * Math.PI));
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [effect]);
+  return (
+    <section ref={secRef} className="relative" style={{ height: `${imgs.length * 38 + 120}vh`, background: theme.background }}>
+      <div className="sticky top-0 flex h-screen flex-col justify-center overflow-hidden">
+        {title && <h2 className="px-8 @[640px]:px-16 pb-6 text-3xl font-semibold" style={{ color: theme.foreground }}>{title}</h2>}
+        <div ref={trackRef} className="flex gap-6 px-8 @[640px]:px-16 will-change-transform">
+          {imgs.map((src, i) => (
+            <img key={i} src={src} alt="" className="h-[60vh] w-[44vw] shrink-0 rounded-3xl object-cover" />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 const horizontalScroll: SectionDef = {
   type: "horizontal-scroll",
   name: "Horizontal Scroll",
@@ -1329,15 +1942,20 @@ const horizontalScroll: SectionDef = {
     f.text("seed", "Image seed"),
     f.select("effect", "Effect", ["pan-zoom", "pan", "fade-zoom"]),
   ],
-  Preview: ({ props, theme }) => {
+  Preview: ({ props, theme, play }) => {
     const n = pn(props, "count", 6);
     const seed = p(props, "seed", "horizon");
+    const effect = p(props, "effect", "pan-zoom");
+    const imgs = Array.from({ length: n }).map((_, i) => ph(`${seed}-${i}`, 1000, 700));
+    // In View mode (play), pin the section and convert vertical scroll → horizontal pan.
+    if (play) return <HScrollView title={p(props, "title")} theme={theme} imgs={imgs} effect={effect} />;
+    // In the editor canvas, just show a static, manually-scrollable strip.
     return (
       <section className="relative overflow-hidden" style={{ background: theme.background, padding: "64px 0" }}>
         <h2 className="mb-6 px-6 @[640px]:px-12 text-2xl font-semibold" style={{ color: theme.foreground }}>{p(props, "title")} <span className="text-sm font-normal" style={{ color: theme.muted }}>· (scrolls horizontally in View)</span></h2>
         <div className="flex gap-4 overflow-x-auto px-6 @[640px]:px-12 pb-4 scroll-thin">
-          {Array.from({ length: n }).map((_, i) => (
-            <img key={i} src={ph(`${seed}-${i}`, 700, 460)} className="h-64 w-[420px] shrink-0 rounded-2xl object-cover" alt="" />
+          {imgs.map((src, i) => (
+            <img key={i} src={src} className="h-64 w-[420px] shrink-0 rounded-2xl object-cover" alt="" />
           ))}
         </div>
       </section>
@@ -1518,25 +2136,23 @@ const elHeading: SectionDef = {
   category: "Elements",
   childOnly: true,
   blurb: "Headline text",
-  defaults: { text: "Section heading", size: "3xl", align: "left", gradient: false },
-  fields: [f.area("text", "Text"), f.select("size", "Size", ["xl", "2xl", "3xl", "4xl", "5xl"]), f.select("align", "Align", ["left", "center", "right"]), f.bool("gradient", "Gradient")],
+  defaults: { text: "Section heading", size: "3xl", align: "left", gradient: false, font: "Inherit", weight: "600", tracking: "tight" },
+  fields: [f.area("text", "Text"), f.select("size", "Size", ["xl", "2xl", "3xl", "4xl", "5xl"]), f.select("align", "Align", ["left", "center", "right"]), f.select("font", "Font", TYPE_FONTS), f.select("weight", "Weight", TYPE_WEIGHTS), f.select("tracking", "Letter spacing", ["tighter", "tight", "normal", "wide"]), f.bool("gradient", "Gradient")],
   Preview: ({ props, theme }) => (
     <h3
-      className={`font-semibold tracking-tight leading-tight text-${p(props, "size", "3xl")}`}
-      style={
-        props.gradient
-          ? { backgroundImage: `linear-gradient(90deg, ${theme.primary}, ${ACCENT})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textAlign: p(props, "align", "left") as any }
-          : { color: theme.foreground, textAlign: p(props, "align", "left") as any }
-      }
+      className={`leading-tight text-${p(props, "size", "3xl")} tracking-${p(props, "tracking", "tight")}`}
+      style={{ ...typeStyle(props), ...(props.gradient
+        ? { backgroundImage: `linear-gradient(90deg, ${theme.primary}, ${ACCENT})`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textAlign: p(props, "align", "left") as any }
+        : { color: theme.foreground, textAlign: p(props, "align", "left") as any }) }}
     >
       {p(props, "text")}
     </h3>
   ),
   emit: (props) => {
-    const style = props.gradient
-      ? `{{ backgroundImage: "linear-gradient(90deg, var(--primary), ${ACCENT})", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textAlign: "${p(props, "align", "left")}" }}`
-      : `{{ color: "var(--fg)", textAlign: "${p(props, "align", "left")}" }}`;
-    return `<h3 className="font-semibold tracking-tight leading-tight text-${p(props, "size", "3xl")}" style=${style}>${t(p(props, "text"))}</h3>`;
+    const base = props.gradient
+      ? `backgroundImage: "linear-gradient(90deg, var(--primary), ${ACCENT})", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent", textAlign: "${p(props, "align", "left")}"`
+      : `color: "var(--fg)", textAlign: "${p(props, "align", "left")}"`;
+    return `<h3 className="leading-tight text-${p(props, "size", "3xl")} tracking-${p(props, "tracking", "tight")}" style={{ ${typeStyleEmit(props)}${base} }}>${t(p(props, "text"))}</h3>`;
   },
 };
 
@@ -1546,14 +2162,14 @@ const elText: SectionDef = {
   category: "Elements",
   childOnly: true,
   blurb: "Paragraph",
-  defaults: { text: "Add your paragraph text here. Click to edit it in the properties panel.", size: "base", align: "left" },
-  fields: [f.area("text", "Text"), f.select("size", "Size", ["sm", "base", "lg", "xl"]), f.select("align", "Align", ["left", "center", "right"])],
+  defaults: { text: "Add your paragraph text here. Click to edit it in the properties panel.", size: "base", align: "left", font: "Inherit", weight: "400", tracking: "normal" },
+  fields: [f.area("text", "Text"), f.select("size", "Size", ["sm", "base", "lg", "xl", "2xl"]), f.select("align", "Align", ["left", "center", "right"]), f.select("font", "Font", TYPE_FONTS), f.select("weight", "Weight", TYPE_WEIGHTS), f.select("tracking", "Letter spacing", ["tighter", "tight", "normal", "wide"])],
   Preview: ({ props, theme }) => (
-    <p className={`text-${p(props, "size", "base")} leading-relaxed`} style={{ color: theme.muted, textAlign: p(props, "align", "left") as any }}>
+    <p className={`text-${p(props, "size", "base")} leading-relaxed tracking-${p(props, "tracking", "normal")}`} style={{ ...typeStyle(props), color: theme.muted, textAlign: p(props, "align", "left") as any }}>
       {p(props, "text")}
     </p>
   ),
-  emit: (props) => `<p className="text-${p(props, "size", "base")} leading-relaxed text-[var(--muted)]" style={{ textAlign: "${p(props, "align", "left")}" }}>${t(p(props, "text"))}</p>`,
+  emit: (props) => `<p className="text-${p(props, "size", "base")} leading-relaxed tracking-${p(props, "tracking", "normal")} text-[var(--muted)]" style={{ ${typeStyleEmit(props)}textAlign: "${p(props, "align", "left")}" }}>${t(p(props, "text"))}</p>`,
 };
 
 const elImage: SectionDef = {
@@ -1789,6 +2405,16 @@ export const SECTIONS: SectionDef[] = [
   hero3d,
   heroShader,
   logos,
+  logosMarquee,
+  videoHero,
+  spotlightHero,
+  bentoMosaic,
+  toonhubHero,
+  orbitHero,
+  footerMega,
+  testimonialSpotlight,
+  contactBand,
+  scatterGallery,
   featuresGrid,
   stats,
   pricing,

@@ -1,9 +1,32 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useStory } from "./store";
-import StoryCanvas, { OverlayCard, ElementView } from "./StoryCanvas";
-import { veilAt } from "./StoryScene";
+import StoryCanvas, { OverlayCard, ElementView, AnimStyles } from "./StoryCanvas";
+import { veilAt, veilStyle } from "./StoryScene";
 import type { StorySection } from "./types";
+
+/** Top scroll-progress bar (rAF-driven). */
+function ProgressBar({ getProgress }: { getProgress: () => number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const loop = () => { if (ref.current) ref.current.style.width = (getProgress() * 100).toFixed(2) + "%"; raf = requestAnimationFrame(loop); };
+    raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, [getProgress]);
+  return <div ref={ref} className="sa-progress" />;
+}
+
+/** Custom cursor spotlight following the pointer. */
+function CursorSpotlight() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const move = (e: MouseEvent) => { if (ref.current) { ref.current.style.left = e.clientX + "px"; ref.current.style.top = e.clientY + "px"; } };
+    window.addEventListener("mousemove", move);
+    return () => window.removeEventListener("mousemove", move);
+  }, []);
+  return <div ref={ref} className="sa-cursor" />;
+}
 
 function Veil({ sections, getProgress }: { sections: StorySection[]; getProgress: () => number }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -11,7 +34,7 @@ function Veil({ sections, getProgress }: { sections: StorySection[]; getProgress
     let raf = 0;
     const loop = () => {
       const el = ref.current;
-      if (el) { const v = veilAt(sections, getProgress()); el.style.opacity = String(v.opacity); el.style.background = v.color; }
+      if (el) { const s = veilStyle(veilAt(sections, getProgress())); for (const k in s) (el.style as any)[k] = s[k]; }
       raf = requestAnimationFrame(loop);
     };
     raf = requestAnimationFrame(loop);
@@ -36,6 +59,9 @@ export default function StoryPreview({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-[80] bg-black">
+      <AnimStyles />
+      {project.scrollProgress && <ProgressBar getProgress={() => progress.current} />}
+      {project.cursor === "spotlight" && <CursorSpotlight />}
       <button onClick={onClose} className="fixed right-4 top-4 z-[90] flex items-center gap-1 rounded-full bg-white/10 px-3 py-1.5 text-sm text-white backdrop-blur hover:bg-white/20">
         <X size={15} /> Close
       </button>
@@ -54,7 +80,7 @@ export default function StoryPreview({ onClose }: { onClose: () => void }) {
           >
             <OverlayCard overlay={s.overlay} />
             {s.elements.map((el) => (
-              <div key={el.id} style={{ position: "absolute", left: `${el.x}%`, top: `${el.y}%`, transform: "translate(-50%,-50%)" }}>
+              <div key={el.id} style={{ position: "absolute", left: `${el.x}%`, top: `${el.y}%`, transform: "translate(-50%,-50%)", width: el.boxW ? `${el.boxW}%` : undefined, display: "flex", justifyContent: "center" }}>
                 <ElementView el={el} />
               </div>
             ))}

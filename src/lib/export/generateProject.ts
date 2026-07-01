@@ -106,6 +106,9 @@ function sectionComponent(block: Block, compName: string, project: Project, nav?
 
   const staticImports: string[] = [];
   if (block.type === "horizontal-scroll") staticImports.push(`import HorizontalScroll from "@/components/effects/HorizontalScroll";`);
+  if (block.type === "bento-mosaic") staticImports.push(`import MosaicGrid from "@/components/effects/MosaicGrid";`);
+  if (block.type === "toonhub-hero") staticImports.push(`import Carousel3D from "@/components/effects/Carousel3D";`);
+  if (block.type === "orbit-hero") staticImports.push(`import OrbitHero from "@/components/effects/OrbitHero";`);
   if (skinned) staticImports.push(`import StyleWrap from "@/components/effects/StyleWrap";`);
   if (blockMotion || childMotion) staticImports.push(`import Motion from "@/components/effects/Motion";`);
 
@@ -306,49 +309,66 @@ export default function Cursor({ variant = "glow" }: { variant?: string }) {
 const backgroundComponent = `"use client";
 import { useEffect, useRef } from "react";
 
-/** Animated site background. Variants: aurora | mesh | noise | particles | grid | image | shader. */
+const CANVAS_VARIANTS = ["particles", "stars", "rain", "snow", "fireflies"];
+
+/** Animated site background. Variants: aurora | blobs | particles | stars | rain | snow | fireflies | mesh | noise | grid | image | shader. */
 export default function AnimatedBackground({ variant = "aurora", image = "" }: { variant?: string; image?: string }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (variant !== "particles") return;
+    if (!CANVAS_VARIANTS.includes(variant)) return;
     const c = canvasRef.current;
     if (!c) return;
     const ctx = c.getContext("2d")!;
+    const primary = "#6d5efc";
     let raf = 0;
-    const resize = () => {
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
-    };
+    const resize = () => { c.width = window.innerWidth; c.height = window.innerHeight; };
     resize();
-    const pts = Array.from({ length: 60 }, () => ({
-      x: Math.random() * c.width,
-      y: Math.random() * c.height,
-      vx: (Math.random() - 0.5) * 0.4,
-      vy: (Math.random() - 0.5) * 0.4,
-    }));
+    const N = variant === "stars" ? 160 : variant === "rain" ? 130 : variant === "snow" ? 90 : variant === "fireflies" ? 36 : 60;
+    const mk = () => ({ x: Math.random() * c.width, y: Math.random() * c.height, vx: (Math.random() - 0.5) * 0.4, vy: (Math.random() - 0.5) * 0.4, v: 0.5 + Math.random() * 2, r: Math.random() * 2 + 0.6, a: Math.random() * Math.PI * 2, len: 8 + Math.random() * 16 });
+    const pts = Array.from({ length: N }, mk);
     const loop = () => {
       ctx.clearRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "rgba(109,94,252,0.5)";
       for (const p of pts) {
-        p.x = (p.x + p.vx + c.width) % c.width;
-        p.y = (p.y + p.vy + c.height) % c.height;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
-        ctx.fill();
+        if (variant === "rain") {
+          p.y += p.v * 7; if (p.y > c.height) { p.y = -20; p.x = Math.random() * c.width; }
+          ctx.strokeStyle = "rgba(150,170,255,0.35)"; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x, p.y + p.len); ctx.stroke();
+        } else if (variant === "snow") {
+          p.y += p.v * 0.8; p.x += Math.sin((p.y + p.a) * 0.02) * 0.6; if (p.y > c.height) { p.y = -10; p.x = Math.random() * c.width; }
+          ctx.fillStyle = "rgba(255,255,255,0.85)"; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+        } else if (variant === "stars") {
+          p.a += 0.02; ctx.fillStyle = "rgba(255,255,255," + (0.3 + 0.5 * Math.abs(Math.sin(p.a))).toFixed(3) + ")";
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.8, 0, Math.PI * 2); ctx.fill();
+        } else if (variant === "fireflies") {
+          p.a += 0.03; p.x += Math.cos(p.a) * 0.5; p.y += Math.sin(p.a * 0.7) * 0.5;
+          p.x = (p.x + c.width) % c.width; p.y = (p.y + c.height) % c.height;
+          ctx.shadowBlur = 12; ctx.shadowColor = primary; ctx.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(p.a));
+          ctx.fillStyle = primary; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
+          ctx.globalAlpha = 1; ctx.shadowBlur = 0;
+        } else {
+          p.x = (p.x + p.vx + c.width) % c.width; p.y = (p.y + p.vy + c.height) % c.height;
+          ctx.globalAlpha = 0.5; ctx.fillStyle = primary; ctx.beginPath(); ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        }
       }
       raf = requestAnimationFrame(loop);
     };
     loop();
     window.addEventListener("resize", resize);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener("resize", resize);
-    };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("resize", resize); };
   }, [variant]);
 
-  if (variant === "particles") {
-    return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 opacity-50" />;
+  if (CANVAS_VARIANTS.includes(variant)) {
+    return <canvas ref={canvasRef} aria-hidden className="pointer-events-none fixed inset-0 -z-10 opacity-60" />;
+  }
+  if (variant === "blobs") {
+    return (
+      <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
+        <div className="absolute h-96 w-96 rounded-full bg-brand/30 blur-3xl animate-aurora" style={{ top: "8%", left: "12%" }} />
+        <div className="absolute h-96 w-96 rounded-full bg-cyan-400/20 blur-3xl animate-aurora" style={{ bottom: "4%", right: "8%", animationDelay: "-3s" }} />
+        <div className="absolute h-80 w-80 rounded-full blur-3xl animate-aurora" style={{ background: "rgba(167,139,250,0.25)", top: "42%", left: "55%", animationDelay: "-6s" }} />
+      </div>
+    );
   }
   if (variant === "aurora") {
     return (
@@ -979,6 +999,191 @@ export default function HorizontalScroll({ title = "", effect = "pan-zoom", slid
 }
 `;
 
+const mosaicGridComponent = `"use client";
+import { useEffect, useRef } from "react";
+
+/** "Masked cards" mosaic: [data-mask] children share ONE image as a seamless mosaic. */
+export default function MosaicGrid({ image, focalX = 0.8, className, style, children }: { image: string; focalX?: number; className?: string; style?: React.CSSProperties; children?: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let iw = 0, ih = 0, raf = 0;
+    const update = () => {
+      const r = el.getBoundingClientRect();
+      const sh = r.height, sw = r.width;
+      const renderW = ih ? iw * (sh / ih) : sw;
+      const overflow = renderW > sw ? renderW - sw : 0;
+      const fx = overflow * focalX;
+      el.querySelectorAll<HTMLElement>("[data-mask]").forEach((c) => {
+        const cr = c.getBoundingClientRect();
+        c.style.backgroundImage = \`url("\${image}")\`;
+        c.style.backgroundSize = \`auto \${sh}px\`;
+        c.style.backgroundPosition = \`-\${cr.left - r.left + fx}px -\${cr.top - r.top}px\`;
+        c.style.backgroundRepeat = "no-repeat";
+      });
+    };
+    const img = new Image();
+    img.onload = () => { iw = img.naturalWidth; ih = img.naturalHeight; update(); };
+    img.src = image;
+    const ro = new ResizeObserver(() => { cancelAnimationFrame(raf); raf = requestAnimationFrame(update); });
+    ro.observe(el);
+    update();
+    return () => { ro.disconnect(); cancelAnimationFrame(raf); };
+  }, [image, focalX]);
+  return <div ref={ref} className={className} style={style}>{children}</div>;
+}
+`;
+
+const carousel3DComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+interface CarouselItem { src: string; bg: string }
+const EASE = "cubic-bezier(0.4,0,0.2,1)";
+const GRAIN = "url(\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.08'/%3E%3C/svg%3E\\")";
+
+function roleStyle(role: string, mobile: boolean): React.CSSProperties {
+  const base: React.CSSProperties = { position: "absolute", aspectRatio: "0.6 / 1", transition: \`transform 650ms \${EASE}, filter 650ms \${EASE}, opacity 650ms \${EASE}, left 650ms \${EASE}\`, willChange: "transform, filter, opacity" };
+  if (role === "center") return { ...base, left: "50%", bottom: mobile ? "22%" : 0, height: mobile ? "60%" : "92%", transform: \`translateX(-50%) scale(\${mobile ? 1.25 : 1.68})\`, filter: "none", opacity: 1, zIndex: 20 };
+  if (role === "back") return { ...base, left: "50%", bottom: mobile ? "32%" : "12%", height: mobile ? "13%" : "22%", transform: "translateX(-50%) scale(1)", filter: "blur(4px)", opacity: 1, zIndex: 5 };
+  const isLeft = role === "left";
+  return { ...base, left: mobile ? (isLeft ? "20%" : "80%") : isLeft ? "30%" : "70%", bottom: mobile ? "32%" : "12%", height: mobile ? "16%" : "28%", transform: "translateX(-50%) scale(1)", filter: "blur(2px)", opacity: 0.85, zIndex: 10 };
+}
+function Arrow({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2.25} strokeLinecap="round" strokeLinejoin="round">
+      {dir === "left" ? <><path d="M19 12H5" /><path d="M12 19l-7-7 7-7" /></> : <><path d="M5 12h14" /><path d="M12 5l7 7-7 7" /></>}
+    </svg>
+  );
+}
+export default function Carousel3D({ items, brand, ghost, headline, paragraph, discover }: { items: CarouselItem[]; brand: string; ghost: string; headline: string; paragraph: string; discover: string }) {
+  const [active, setActive] = useState(0);
+  const lock = useRef(false);
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => { const f = () => setMobile(window.innerWidth < 640); f(); window.addEventListener("resize", f); return () => window.removeEventListener("resize", f); }, []);
+  const n = items.length || 1;
+  const nav = (dir: "next" | "prev") => { if (lock.current) return; lock.current = true; setActive((p) => (dir === "next" ? (p + 1) % n : (p + n - 1) % n)); setTimeout(() => { lock.current = false; }, 650); };
+  const center = active, left = (active + n - 1) % n, right = (active + 1) % n, back = (active + 2) % n;
+  const roleOf = (i: number) => (i === center ? "center" : i === left ? "left" : i === right ? "right" : i === back ? "back" : "back");
+  const bg = items[active]?.bg || "#F4845F";
+  return (
+    <div className="relative w-full overflow-hidden" style={{ backgroundColor: bg, transition: \`background-color 650ms \${EASE}\`, fontFamily: "Inter, sans-serif" }}>
+      <div className="relative w-full" style={{ height: "100vh", overflow: "hidden" }}>
+        <div className="pointer-events-none absolute inset-0" style={{ zIndex: 50, opacity: 0.4, backgroundImage: GRAIN, backgroundSize: "200px 200px", backgroundRepeat: "repeat" }} />
+        <div className="pointer-events-none absolute inset-x-0 flex select-none items-center justify-center" style={{ zIndex: 2, top: "18%", fontFamily: "Anton, sans-serif", fontSize: "clamp(90px,28vw,380px)", fontWeight: 900, color: "#fff", lineHeight: 1, textTransform: "uppercase", letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{ghost}</div>
+        <div className="absolute left-4 top-6 sm:left-8" style={{ zIndex: 60, color: "#fff", opacity: 0.9, letterSpacing: "0.18em" }}><span className="text-xs font-semibold uppercase">{brand}</span></div>
+        <div className="absolute inset-0" style={{ zIndex: 3 }}>
+          {items.map((it, i) => (
+            <div key={i} style={roleStyle(roleOf(i), mobile)}>
+              <img src={it.src} alt="" draggable={false} style={{ width: "100%", height: "100%", objectFit: "contain", objectPosition: "bottom center" }} />
+            </div>
+          ))}
+        </div>
+        <div className="absolute bottom-6 left-4 sm:bottom-20 sm:left-24" style={{ zIndex: 60, maxWidth: 320 }}>
+          <p className="mb-2 text-base font-bold uppercase tracking-widest sm:mb-3 sm:text-[22px]" style={{ color: "#fff", opacity: 0.95, letterSpacing: "0.02em" }}>{headline}</p>
+          <p className="mb-4 hidden text-xs sm:mb-5 sm:block sm:text-sm" style={{ color: "#fff", opacity: 0.85, lineHeight: 1.6 }}>{paragraph}</p>
+          <div className="flex gap-3">
+            {(["prev", "next"] as const).map((d) => (
+              <button key={d} onClick={() => nav(d)} className="flex h-12 w-12 items-center justify-center rounded-full sm:h-16 sm:w-16" style={{ background: "transparent", border: "2px solid #fff", color: "#fff", transition: "transform 150ms, background-color 150ms" }}
+                onMouseEnter={(e) => { e.currentTarget.style.transform = "scale(1.08)"; e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.12)"; }}
+                onMouseLeave={(e) => { e.currentTarget.style.transform = "scale(1)"; e.currentTarget.style.backgroundColor = "transparent"; }}>
+                <Arrow dir={d === "prev" ? "left" : "right"} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <a href="#" className="absolute bottom-6 right-4 flex items-center sm:bottom-20 sm:right-10" style={{ zIndex: 60, fontFamily: "Anton, sans-serif", fontSize: "clamp(20px,4vw,56px)", fontWeight: 400, color: "#fff", opacity: 0.95, letterSpacing: "-0.02em", lineHeight: 1, textTransform: "uppercase", textDecoration: "none" }}>
+          {discover}<span className="ml-2"><Arrow dir="right" /></span>
+        </a>
+      </div>
+    </div>
+  );
+}
+`;
+
+const orbitHeroComponent = `"use client";
+import { useEffect, useState } from "react";
+
+interface OrbitSlot { ring: number; angle: number; r: number; size: number; sq: boolean; glow: string }
+const ORBIT_SLOTS: OrbitSlot[] = [
+  { ring: 0, angle: 270, r: 177, size: 58, sq: true, glow: "#A068FF" },
+  { ring: 1, angle: 60, r: 251, size: 58, sq: false, glow: "#F5C542" },
+  { ring: 1, angle: 180, r: 251, size: 78, sq: false, glow: "#E882B4" },
+  { ring: 1, angle: 300, r: 251, size: 58, sq: true, glow: "#6EB5FF" },
+  { ring: 2, angle: 130, r: 325, size: 88, sq: false, glow: "#E882B4" },
+  { ring: 3, angle: 30, r: 399, size: 58, sq: false, glow: "#A068FF" },
+  { ring: 3, angle: 95, r: 399, size: 88, sq: true, glow: "#F59E42" },
+  { ring: 3, angle: 220, r: 399, size: 88, sq: true, glow: "#E882B4" },
+  { ring: 3, angle: 320, r: 399, size: 58, sq: false, glow: "#A068FF" },
+];
+const RINGS = [353, 501, 649, 797];
+const RING_ANIM = ["mt-spin-l 30s", "mt-spin-r 40s", "mt-spin-r 50s", "mt-spin-l 60s"];
+const ORBIT_CSS = "@property --mt-a{syntax:'<angle>';initial-value:0deg;inherits:false}@keyframes mt-spin-l{to{transform:translate(-50%,-50%) rotate(-360deg)}}@keyframes mt-spin-r{to{transform:translate(-50%,-50%) rotate(360deg)}}@keyframes mt-rot{to{--mt-a:360deg}}.mt-orbit{position:absolute;top:50%;left:50%;border-radius:50%;transform:translate(-50%,-50%)}.mt-orbit::before{content:'';position:absolute;inset:0;border-radius:50%;padding:1px;background:linear-gradient(180deg,rgba(217,161,255,0) 0%,rgba(217,161,255,1) 43%,rgba(217,161,255,0) 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}.mt-brd{position:relative;border-radius:50px;overflow:hidden}.mt-brd::before{content:'';position:absolute;inset:-3px;border-radius:inherit;padding:3px;background:conic-gradient(from var(--mt-a),#A068FF,#070319,#A068FF,#070319,#A068FF);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:mt-rot 3s linear infinite}@media (prefers-reduced-motion:reduce){.mt-orbit,.mt-brd::before{animation:none!important}}";
+
+function useCountUp(target: number, dur = 2000, delay = 1200) {
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    let raf = 0; let t0 = 0;
+    const to = setTimeout(() => {
+      const tick = (t: number) => { if (!t0) t0 = t; const k = Math.min(1, (t - t0) / dur); setN(Math.round(target * (1 - Math.pow(1 - k, 3)))); if (k < 1) raf = requestAnimationFrame(tick); };
+      raf = requestAnimationFrame(tick);
+    }, delay);
+    return () => { clearTimeout(to); cancelAnimationFrame(raf); };
+  }, [target, dur, delay]);
+  return n;
+}
+
+export default function OrbitHero({ bgImage, heading, splitAt, cta, stat, statSuffix, statLabel, accent, avatars }: { bgImage: string; heading: string; splitAt: number; cta: string; stat: number; statSuffix: string; statLabel: string; accent: string; avatars: string[] }) {
+  const [typed, setTyped] = useState(0);
+  const done = typed >= heading.length;
+  useEffect(() => {
+    let i = 0; let timer: ReturnType<typeof setTimeout>;
+    const start = setTimeout(function step() { i++; setTyped(i); if (i < heading.length) timer = setTimeout(step, 35); }, 400);
+    return () => { clearTimeout(start); clearTimeout(timer); };
+  }, [heading]);
+  const n = useCountUp(stat);
+  const shown = heading.slice(0, typed);
+  const darkPart = shown.slice(0, splitAt);
+  const lightPart = shown.slice(splitAt);
+  return (
+    <section className="relative w-full overflow-hidden" style={{ minHeight: "100vh", background: \`url("\${bgImage}") center center / cover no-repeat\`, fontFamily: "Inter, sans-serif" }}>
+      <style>{ORBIT_CSS}</style>
+      <div className="mx-auto flex min-h-screen max-w-[1920px] flex-col items-center gap-8 px-8 pt-28 sm:px-16 lg:flex-row lg:justify-between">
+        <div className="max-w-[600px] shrink-0 pt-4">
+          <h1 style={{ fontFamily: "Urbanist, sans-serif", fontSize: "clamp(28px,5vw,64px)", fontWeight: 600, lineHeight: 1, letterSpacing: "-1.5px" }}>
+            <span style={{ color: "#000" }}>{darkPart}</span><span style={{ color: "#fff" }}>{lightPart}</span>
+            {!done && <span style={{ color: accent }}> |</span>}
+          </h1>
+          <div className="mt-8 mt-brd inline-block" style={{ opacity: done ? 1 : 0, transition: "opacity .4s ease" }}>
+            <button className="relative z-10 inline-flex items-center gap-2 rounded-[50px] px-7 py-3.5 text-base font-medium text-white" style={{ background: "#060218" }}>
+              {cta}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+            </button>
+          </div>
+        </div>
+        <div className="relative shrink-0 scale-[0.4] sm:scale-50 md:scale-75 lg:scale-90 xl:scale-100" style={{ width: 720, height: 720 }}>
+          {RINGS.map((d, ri) => (
+            <div key={ri} className="mt-orbit" style={{ width: d, height: d, animation: \`\${RING_ANIM[ri]} linear infinite\` }}>
+              {ORBIT_SLOTS.filter((s) => s.ring === ri).map((s, k) => {
+                const idx = ORBIT_SLOTS.indexOf(s);
+                const src = avatars[idx] || avatars[idx % Math.max(1, avatars.length)] || "";
+                return (
+                  <img key={k} src={src} alt="" draggable={false} style={{ position: "absolute", top: "50%", left: "50%", width: s.size, height: s.size, objectFit: "cover", borderRadius: s.sq ? 20 : "50%", boxShadow: \`0 0 24px \${s.glow}aa\`, transform: \`translate(-50%,-50%) rotate(\${s.angle}deg) translate(\${d / 2}px) rotate(\${-s.angle}deg)\` }} />
+                );
+              })}
+            </div>
+          ))}
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 text-center">
+            <div style={{ fontFamily: "Urbanist, sans-serif", fontSize: 64, fontWeight: 500, color: "#fff", lineHeight: 1 }}>{n}{statSuffix}</div>
+            <div style={{ fontFamily: "Urbanist, sans-serif", fontSize: 16, fontWeight: 600, color: "#fff", opacity: 0.85 }}>{statLabel}</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+`;
+
 function pageSceneComponent(scene: NonNullable<Project["scene"]>): string {
   const render =
     scene.type === "object"
@@ -1056,10 +1261,15 @@ export default function StyleWrap({ styleId, primary, foreground, children }: { 
 }
 `;
 
-const fontLoaderComponent = (font: string) => `"use client";
+const fontLoaderComponent = (font: string) => {
+  // Load the theme font PLUS the common families, so per-element font overrides
+  // (Text/Heading elements can pick any of these) still render in the export.
+  const families = Array.from(new Set([font, "Inter", "Inter Tight", "Sora", "Poppins", "Space Grotesk", "Manrope", "Playfair Display", "DM Sans", "Outfit", "Anton", "Urbanist"]));
+  const query = families.map((f) => `family=${encodeURIComponent(f).replace(/%20/g, "+")}${f === "Anton" ? "" : ":wght@300;400;500;600;700;800"}`).join("&");
+  return `"use client";
 import { useEffect } from "react";
 
-/** Loads the site font from Google Fonts on the client. */
+/** Loads the site fonts from Google Fonts on the client. */
 export default function FontLoader() {
   useEffect(() => {
     const id = "site-font";
@@ -1067,12 +1277,12 @@ export default function FontLoader() {
     const link = document.createElement("link");
     link.id = id;
     link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=${encodeURIComponent(font).replace(/%20/g, "+")}:wght@400;500;600;700;800;900&display=swap";
+    link.href = "https://fonts.googleapis.com/css2?${query}&display=swap";
     document.head.appendChild(link);
   }, []);
   return null;
-}
-`;
+}`;
+};
 
 /**
  * Build the complete Next.js project as a path → content map.
@@ -1091,6 +1301,7 @@ export function generateProject(project: Project): FileMap {
   const usesShader = has("shader-bg") || has("hero-shader") || scene?.type === "shader";
   const usesMorph = has("particle-morph");
   const usesHorizontal = has("horizontal-scroll");
+  const usesMosaic = has("bento-mosaic");
   const uses3d = usesMesh || usesGlobalObject || usesParticles || usesShader || usesMorph;
   const usesMotion = everyBlock.some((b) => {
     const m = readMotion(b.props);
@@ -1143,6 +1354,9 @@ export function generateProject(project: Project): FileMap {
   if (usesStyleWrap) files["components/effects/StyleWrap.tsx"] = styleWrapComponent;
   files["components/effects/FontLoader.tsx"] = fontLoaderComponent(project.theme.font);
   if (usesHorizontal) files["components/effects/HorizontalScroll.tsx"] = horizontalScrollComponent;
+  if (usesMosaic) files["components/effects/MosaicGrid.tsx"] = mosaicGridComponent;
+  if (has("toonhub-hero")) files["components/effects/Carousel3D.tsx"] = carousel3DComponent;
+  if (has("orbit-hero")) files["components/effects/OrbitHero.tsx"] = orbitHeroComponent;
 
   /* 3D / shaders */
   if (usesMesh) files["components/three/MeshObject.tsx"] = meshObjectComponent;
