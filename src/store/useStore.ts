@@ -67,6 +67,12 @@ export const defaultTheme = (style = "minimal"): ThemeTokens => ({
   style,
 });
 
+export const defaultThemeToggle = () => ({
+  enabled: true,
+  position: "tr" as const,
+  defaultMode: "dark" as const,
+});
+
 export const defaultScene = () => ({
   type: "none" as const,
   shape: "torusKnot",
@@ -89,6 +95,7 @@ export function newProject(name: string, mode: SiteMode): Project {
     theme: defaultTheme(),
     effects: { cursor: "glow", background: "aurora", scroll: "smooth-lenis" },
     scene: defaultScene(),
+    themeToggle: defaultThemeToggle(),
     pages: [{ id: nanoid(6), name: "Home", slug: "", blocks: [] }],
     createdAt: now,
     updatedAt: now,
@@ -181,6 +188,8 @@ interface Store {
   updateTheme: (patch: Partial<ThemeTokens>) => void;
   setThemeMode: (mode: "dark" | "light") => void;
   updateEffects: (patch: Partial<Project["effects"]>) => void;
+  updateThemeToggle: (patch: Partial<NonNullable<Project["themeToggle"]>>) => void;
+  resetThemeToggle: () => void;
 }
 
 function touch(p: Project): Project {
@@ -611,5 +620,7 @@ export const useStore = create<Store>((set, get) => {
       }));
     },
     updateEffects: (patch) => mutate((p) => ({ ...p, effects: { ...p.effects, ...patch } })),
+    updateThemeToggle: (patch) => mutate((p) => ({ ...p, themeToggle: { ...defaultThemeToggle(), ...p.themeToggle, ...patch } })),
+    resetThemeToggle: () => mutate((p) => ({ ...p, themeToggle: defaultThemeToggle() })),
   };
 });

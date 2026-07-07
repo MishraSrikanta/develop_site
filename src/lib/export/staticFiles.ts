@@ -4,7 +4,7 @@ import type { Project } from "@/types";
 function deps(project: Project) {
   // Every block type that emits a React-Three-Fiber component. MUST stay in sync
   // with the import injection in generateProject.ts (sectionComponent + PageScene).
-  const threeTypes = ["hero-3d", "particles", "object3d", "shader-bg", "particle-morph"];
+  const threeTypes = ["hero-3d", "particles", "object3d", "shader-bg", "particle-morph", "shader-hero", "shader-lines-hero", "futuristic-hero", "lunar-hero", "ballpit-hero", "glsl-hills-hero"];
   const sceneNeeds3d = !!project.scene && ["object", "particles", "shader"].includes(project.scene.type); // not "image"/"none"
   const blockNeeds3d = (b: { type: string; children?: { type: string }[] }) =>
     threeTypes.includes(b.type) || (b.children ?? []).some((c) => c.type === "el-object3d");
@@ -212,35 +212,75 @@ export const vercelJson = `{
 }
 `;
 
+/** Build the CSS-variable declarations for one palette (light or dark mode). */
+function paletteVars(p: { scheme: "light" | "dark"; bg: string; fg: string; muted: string; primary: string; radius: number }) {
+  return `  color-scheme: ${p.scheme};
+  --bg: ${p.bg};
+  --fg: ${p.fg};
+  --muted: ${p.muted};
+  --primary: ${p.primary};
+  --card: ${p.fg}0d;
+  --border: ${p.fg}1f;
+  --radius: ${p.radius}px;`;
+}
+
 export const globalsCss = (project: Project) => {
   const t = project.theme;
   // light themes (bright background) flip the color-scheme + card tints
   const isLight = isLightHex(t.background);
+  const toggle = project.themeToggle;
+
+  // Palette pair used by the site-wide dark/light toggle. The chosen theme keeps
+  // its designed palette for its natural mode; the opposite mode is derived.
+  const themeSide = { scheme: (isLight ? "light" : "dark") as "light" | "dark", bg: t.background, fg: t.foreground, muted: t.muted, primary: t.primary, radius: t.radius };
+  const oppositeSide = isLight
+    ? { scheme: "dark" as const, bg: "#08080c", fg: "#f4f4f6", muted: "#9498a6", primary: t.primary, radius: t.radius }
+    : { scheme: "light" as const, bg: "#f4f4f6", fg: "#0f0f13", muted: "#5b5b66", primary: t.primary, radius: t.radius };
+  const lightSide = isLight ? themeSide : oppositeSide;
+  const darkSide = isLight ? oppositeSide : themeSide;
+
+  if (toggle?.enabled) {
+    const defaultSide = toggle.defaultMode === "light" ? lightSide : darkSide;
+    return `@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+${paletteVars(defaultSide)}
+}
+html.light {
+${paletteVars(lightSide)}
+}
+html.dark {
+${paletteVars(darkSide)}
+}
+${cssTail(t.font)}`;
+  }
+
   return `@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 :root {
-  color-scheme: ${isLight ? "light" : "dark"};
-  --bg: ${t.background};
-  --fg: ${t.foreground};
-  --muted: ${t.muted};
-  --primary: ${t.primary};
-  --card: ${t.foreground}0d;
-  --border: ${t.foreground}1f;
-  --radius: ${t.radius}px;
+${paletteVars(themeSide)}
 }
+${cssTail(t.font)}`;
+};
 
+/** Shared html/body/lenis rules appended after the palette declarations. */
+function cssTail(font: string) {
+  return `
 html {
   scroll-behavior: smooth;
   background: var(--bg);
+  transition: background 0.4s ease;
 }
 
 body {
   /* transparent so an optional page-wide 3D/shader scene can show through */
   background: transparent;
   color: var(--fg);
-  font-family: "${t.font}", system-ui, sans-serif;
+  font-family: "${font}", system-ui, sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -253,7 +293,7 @@ html.lenis body {
   scroll-behavior: auto !important;
 }
 `;
-};
+}
 
 /** Rough luminance check so light themes get the right color-scheme. */
 function isLightHex(hex: string): boolean {

@@ -18,9 +18,10 @@ import {
   Image as ImageIcon,
   Copy,
   Upload,
+  ChevronDown,
 } from "lucide-react";
 import clsx from "clsx";
-import { useStore } from "@/store/useStore";
+import { useStore, defaultThemeToggle } from "@/store/useStore";
 import { SECTIONS, CATEGORIES } from "@/data/sections";
 import { SITE_THEMES, SITE_THEME_GROUPS } from "@/data/siteThemes";
 import {
@@ -45,6 +46,7 @@ const GOOGLE_FONTS = [
   "Instrument Serif",
   "Anton",
   "Urbanist",
+  "Syncopate",
 ];
 
 function isLightHex(hex: string): boolean {
@@ -257,53 +259,62 @@ function PagesPanel() {
 function SectionsPanel() {
   const addBlock = useStore((s) => s.addBlock);
   const [q, setQ] = useState("");
-  const [cat, setCat] = useState<string>("All");
+  const [open, setOpen] = useState<Record<string, boolean>>({ Hero: true });
+  const searching = q.trim() !== "";
+  const match = (s: (typeof SECTIONS)[number]) => (s.name + s.blurb + s.category).toLowerCase().includes(q.toLowerCase());
 
-  const filtered = SECTIONS.filter(
-    (s) =>
-      !s.childOnly &&
-      (cat === "All" || s.category === cat) &&
-      (q === "" || (s.name + s.blurb + s.category).toLowerCase().includes(q.toLowerCase()))
+  // Group non-child sections by category, keeping only groups that have matches.
+  const groups = CATEGORIES.map((c) => ({
+    cat: c,
+    items: SECTIONS.filter((s) => !s.childOnly && s.category === c && (!searching || match(s))),
+  })).filter((g) => g.items.length > 0);
+  const total = groups.reduce((n, g) => n + g.items.length, 0);
+
+  const Card = (s: (typeof SECTIONS)[number]) => (
+    <button
+      key={s.type}
+      onClick={() => addBlock(s.type)}
+      draggable
+      onDragStart={(e) => e.dataTransfer.setData("text/section", s.type)}
+      className="group w-full rounded-xl border border-ink-700 bg-ink-850 p-2.5 text-left hover:border-brand/60 transition-colors"
+    >
+      <div className="flex items-center justify-between">
+        <span className="text-sm font-medium text-slate-200">{s.name}</span>
+        <Plus size={14} className="text-slate-500 group-hover:text-brand-400" />
+      </div>
+      <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">{s.blurb}</p>
+    </button>
   );
 
   return (
     <div className="flex flex-col min-h-0">
       <PanelHead title="Section Library" />
-      <div className="p-2 space-y-2 border-b border-ink-700/70">
+      <div className="border-b border-ink-700/70 p-2">
         <div className="relative">
           <Search size={14} className="absolute left-2.5 top-2.5 text-slate-500" />
-          <input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search sections…"
-            className="input !pl-8"
-          />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search sections…" className="input !pl-8" />
         </div>
-        <select value={cat} onChange={(e) => setCat(e.target.value)} className="input cursor-pointer">
-          {["All", ...CATEGORIES].map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
       </div>
-      <div className="flex-1 overflow-y-auto scroll-thin p-2 space-y-2">
-        {filtered.map((s) => (
-          <button
-            key={s.type}
-            onClick={() => addBlock(s.type)}
-            draggable
-            onDragStart={(e) => e.dataTransfer.setData("text/section", s.type)}
-            className="group w-full rounded-xl border border-ink-700 bg-ink-850 p-2.5 text-left hover:border-brand/60 transition-colors"
-          >
-            <div className="flex items-center justify-between">
-              <span className="text-sm font-medium text-slate-200">{s.name}</span>
-              <Plus size={14} className="text-slate-500 group-hover:text-brand-400" />
+      <div className="flex-1 overflow-y-auto scroll-thin p-2">
+        {groups.map((g) => {
+          const isOpen = searching || open[g.cat];
+          return (
+            <div key={g.cat} className="mb-1.5 overflow-hidden rounded-xl border border-ink-700/70">
+              <button
+                onClick={() => setOpen((o) => ({ ...o, [g.cat]: !o[g.cat] }))}
+                className="flex w-full items-center justify-between bg-ink-850/70 px-3 py-2 text-left hover:bg-ink-800"
+              >
+                <span className="text-xs font-semibold uppercase tracking-wide text-slate-300">{g.cat}</span>
+                <span className="flex items-center gap-1.5 text-[10px] text-slate-500">
+                  {g.items.length}
+                  <ChevronDown size={13} className={clsx("transition-transform", isOpen && "rotate-180")} />
+                </span>
+              </button>
+              {isOpen && <div className="space-y-2 p-2">{g.items.map(Card)}</div>}
             </div>
-            <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">{s.blurb}</p>
-          </button>
-        ))}
-        {filtered.length === 0 && <p className="p-4 text-center text-xs text-slate-500">No matches.</p>}
+          );
+        })}
+        {total === 0 && <p className="p-4 text-center text-xs text-slate-500">No matches.</p>}
       </div>
     </div>
   );
@@ -429,7 +440,16 @@ function ColorsPanel() {
 function EffectsPanel() {
   const project = useStore((s) => s.current());
   const updateEffects = useStore((s) => s.updateEffects);
+  const updateThemeToggle = useStore((s) => s.updateThemeToggle);
+  const resetThemeToggle = useStore((s) => s.resetThemeToggle);
   if (!project) return null;
+  const tt = { ...defaultThemeToggle(), ...project.themeToggle };
+  const corners: { id: "tl" | "tr" | "bl" | "br"; label: string }[] = [
+    { id: "tl", label: "Top Left" },
+    { id: "tr", label: "Top Right" },
+    { id: "bl", label: "Bottom Left" },
+    { id: "br", label: "Bottom Right" },
+  ];
   const groups: { key: "cursor" | "background" | "scroll"; label: string; options: string[] }[] = [
     { key: "cursor", label: "Mouse Cursor", options: ["none", "dot", "glow", "ring", "trail", "spotlight", "magnetic"] },
     { key: "background", label: "Background", options: ["none", "aurora", "blobs", "particles", "stars", "rain", "snow", "fireflies", "mesh", "noise", "shader", "grid", "image"] },
@@ -471,6 +491,66 @@ function EffectsPanel() {
             Magnetic: buttons &amp; links pull toward the cursor. Open <b>View</b> to try it.
           </p>
         )}
+        <div className="h-px bg-ink-700/70" />
+
+        {/* SITE-WIDE DARK/LIGHT TOGGLE */}
+        <div className="space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="field-label">Dark / Light Toggle</div>
+            <button
+              onClick={() => updateThemeToggle({ enabled: !tt.enabled })}
+              className={clsx("h-5 w-9 rounded-full transition-colors", tt.enabled ? "bg-brand" : "bg-ink-700")}
+              aria-label="Enable theme toggle"
+            >
+              <span className={clsx("block h-4 w-4 rounded-full bg-white transition-transform", tt.enabled ? "translate-x-4" : "translate-x-0.5")} />
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            Adds a floating button over the hero that flips the whole site between dark and light. The exported site remembers each visitor's choice.
+          </p>
+          {tt.enabled && (
+            <>
+              <div>
+                <div className="field-label mb-1.5">Corner</div>
+                <div className="grid grid-cols-2 gap-1.5">
+                  {corners.map((c) => (
+                    <button
+                      key={c.id}
+                      onClick={() => updateThemeToggle({ position: c.id })}
+                      className={clsx(
+                        "rounded-lg px-2 py-1.5 text-xs transition-colors",
+                        tt.position === c.id ? "bg-brand text-slate-100" : "bg-ink-800 text-slate-300 hover:text-slate-100"
+                      )}
+                    >
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div>
+                <div className="field-label mb-1.5">Default mode</div>
+                <div className="grid grid-cols-2 gap-1.5 rounded-lg bg-ink-800 p-1">
+                  {(["dark", "light"] as const).map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => updateThemeToggle({ defaultMode: m })}
+                      className={clsx(
+                        "rounded-md py-1.5 text-xs font-medium capitalize transition-colors",
+                        tt.defaultMode === m ? "bg-brand text-slate-100" : "text-slate-300 hover:text-slate-100"
+                      )}
+                    >
+                      {m}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <button onClick={resetThemeToggle} className="btn-outline w-full text-xs">
+                Reset to default
+              </button>
+            </>
+          )}
+        </div>
+
         <p className="text-[11px] text-slate-500">
           Effects are baked into the exported project (cursor, animated background, Lenis smooth scroll).
         </p>

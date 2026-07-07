@@ -26,6 +26,7 @@ export const SITE_THEMES: SiteTheme[] = [
   { id: "sunset", name: "Sunset Glow", group: "Creative", tokens: { background: "#120a14", foreground: "#fdeef2", muted: "#c39bb0", primary: "#fb7185", radius: 22, font: "Poppins", style: "aurora" } },
   { id: "citrus", name: "Citrus Pop", group: "Creative", tokens: { background: "#fffdf5", foreground: "#1b1a14", muted: "#6b6750", primary: "#f59e0b", radius: 18, font: "Outfit", style: "clay" } },
   { id: "cyber", name: "Neon Cyber", group: "Creative", tokens: { background: "#06070f", foreground: "#e7faff", muted: "#6fa8b5", primary: "#22d3ee", radius: 6, font: "Space Grotesk", style: "cyberpunk" } },
+  { id: "ember", name: "Ember Red", group: "Creative", tokens: { background: "#0a0505", foreground: "#fff1f0", muted: "#c98a86", primary: "#ef4444", radius: 10, font: "Inter", style: "cyberpunk" } },
   { id: "grape", name: "Grape Soda", group: "Creative", tokens: { background: "#160d1f", foreground: "#f3e9ff", muted: "#a98fc0", primary: "#a855f7", radius: 24, font: "Sora", style: "aurora" } },
   { id: "marketeam", name: "Marketeam Violet", group: "Creative", tokens: { background: "#060218", foreground: "#ffffff", muted: "#b6a8d8", primary: "#A068FF", radius: 50, font: "Urbanist", style: "cyberpunk" } },
 

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { X, Monitor, Tablet, Smartphone } from "lucide-react";
+import { X, Monitor, Tablet, Smartphone, Sun, Moon } from "lucide-react";
 import clsx from "clsx";
 import { useStore } from "@/store/useStore";
 import { getSection, buildNav, sectionAnchor } from "@/data/sections";
@@ -10,14 +10,24 @@ import PageScene from "./PageScene";
 import LiveCursor from "./LiveCursor";
 
 const WIDTHS: Record<string, number | null> = { desktop: null, tablet: 820, mobile: 414 };
+const TT_CORNER: Record<string, string> = { tl: "top-16 left-4", tr: "top-16 right-4", bl: "bottom-4 left-4", br: "bottom-4 right-4" };
+
+function isLightBg(hex: string): boolean {
+  const m = hex.replace("#", "");
+  if (m.length < 6) return false;
+  return 0.2126 * parseInt(m.slice(0, 2), 16) + 0.7152 * parseInt(m.slice(2, 4), 16) + 0.0722 * parseInt(m.slice(4, 6), 16) > 150;
+}
 
 export default function ViewMode() {
   const project = useStore((s) => s.current());
   const page = useStore((s) => s.currentPage());
   const setShowView = useStore((s) => s.setShowView);
+  const setThemeMode = useStore((s) => s.setThemeMode);
   const [device, setDevice] = useState<"desktop" | "tablet" | "mobile">("desktop");
   if (!project || !page) return null;
   const width = WIDTHS[device];
+  const tt = project.themeToggle;
+  const currentLight = isLightBg(project.theme.background);
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col bg-ink-950">
@@ -46,6 +56,18 @@ export default function ViewMode() {
           <X size={15} /> Close
         </button>
       </div>
+
+      {/* site-wide dark/light toggle (as it appears on the exported site) */}
+      {tt?.enabled && (
+        <button
+          onClick={() => setThemeMode(currentLight ? "dark" : "light")}
+          aria-label="Toggle dark mode"
+          className={clsx("absolute z-[60] flex h-10 w-10 items-center justify-center rounded-full border shadow-lg backdrop-blur transition-colors", TT_CORNER[tt.position] || TT_CORNER.tr)}
+          style={{ borderColor: project.theme.foreground + "33", background: project.theme.background + "b3", color: project.theme.foreground }}
+        >
+          {currentLight ? <Moon size={18} /> : <Sun size={18} />}
+        </button>
+      )}
 
       {/* the running site */}
       <div className="relative flex-1 overflow-y-auto scroll-thin">

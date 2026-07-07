@@ -14,6 +14,7 @@ const FONTS = [
   "Instrument+Serif:ital@0;1",
   "Anton",
   "Urbanist:wght@400;500;600;700;800",
+  "Syncopate:wght@400;700",
 ];
 
 /** Loads all selectable Google Fonts once so the editor + previews render them live. */

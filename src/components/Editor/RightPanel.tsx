@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from "react";
 import { useStore } from "@/store/useStore";
 import { getSection, CHILD_PALETTE, buildNav } from "@/data/sections";
 import type { FieldDef, PropValue, Block } from "@/types";
@@ -191,10 +192,26 @@ function ListEditor({ field, value, onChange }: { field: FieldDef; value: string
   const itemSep = field.itemSep ?? "|";
   const partSep = field.partSep ?? "::";
   const parts = field.parts ?? [{ key: "v", label: "Item" }];
-  const items = value.split(itemSep).map((s) => s.trim()).filter(Boolean);
-  const rows = items.map((it) => it.split(partSep));
+  const pack = (rs: string[][]) => rs.map((r) => r.join(partSep)).join(itemSep);
+  const parse = (v: string) => v.split(itemSep).map((s) => s.trim()).filter(Boolean).map((it) => it.split(partSep));
 
-  const commit = (next: string[][]) => onChange(next.map((r) => r.join(partSep)).join(itemSep));
+  // Local state so editing (incl. clearing a field to empty) never drops the
+  // row. Re-derive only when the value changes from outside (e.g. new block).
+  const [rows, setRows] = useState<string[][]>(() => parse(value));
+  const lastEmit = useRef(value);
+  useEffect(() => {
+    if (value !== lastEmit.current) {
+      setRows(parse(value));
+      lastEmit.current = value;
+    }
+  }, [value]);
+
+  const commit = (next: string[][]) => {
+    setRows(next);
+    const packed = pack(next);
+    lastEmit.current = packed;
+    onChange(packed);
+  };
   const clean = (s: string) => s.split(itemSep).join("/").split(partSep).join(":"); // keep separators safe
 
   const setPart = (i: number, pi: number, val: string) => {

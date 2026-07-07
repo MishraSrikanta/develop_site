@@ -58,6 +58,13 @@ export interface SceneConfig {
   image?: string; // url when type = "image"
 }
 
+/** Site-wide dark/light toggle button rendered over the hero. */
+export interface ThemeToggleConfig {
+  enabled: boolean;
+  position: "tl" | "tr" | "bl" | "br"; // corner
+  defaultMode: "light" | "dark"; // initial site mode
+}
+
 export interface Project {
   id: string;
   name: string;
@@ -77,6 +84,8 @@ export interface Project {
   };
   /** page-level 3D/shader background (behind all sections) */
   scene?: SceneConfig;
+  /** site-wide dark/light toggle button (over the hero) */
+  themeToggle?: ThemeToggleConfig;
   /** project-wide asset library (images/videos) usable in any image field */
   assets?: ProjectAsset[];
   createdAt: number;

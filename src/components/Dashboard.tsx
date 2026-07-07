@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStory } from "@/story/store";
-import { TEMPLATES } from "@/data/templates";
+import { TEMPLATES, type TemplateMeta } from "@/data/templates";
 import ConfirmDialog, { type ConfirmDialogProps } from "@/components/ui/ConfirmDialog";
 import type { SiteMode } from "@/types";
 
@@ -199,14 +199,7 @@ export default function Dashboard() {
                 onClick={() => createFromTemplate(tpl)}
                 className="group panel overflow-hidden rounded-2xl text-left hover:border-brand/60 transition-colors"
               >
-                <div className="h-28 relative" style={{ background: tpl.gradient }}>
-                  <span className="absolute top-2 right-2 rounded-full bg-black/30 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide">
-                    {tpl.mode}
-                  </span>
-                  <div className="absolute inset-0 flex items-end p-3">
-                    <span className="text-xs text-white/80">{tpl.blocks.length} sections</span>
-                  </div>
-                </div>
+                <TemplateCover tpl={tpl} />
                 <div className="flex items-center justify-between p-3.5">
                   <div>
                     <div className="font-semibold text-sm">{tpl.name}</div>
@@ -419,6 +412,43 @@ function StoriesStrip() {
         ))}
       </div>
     </section>
+  );
+}
+
+/** Schematic cover for a template card: a mini hero wireframe + one slab per section. */
+function TemplateCover({ tpl }: { tpl: TemplateMeta }) {
+  const rest = tpl.blocks.slice(1, 5);
+  const extra = tpl.blocks.length - 1 - rest.length;
+  return (
+    <div className="relative h-40 w-full overflow-hidden" style={{ background: tpl.gradient }}>
+      {/* legibility scrim so the white wireframe reads on any gradient */}
+      <div className="absolute inset-0 bg-black/25" />
+      <div className="absolute inset-0 flex flex-col gap-1.5 p-3">
+        {/* nav */}
+        <div className="flex items-center justify-between">
+          <div className="h-1.5 w-8 rounded-full bg-white/80" />
+          <div className="flex gap-1">
+            {[0, 1, 2].map((i) => <div key={i} className="h-1.5 w-3 rounded-full bg-white/40" />)}
+          </div>
+        </div>
+        {/* hero */}
+        <div className="mt-2 flex flex-col items-start gap-1.5">
+          <div className="h-2.5 w-3/5 rounded-full bg-white/85" />
+          <div className="h-2.5 w-2/5 rounded-full bg-white/85" />
+          <div className="mt-0.5 h-1.5 w-1/2 rounded-full bg-white/45" />
+          <div className="mt-1 flex gap-1.5">
+            <div className="h-3.5 w-12 rounded-full bg-white" />
+            <div className="h-3.5 w-10 rounded-full border border-white/60" />
+          </div>
+        </div>
+        {/* one slab per remaining section */}
+        <div className="mt-auto flex items-center gap-1">
+          {rest.map((_, i) => <div key={i} className="h-4 flex-1 rounded bg-white/20" />)}
+          {extra > 0 && <span className="pl-1 text-[9px] font-medium text-white/70">+{extra}</span>}
+        </div>
+      </div>
+      <span className="absolute right-2 top-2 rounded-full bg-black/40 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-white/90">{tpl.mode}</span>
+    </div>
   );
 }
 
