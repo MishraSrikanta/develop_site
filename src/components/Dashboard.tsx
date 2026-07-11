@@ -21,7 +21,7 @@ import {
 } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStory } from "@/story/store";
-import { TEMPLATES, type TemplateMeta } from "@/data/templates";
+import { TEMPLATES, TEMPLATE_CATEGORIES, type TemplateMeta, type TemplateCategory } from "@/data/templates";
 import ConfirmDialog, { type ConfirmDialogProps } from "@/components/ui/ConfirmDialog";
 import type { SiteMode } from "@/types";
 
@@ -50,6 +50,8 @@ export default function Dashboard() {
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [ask, setAsk] = useState<Ask | null>(null);
+  const [tplCat, setTplCat] = useState<TemplateCategory | "All">("All");
+  const unsavedIds = useStore((s) => s.unsavedIds);
 
   const toggleSel = (id: string) =>
     setSelected((prev) => {
@@ -189,27 +191,65 @@ export default function Dashboard() {
           ))}
         </section>
 
-        {/* Templates */}
+        {/* Templates — grouped by category with a filter rail */}
         <section className="mt-12">
-          <SectionHead title="Templates" hint="Start from a curated layout" />
-          <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-            {TEMPLATES.map((tpl) => (
-              <button
-                key={tpl.id}
-                onClick={() => createFromTemplate(tpl)}
-                className="group panel overflow-hidden rounded-2xl text-left hover:border-brand/60 transition-colors"
-              >
-                <TemplateCover tpl={tpl} />
-                <div className="flex items-center justify-between p-3.5">
-                  <div>
-                    <div className="font-semibold text-sm">{tpl.name}</div>
-                    <div className="text-[11px] text-slate-400">{tpl.tag}</div>
-                  </div>
-                  <ArrowRight size={16} className="text-slate-500 group-hover:text-brand-400 transition-colors" />
-                </div>
-              </button>
-            ))}
+          <SectionHead title="Templates" hint={`${TEMPLATES.length} curated layouts`} />
+
+          {/* Category filter chips */}
+          <div className="mb-5 flex flex-wrap gap-2">
+            {(["All", ...TEMPLATE_CATEGORIES] as const).map((c) => {
+              const count = c === "All" ? TEMPLATES.length : TEMPLATES.filter((t) => t.category === c).length;
+              const active = tplCat === c;
+              return (
+                <button
+                  key={c}
+                  onClick={() => setTplCat(c)}
+                  className={clsx(
+                    "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                    active ? "bg-brand text-white shadow-glow" : "bg-ink-800 text-slate-300 hover:bg-ink-700 hover:text-slate-100",
+                  )}
+                >
+                  {c}
+                  <span className={clsx("rounded-full px-1.5 text-[10px] tabular-nums", active ? "bg-white/20" : "bg-black/30 text-slate-400")}>{count}</span>
+                </button>
+              );
+            })}
           </div>
+
+          {/* Grouped sections (or a flat grid when a single category is active) */}
+          {(tplCat === "All" ? TEMPLATE_CATEGORIES : [tplCat]).map((cat) => {
+            const items = TEMPLATES.filter((t) => t.category === cat);
+            if (items.length === 0) return null;
+            return (
+              <div key={cat} className="mb-8 last:mb-0">
+                {tplCat === "All" && (
+                  <div className="mb-3 flex items-center gap-2">
+                    <h3 className="text-sm font-semibold text-slate-200">{cat}</h3>
+                    <span className="text-[11px] text-slate-500">{items.length}</span>
+                    <div className="ml-2 h-px flex-1 bg-ink-700/70" />
+                  </div>
+                )}
+                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
+                  {items.map((tpl, i) => (
+                    <button
+                      key={tpl.id + i}
+                      onClick={() => createFromTemplate(tpl)}
+                      className="group panel overflow-hidden rounded-2xl text-left hover:border-brand/60 transition-colors"
+                    >
+                      <TemplateCover tpl={tpl} />
+                      <div className="flex items-center justify-between p-3.5">
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-sm">{tpl.name}</div>
+                          <div className="text-[11px] text-slate-400">{tpl.tag}</div>
+                        </div>
+                        <ArrowRight size={16} className="shrink-0 text-slate-500 group-hover:text-brand-400 transition-colors" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })}
         </section>
 
         {/* 3D Stories (isolated module) */}
@@ -219,7 +259,7 @@ export default function Dashboard() {
         <section className="mt-12 pb-16">
           <SectionHead
             title="Recent Projects"
-            hint={`${projects.length} saved locally`}
+            hint={`${projects.length - unsavedIds.length} saved locally`}
             action={
               projects.length > 0 ? (
                 <div className="flex items-center gap-2 text-xs">
@@ -305,7 +345,14 @@ export default function Dashboard() {
                         {proj.mode === "3d" ? <Boxes size={16} /> : <Layers size={16} />}
                       </span>
                       <div className="min-w-0">
-                        <div className="truncate font-semibold text-sm leading-tight">{proj.name}</div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="truncate font-semibold text-sm leading-tight">{proj.name}</span>
+                          {unsavedIds.includes(proj.id) && (
+                            <span className="shrink-0 rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-400" title="Not saved to local storage yet">
+                              Unsaved
+                            </span>
+                          )}
+                        </div>
                         {proj.heading ? (
                           <div className="truncate text-[11px] text-slate-300">{proj.heading}</div>
                         ) : null}

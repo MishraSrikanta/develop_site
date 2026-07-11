@@ -5,16 +5,29 @@ export interface TemplateMeta {
   name: string;
   mode: SiteMode;
   tag: string;
+  category: TemplateCategory;
   gradient: string;
   blocks: string[]; // section types composed when chosen
   theme?: { primary?: string; style?: string };
 }
+
+/** Top-level groupings for the dashboard template picker (ordered). */
+export const TEMPLATE_CATEGORIES = [
+  "Marketing & SaaS",
+  "Portfolio & Creative",
+  "Business & Agency",
+  "Interactive & Experimental",
+  "Cinematic Scenes",
+  "Basics",
+] as const;
+export type TemplateCategory = (typeof TEMPLATE_CATEGORIES)[number];
 
 /** Starter templates shown on the dashboard. Each composes registry sections. */
 export const TEMPLATES: TemplateMeta[] = [
   {
     id: "saas",
     name: "SaaS Launch",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "Marketing",
     gradient: "linear-gradient(135deg,#6d5efc,#a855f7)",
@@ -24,6 +37,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "portfolio",
     name: "Portfolio",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Personal",
     gradient: "linear-gradient(135deg,#27e8c8,#3b82f6)",
@@ -33,6 +47,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "agency",
     name: "Studio / Agency",
+    category: "Business & Agency",
     mode: "2d",
     tag: "Business",
     gradient: "linear-gradient(135deg,#f59e0b,#ef4444)",
@@ -42,6 +57,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "immersive",
     name: "Immersive 3D",
+    category: "Interactive & Experimental",
     mode: "3d",
     tag: "WebGL",
     gradient: "linear-gradient(135deg,#06b6d4,#6d5efc)",
@@ -51,6 +67,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "startup",
     name: "Startup Pitch",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "Marketing",
     gradient: "linear-gradient(135deg,#ec4899,#8b5cf6)",
@@ -60,6 +77,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "archive",
     name: "Fashion Archive",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Editorial",
     gradient: "linear-gradient(135deg,#0a0a0a,#3a3a3a)",
@@ -69,6 +87,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "studio",
     name: "Creative Studio",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Portfolio",
     gradient: "linear-gradient(135deg,#E4E4E4,#75C5DE)",
@@ -78,6 +97,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "clinic",
     name: "Dental Clinic",
+    category: "Business & Agency",
     mode: "2d",
     tag: "Local Business",
     gradient: "linear-gradient(135deg,#f5f5f4,#111111)",
@@ -87,6 +107,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "toonstore",
     name: "Toon Store",
+    category: "Business & Agency",
     mode: "2d",
     tag: "Product",
     gradient: "linear-gradient(135deg,#F4845F,#6EB5FF)",
@@ -96,6 +117,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "talent",
     name: "Talent Platform",
+    category: "Business & Agency",
     mode: "2d",
     tag: "Marketing",
     gradient: "linear-gradient(135deg,#A068FF,#060218)",
@@ -105,6 +127,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "shaderfolio",
     name: "Shader Portfolio",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Creative",
     gradient: "linear-gradient(135deg,#000000,#a068ff)",
@@ -114,6 +137,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "studio-parallax",
     name: "Studio Parallax",
+    category: "Business & Agency",
     mode: "2d",
     tag: "Agency",
     gradient: "linear-gradient(135deg,#0a0a0a,#6d5efc)",
@@ -123,6 +147,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "halide",
     name: "Halide Archive",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Editorial",
     gradient: "linear-gradient(135deg,#0a0a0a,#ff3c00)",
@@ -132,6 +157,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "launch",
     name: "Product Launch",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "Marketing",
     gradient: "linear-gradient(135deg,#6366f1,#a855f7)",
@@ -141,6 +167,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "futuristic",
     name: "Futuristic AI",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "WebGL",
     gradient: "linear-gradient(135deg,#0a0a0a,#ff3c3c)",
@@ -150,6 +177,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "robot3d",
     name: "3D Product",
+    category: "Interactive & Experimental",
     mode: "2d",
     tag: "Interactive 3D",
     gradient: "linear-gradient(135deg,#111827,#6366f1)",
@@ -159,6 +187,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "odyssey",
     name: "Odyssey Landing",
+    category: "Interactive & Experimental",
     mode: "2d",
     tag: "WebGL",
     gradient: "linear-gradient(135deg,#0a0a0a,#3b5bdb)",
@@ -168,6 +197,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "vividcore",
     name: "VividCore",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "Startup",
     gradient: "linear-gradient(135deg,#0a0505,#ef4444)",
@@ -177,6 +207,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "creator",
     name: "Creator Studio",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Agency",
     gradient: "linear-gradient(135deg,#fef2f2,#ef4444)",
@@ -186,6 +217,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "lunar",
     name: "Lunar Product",
+    category: "Interactive & Experimental",
     mode: "3d",
     tag: "Interactive 3D",
     gradient: "linear-gradient(135deg,#09090b,#3f3f46)",
@@ -195,6 +227,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "uilabs",
     name: "UI Labs",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "SaaS",
     gradient: "linear-gradient(135deg,#fafafa,#4f46e5)",
@@ -204,6 +237,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "nexus",
     name: "Nexus (Ballpit)",
+    category: "Interactive & Experimental",
     mode: "3d",
     tag: "Interactive 3D",
     gradient: "linear-gradient(135deg,#0a0a0a,#6366f1)",
@@ -213,6 +247,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "aether",
     name: "Aether Flow",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Creative",
     gradient: "linear-gradient(135deg,#000000,#bf80ff)",
@@ -222,6 +257,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "designali",
     name: "Designali Flow",
+    category: "Portfolio & Creative",
     mode: "2d",
     tag: "Portfolio",
     gradient: "linear-gradient(135deg,#000000,#b380ff)",
@@ -231,6 +267,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "hills",
     name: "Studio Hills",
+    category: "Interactive & Experimental",
     mode: "2d",
     tag: "Studio",
     gradient: "linear-gradient(135deg,#0a0a0a,#9aa0b3)",
@@ -240,6 +277,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "ns-launch",
     name: "NS Launch",
+    category: "Marketing & SaaS",
     mode: "2d",
     tag: "SaaS",
     gradient: "linear-gradient(135deg,#9B99FE,#2BC8B7)",
@@ -249,6 +287,7 @@ export const TEMPLATES: TemplateMeta[] = [
   {
     id: "fountain",
     name: "Particle Fountain",
+    category: "Interactive & Experimental",
     mode: "2d",
     tag: "WebGL",
     gradient: "linear-gradient(135deg,#000000,#ff00cc)",
@@ -256,8 +295,219 @@ export const TEMPLATES: TemplateMeta[] = [
     theme: { primary: "#ff00cc", style: "cyberpunk" },
   },
   {
+    id: "zedian",
+    name: "Zedian Portfolio",
+    category: "Portfolio & Creative",
+    mode: "2d",
+    tag: "Portfolio",
+    gradient: "linear-gradient(135deg,#0d1116,#00df8f)",
+    blocks: ["zedian-hero", "features-grid", "scatter-gallery", "testimonial-scatter", "stats", "contact-band", "footer-stacked"],
+    theme: { primary: "#00df8f", style: "minimal" },
+  },
+  {
+    id: "eathan",
+    name: "Creative Director",
+    category: "Portfolio & Creative",
+    mode: "3d",
+    tag: "Portfolio",
+    gradient: "linear-gradient(135deg,#030014,#ccff00)",
+    blocks: ["eathan-hero", "scatter-gallery", "features-grid", "testimonial-scatter", "stats", "contact-band", "footer-stacked"],
+    theme: { primary: "#ccff00", style: "cyberpunk" },
+  },
+  {
+    id: "fluxo",
+    name: "Fluxo SaaS",
+    category: "Marketing & SaaS",
+    mode: "2d",
+    tag: "SaaS",
+    gradient: "linear-gradient(135deg,#030303,#8b5cf6)",
+    blocks: ["fluxo-hero", "logos-marquee", "features-grid", "stats", "testimonial-slider", "pricing", "faq", "cta", "footer-mega"],
+    theme: { primary: "#8b5cf6", style: "glassmorphism" },
+  },
+  {
+    id: "econexa",
+    name: "EcoNexa Green",
+    category: "Business & Agency",
+    mode: "2d",
+    tag: "Sustainability",
+    gradient: "linear-gradient(135deg,#F4F4F4,#5C7D52)",
+    blocks: ["econexa-hero", "features-grid", "stats", "scatter-gallery", "testimonial-slider", "contact-band", "footer-mega"],
+    theme: { primary: "#5C7D52", style: "minimal" },
+  },
+  {
+    id: "quantum",
+    name: "Quantum Neural",
+    category: "Marketing & SaaS",
+    mode: "3d",
+    tag: "AI / Tech",
+    gradient: "linear-gradient(135deg,#050508,#667eea)",
+    blocks: ["quantum-hero", "logos-marquee", "features-grid", "stats", "testimonial-slider", "pricing", "cta", "footer-mega"],
+    theme: { primary: "#667eea", style: "cyberpunk" },
+  },
+  {
+    id: "aurora-agency",
+    name: "Aurora Agency",
+    category: "Business & Agency",
+    mode: "2d",
+    tag: "Agency",
+    gradient: "linear-gradient(135deg,#0c1128,#b026ff)",
+    blocks: ["agency-hero", "agency-clients", "agency-services", "agency-work", "agency-about", "testimonial-scatter", "agency-pricing", "agency-contact", "agency-footer"],
+    theme: { primary: "#00f0ff", style: "cyberpunk" },
+  },
+  {
+    id: "cripton",
+    name: "Cripton DeFi",
+    category: "Marketing & SaaS",
+    mode: "3d",
+    tag: "Web3 / Finance",
+    gradient: "linear-gradient(135deg,#030308,#7c3aed)",
+    blocks: ["cripton-hero", "agency-clients", "features-grid", "stats", "agency-pricing", "testimonial-slider", "faq", "agency-contact", "footer-mega"],
+    theme: { primary: "#7c3aed", style: "cyberpunk" },
+  },
+  {
+    id: "nexus",
+    name: "NEXUS Matrix",
+    category: "Interactive & Experimental",
+    mode: "2d",
+    tag: "Cyberpunk",
+    gradient: "linear-gradient(135deg,#050505,#00ff41)",
+    blocks: ["matrix-hero", "matrix-features", "matrix-terminal", "stats", "testimonial-slider", "matrix-cta", "faq", "matrix-footer"],
+    theme: { primary: "#00ff41", style: "cyberpunk" },
+  },
+  {
+    id: "alto",
+    name: "Alto Studio (Luxury)",
+    category: "Business & Agency",
+    mode: "2d",
+    tag: "Interior Design",
+    gradient: "linear-gradient(135deg,#FAF8F4,#C9A56A)",
+    blocks: ["alto-hero", "alto-services", "alto-projects", "alto-about", "testimonial-spotlight", "alto-footer"],
+    theme: { primary: "#C9A56A", style: "minimal" },
+  },
+  {
+    id: "pinehaven",
+    name: "Pinehaven Eco Retreat",
+    category: "Business & Agency",
+    mode: "2d",
+    tag: "Hospitality",
+    gradient: "linear-gradient(135deg,#F7F3EA,#2C3A2D)",
+    blocks: ["pine-hero", "pine-features", "pine-cards", "pine-experiences", "pine-story", "pine-newsletter", "pine-footer"],
+    theme: { primary: "#2C3A2D", style: "minimal" },
+  },
+  {
+    id: "storm",
+    name: "Nocturne Storm",
+    category: "Cinematic Scenes",
+    mode: "2d",
+    tag: "Cinematic",
+    gradient: "linear-gradient(135deg,#05070d,#8fb3ff)",
+    blocks: ["storm-scene", "features-grid", "stats", "testimonial-slider", "cta", "footer-stacked"],
+    theme: { primary: "#8fb3ff", style: "cyberpunk" },
+  },
+  {
+    id: "rainfall",
+    name: "Rainfall Journey",
+    category: "Cinematic Scenes",
+    mode: "2d",
+    tag: "Cinematic",
+    gradient: "linear-gradient(135deg,#05070d,#8ec5e8)",
+    blocks: ["storm-scene", "waterfall-split", "waterfall-split", "pond-reflect"],
+    theme: { primary: "#8fb3ff", style: "cyberpunk" },
+  },
+  {
+    id: "ocean-night",
+    name: "Ocean Night",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Cinematic 3D",
+    gradient: "linear-gradient(135deg,#03070d,#bfd8ff)",
+    blocks: ["ocean-night", "features-grid", "stats", "testimonial-slider", "cta", "footer-stacked"],
+    theme: { primary: "#bfd8ff", style: "cyberpunk" },
+  },
+  {
+    id: "winter",
+    name: "Deep Winter",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Cinematic 3D",
+    gradient: "linear-gradient(135deg,#5b7aa8,#eef4fb)",
+    blocks: ["snow-scene", "features-grid", "stats", "testimonial-slider", "cta", "footer-stacked"],
+    theme: { primary: "#cfe0ff", style: "minimal" },
+  },
+  {
+    id: "reef",
+    name: "Deep Reef",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Interactive 3D",
+    gradient: "linear-gradient(135deg,#04141f,#2f7fa8)",
+    blocks: ["under-ocean", "features-grid", "stats", "testimonial-slider", "cta", "footer-stacked"],
+    theme: { primary: "#7fd4ff", style: "cyberpunk" },
+  },
+  {
+    id: "coast",
+    name: "Golden Coast",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Cinematic 3D",
+    gradient: "linear-gradient(135deg,#2b3f74,#ffd9a8)",
+    blocks: ["beach-scene", "features-grid", "stats", "testimonial-slider", "pricing", "cta", "footer-stacked"],
+    theme: { primary: "#ffb877", style: "minimal" },
+  },
+  {
+    id: "dew",
+    name: "Morning Dew",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Macro 3D",
+    gradient: "linear-gradient(135deg,#0a140d,#bfe6b0)",
+    blocks: ["leaf-drops", "features-grid", "stats", "testimonial-spotlight", "cta", "footer-stacked"],
+    theme: { primary: "#8fce7a", style: "minimal" },
+  },
+  {
+    id: "dewfall",
+    name: "Dewfall",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Macro 3D",
+    gradient: "linear-gradient(135deg,#0a140d,#8fce7a)",
+    blocks: ["leaf-drops-side", "features-grid", "stats", "testimonial-spotlight", "cta", "footer-stacked"],
+    theme: { primary: "#8fce7a", style: "minimal" },
+  },
+  {
+    id: "campfire",
+    name: "Campfire Night",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Cinematic 3D",
+    gradient: "linear-gradient(135deg,#080606,#ff7a1a)",
+    blocks: ["campfire-scene", "features-grid", "stats", "testimonial-spotlight", "cta", "footer-stacked"],
+    theme: { primary: "#ffb066", style: "minimal" },
+  },
+  {
+    id: "firewall",
+    name: "Firelit Wall",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Cinematic 3D",
+    gradient: "linear-gradient(135deg,#070505,#f4d29a)",
+    blocks: ["firewall-scene", "features-grid", "stats", "testimonial-slider", "cta", "footer-stacked"],
+    theme: { primary: "#ffb066", style: "minimal" },
+  },
+  {
+    id: "lava",
+    name: "Molten Depths",
+    category: "Cinematic Scenes",
+    mode: "3d",
+    tag: "Cinematic 3D",
+    gradient: "linear-gradient(135deg,#0a0503,#ff5510)",
+    blocks: ["lava-scene", "features-grid", "stats", "testimonial-spotlight", "cta", "footer-stacked"],
+    theme: { primary: "#ff9e57", style: "minimal" },
+  },
+  {
     id: "blank",
     name: "Blank Canvas",
+    category: "Basics",
     mode: "2d",
     tag: "Scratch",
     gradient: "linear-gradient(135deg,#334155,#0f172a)",

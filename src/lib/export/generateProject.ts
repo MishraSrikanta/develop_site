@@ -123,6 +123,27 @@ function sectionComponent(block: Block, compName: string, project: Project, nav?
   if (block.type === "flow-hero") staticImports.push(`import FlowLines from "@/components/effects/FlowLines";`);
   if (block.type === "glsl-hills-hero") staticImports.push(`import GLSLHillsHero from "@/components/effects/GLSLHillsHero";`);
   if (block.type === "particle-hero") staticImports.push(`import ParticleCanvas from "@/components/effects/ParticleCanvas";`);
+  if (block.type === "zedian-hero") staticImports.push(`import ZedianHero from "@/components/effects/ZedianHero";`);
+  if (block.type === "eathan-hero") staticImports.push(`import EathanHero from "@/components/effects/EathanHero";`);
+  if (block.type === "fluxo-hero") staticImports.push(`import FluxoHero from "@/components/effects/FluxoHero";`);
+  if (block.type === "quantum-hero") staticImports.push(`import QuantumHero from "@/components/effects/QuantumHero";`);
+  if (block.type === "agency-hero") staticImports.push(`import AgencyHero from "@/components/effects/AgencyHero";`);
+  if (block.type === "cripton-hero") staticImports.push(`import CriptonHero from "@/components/effects/CriptonHero";`);
+  if (block.type === "matrix-hero") staticImports.push(`import MatrixHero from "@/components/effects/MatrixHero";`);
+  if (block.type === "alto-hero") staticImports.push(`import AltoHero from "@/components/effects/AltoHero";`);
+  if (block.type === "pine-hero") staticImports.push(`import PineHero from "@/components/effects/PineHero";`);
+  if (block.type === "storm-scene") staticImports.push(`import StormScene from "@/components/effects/StormScene";`);
+  if (block.type === "ocean-night") staticImports.push(`import OceanNightHero from "@/components/effects/OceanNightHero";`);
+  if (block.type === "snow-scene") staticImports.push(`import SnowScene from "@/components/effects/SnowScene";`);
+  if (block.type === "under-ocean") staticImports.push(`import UnderOcean from "@/components/effects/UnderOcean";`);
+  if (block.type === "beach-scene") staticImports.push(`import BeachScene from "@/components/effects/BeachScene";`);
+  if (block.type === "leaf-drops") staticImports.push(`import LeafDrops from "@/components/effects/LeafDrops";`);
+  if (block.type === "leaf-drops-side") staticImports.push(`import LeafDropsSide from "@/components/effects/LeafDropsSide";`);
+  if (block.type === "campfire-scene") staticImports.push(`import CampfireScene from "@/components/effects/CampfireScene";`);
+  if (block.type === "firewall-scene") staticImports.push(`import FireWallScene from "@/components/effects/FireWallScene";`);
+  if (block.type === "lava-scene") staticImports.push(`import LavaScene from "@/components/effects/LavaScene";`);
+  if (block.type === "waterfall-split") staticImports.push(`import WaterfallSplit from "@/components/effects/WaterfallSplit";`);
+  if (block.type === "pond-reflect") staticImports.push(`import PondReflect from "@/components/effects/PondReflect";`);
   if (block.type === "hero-parallax") staticImports.push(`import HeroParallax from "@/components/effects/HeroParallax";`);
   if (block.type === "testimonial-slider") staticImports.push(`import TestimonialSlider from "@/components/effects/TestimonialSlider";`);
   if (block.type === "halide-hero") staticImports.push(`import HalideHero from "@/components/effects/HalideHero";`);
@@ -190,18 +211,24 @@ export default function ${compName}() {
 `;
 }
 
-function pageFile(page: Page, names: Map<string, string>): string {
+function pageFile(page: Page, names: Map<string, string>, story?: Project["scrollStory"]): string {
+  const storyOn = !!story?.enabled;
   const imports = page.blocks
     .map((b) => `import ${names.get(b.id)} from "@/components/sections/${names.get(b.id)}";`)
     .join("\n");
   // wrap each section in an anchor div so the navbar can smooth-scroll to it
   const body = page.blocks.map((b) => `      <div id=${JSON.stringify(sectionAnchor(b.id))}><${names.get(b.id)} /></div>`).join("\n");
-  return `${imports}
+  const inner = body || "      {/* Add sections here */}";
+  const wrapped = storyOn
+    ? `<ScrollStory mode=${JSON.stringify(story!.mode)} progress={${story!.progress !== false}} accent="var(--primary)">\n${inner}\n    </ScrollStory>`
+    : inner;
+  const storyImport = storyOn ? `import ScrollStory from "@/components/effects/ScrollStory";\n` : "";
+  return `${storyImport}${imports}
 
 export default function Page() {
   return (
     <main>
-${body || "      {/* Add sections here */}"}
+    ${wrapped}
     </main>
   );
 }
@@ -218,7 +245,9 @@ function layoutFile(project: Project): string {
   const cursor = fx.cursor !== "none" ? `        <Cursor variant="${fx.cursor}" />\n` : "";
   const pageScene = scene ? `        <PageScene />\n` : "";
   const themeToggle = toggleOn ? `        <ThemeToggle position=${JSON.stringify(toggle!.position)} defaultMode=${JSON.stringify(defaultMode)} />\n` : "";
-  const smooth = fx.scroll === "smooth-lenis";
+  // horizontal/snap story modes own the scroll container — Lenis would fight them
+  const storyOwnsScroll = !!project.scrollStory?.enabled && project.scrollStory.mode !== "vertical";
+  const smooth = fx.scroll === "smooth-lenis" && !storyOwnsScroll;
 
   const imports = [
     `import type { Metadata } from "next";`,
@@ -471,6 +500,62 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
     };
   }, []);
   return <>{children}</>;
+}
+`;
+
+const scrollStoryComponent = `"use client";
+import { useRef, Children } from "react";
+import { motion, useScroll, useTransform, type MotionValue } from "framer-motion";
+
+function Progress({ value, accent }: { value: MotionValue<number>; accent: string }) {
+  return <motion.div className="fixed left-0 top-0 z-[200] h-1 w-full origin-left" style={{ scaleX: value, background: accent }} />;
+}
+
+/** Scroll-storytelling engine: vertical | horizontal (pinned) | snap, + progress bar. */
+export default function ScrollStory({
+  mode = "vertical", progress = true, accent = "var(--primary)", children,
+}: { mode?: string; progress?: boolean; accent?: string; children: React.ReactNode }) {
+  const kids = Children.toArray(children);
+  const n = Math.max(kids.length, 1);
+  const ref = useRef<HTMLDivElement>(null);
+  const container = useScroll({ container: ref });
+  const win = useScroll();
+  const x = useTransform(container.scrollYProgress, [0, 1], ["0vw", \`-\${(n - 1) * 100}vw\`]);
+
+  if (mode === "horizontal") {
+    return (
+      <div ref={ref} className="h-screen overflow-y-auto overflow-x-hidden">
+        {progress && <Progress value={container.scrollYProgress} accent={accent} />}
+        <div style={{ height: \`\${n * 100}vh\` }} className="relative">
+          <div className="sticky top-0 flex h-screen overflow-hidden">
+            <motion.div className="flex h-full" style={{ x }}>
+              {kids.map((c, i) => (
+                <div key={i} className="h-screen w-screen shrink-0 overflow-hidden">{c}</div>
+              ))}
+            </motion.div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (mode === "snap") {
+    return (
+      <div ref={ref} className="h-screen snap-y snap-mandatory overflow-y-auto">
+        {progress && <Progress value={container.scrollYProgress} accent={accent} />}
+        {kids.map((c, i) => (
+          <div key={i} className="snap-start">{c}</div>
+        ))}
+      </div>
+    );
+  }
+
+  return (
+    <>
+      {progress && <Progress value={win.scrollYProgress} accent={accent} />}
+      {children}
+    </>
+  );
 }
 `;
 
@@ -1729,6 +1814,3617 @@ export default function ParticleCanvas({ maxParticles = 1000, sizeMin = 2, sizeM
 }
 `;
 
+const zedianHeroComponent = `"use client";
+import { motion } from "framer-motion";
+
+interface ZedianHeroProps {
+  eyebrow?: string; titleLine1?: string; titleLine2?: string; body?: string;
+  cta1?: string; cta2?: string; portrait?: string; cardName?: string; cardRole?: string;
+  bgWord?: string; accent?: string; bg?: string; fg?: string;
+}
+
+/** Premium dark portfolio hero: outline headline + draggable floating ID card. */
+export default function ZedianHero({
+  eyebrow = "UX/UI DESIGNER", titleLine1 = "DIGITAL", titleLine2 = "EXPERIENCES",
+  body = "I craft high-end digital experiences where bold design meets flawless engineering.",
+  cta1 = "View My Work", cta2 = "Contact Me",
+  portrait = "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=600&auto=format&fit=crop",
+  cardName = "Zedian.", cardRole = "Lead UX/UI Designer", bgWord = "DESIGN",
+  accent = "#00df8f", bg = "#0d1116", fg = "#ffffff",
+}: ZedianHeroProps) {
+  return (
+    <section className="relative flex min-h-screen w-full items-center overflow-hidden px-6 py-24 md:px-12" style={{ background: bg, color: fg }}>
+      <div
+        className="pointer-events-none absolute inset-0 z-0"
+        style={{
+          backgroundImage: \`linear-gradient(\${fg}14 1px, transparent 1px), linear-gradient(90deg, \${fg}14 1px, transparent 1px)\`,
+          backgroundSize: "40px 40px",
+          opacity: 0.15,
+        }}
+      />
+      <div className="pointer-events-none absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
+        <span className="select-none font-black leading-none tracking-tighter" style={{ fontSize: "20vw", color: fg, opacity: 0.02 }}>{bgWord}</span>
+      </div>
+
+      <div className="relative z-10 mx-auto grid w-full max-w-[1200px] items-center gap-16 md:grid-cols-2">
+        <div>
+          <div className="mb-6 flex items-center gap-2 text-sm font-semibold uppercase tracking-widest" style={{ color: fg }}>
+            <span className="inline-block h-2 w-2 rounded-full" style={{ background: accent }} />
+            {eyebrow}
+          </div>
+          <h1 className="font-black leading-[0.9] tracking-tighter" style={{ fontSize: "clamp(2.75rem, 8vw, 5.5rem)" }}>
+            <span className="block" style={{ color: fg }}>{titleLine1}</span>
+            <span className="block" style={{ color: "transparent", WebkitTextStroke: \`2px \${accent}\` }}>
+              {titleLine2}<span style={{ color: accent, WebkitTextStroke: "0" }}>.</span>
+            </span>
+          </h1>
+          <p className="mt-8 max-w-md text-base leading-relaxed" style={{ color: \`\${fg}99\` }}>{body}</p>
+          <div className="mt-10 flex flex-wrap items-center gap-4">
+            <button onClick={() => console.log("Button Clicked")} className="group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-black transition-transform hover:scale-105" style={{ background: \`linear-gradient(to right, \${accent}, \${accent}cc)\` }}>
+              {cta1}
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-black/20 transition-transform group-hover:translate-x-0.5">→</span>
+            </button>
+            <button onClick={() => console.log("Button Clicked")} className="inline-flex items-center gap-2 rounded-full border px-7 py-3.5 text-sm font-semibold transition-colors hover:bg-white/5" style={{ borderColor: \`\${fg}33\`, color: fg }}>
+              <span className="inline-block h-2 w-2 rounded-full" style={{ background: accent }} />
+              {cta2}
+            </button>
+          </div>
+        </div>
+
+        <div className="relative flex items-center justify-center">
+          <motion.div
+            drag
+            dragElastic={0.2}
+            dragConstraints={{ top: -60, left: -60, right: 60, bottom: 60 }}
+            dragTransition={{ bounceStiffness: 600, bounceDamping: 20 }}
+            animate={{ y: [0, -15, 0], rotateZ: [-1, 1, -1] }}
+            transition={{ duration: 6, repeat: Infinity, ease: "easeInOut" }}
+            whileDrag={{ scale: 1.03, cursor: "grabbing" }}
+            className="relative w-[300px] cursor-grab"
+          >
+            <div className="absolute -top-[100vh] left-1/2 z-0 h-[100vh] w-3 -translate-x-1/2" style={{ background: \`linear-gradient(to bottom, \${accent}00, \${accent})\` }} />
+            <div className="absolute -top-2 left-1/2 z-20 h-4 w-14 -translate-x-1/2 rounded-full border" style={{ background: bg, borderColor: \`\${fg}33\` }} />
+            <div className="relative z-10 overflow-hidden rounded-3xl border p-3 shadow-2xl" style={{ background: "#1b2029", borderColor: \`\${fg}1f\` }}>
+              <div className="relative overflow-hidden rounded-2xl">
+                <img src={portrait} alt={cardName} className="aspect-[3/4] w-full object-cover" draggable={false} />
+                <div className="absolute inset-x-0 bottom-0 p-5" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.85), transparent)" }}>
+                  <div className="text-2xl font-bold" style={{ color: fg }}>{cardName}</div>
+                  <div className="text-sm" style={{ color: accent }}>{cardRole}</div>
+                </div>
+              </div>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}
+`;
+
+const eathanHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import * as THREE from "three";
+
+const SCRAMBLE = "ABCDEFGHIJKLMNOPQRSTUVWXYZ#%&";
+
+function ScrambleText({ text, className, style }: { text: string; className?: string; style?: React.CSSProperties }) {
+  const [display, setDisplay] = useState(text);
+  useEffect(() => {
+    let frame = 0;
+    const id = setInterval(() => {
+      frame++;
+      const revealed = Math.floor(frame / 2);
+      setDisplay(text.split("").map((c, i) => (c === " " ? " " : i < revealed ? c : SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)])).join(""));
+      if (revealed >= text.length) clearInterval(id);
+    }, 45);
+    return () => clearInterval(id);
+  }, [text]);
+  return <span className={className} style={style}>{display}</span>;
+}
+
+function ParticleField({ accent, line }: { accent: string; line: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(70, 1, 0.1, 1000);
+    camera.position.z = 60;
+
+    const N = 4000;
+    const base = new Float32Array(N * 3);
+    const pos = new Float32Array(N * 3);
+    const col = new Float32Array(N * 3);
+    const baseCol = new THREE.Color(0x2255aa);
+    const hot = new THREE.Color(accent);
+    for (let i = 0; i < N; i++) {
+      const x = (Math.random() - 0.5) * 140, y = (Math.random() - 0.5) * 90, z = (Math.random() - 0.5) * 40;
+      base[i * 3] = pos[i * 3] = x; base[i * 3 + 1] = pos[i * 3 + 1] = y; base[i * 3 + 2] = pos[i * 3 + 2] = z;
+      col[i * 3] = baseCol.r; col[i * 3 + 1] = baseCol.g; col[i * 3 + 2] = baseCol.b;
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    geo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const mat = new THREE.PointsMaterial({ size: 0.9, vertexColors: true, transparent: true, opacity: 0.7, blending: THREE.AdditiveBlending, depthWrite: false });
+    const points = new THREE.Points(geo, mat);
+    scene.add(points);
+
+    const L = 120;
+    const lpos = new Float32Array(L * 6);
+    for (let i = 0; i < L; i++) {
+      const x = (Math.random() - 0.5) * 140, y = (Math.random() - 0.5) * 90, z = (Math.random() - 0.5) * 60;
+      lpos[i * 6] = x; lpos[i * 6 + 1] = y; lpos[i * 6 + 2] = z;
+      lpos[i * 6 + 3] = x; lpos[i * 6 + 4] = y; lpos[i * 6 + 5] = z + 6;
+    }
+    const lgeo = new THREE.BufferGeometry();
+    lgeo.setAttribute("position", new THREE.BufferAttribute(lpos, 3));
+    const lines = new THREE.LineSegments(lgeo, new THREE.LineBasicMaterial({ color: new THREE.Color(line), transparent: true, opacity: 0.2, blending: THREE.AdditiveBlending }));
+    scene.add(lines);
+
+    const mouse = new THREE.Vector2(-100, -100);
+    const raycaster = new THREE.Raycaster();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const hit = new THREE.Vector3(1e9, 1e9, 0);
+    const onMove = (e: MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      mouse.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      mouse.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      raycaster.ray.intersectPlane(plane, hit);
+    };
+    window.addEventListener("mousemove", onMove);
+
+    const resize = () => {
+      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const R = 22;
+    let raf = 0;
+    const tick = () => {
+      const p = geo.attributes.position.array as Float32Array;
+      const c = geo.attributes.color.array as Float32Array;
+      for (let i = 0; i < N; i++) {
+        const ix = i * 3;
+        let x = p[ix], y = p[ix + 1], z = p[ix + 2];
+        const dx = x - hit.x, dy = y - hit.y, dz = z - hit.z;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz);
+        let heat = 0;
+        if (dist < R) {
+          const f = (1 - dist / R) * 0.9;
+          x += dx * f * 0.05; y += dy * f * 0.05; z += dz * f * 0.05;
+          heat = (1 - dist / R) * 0.6;
+        }
+        x += (base[ix] - x) * 0.04; y += (base[ix + 1] - y) * 0.04; z += (base[ix + 2] - z) * 0.04;
+        p[ix] = x; p[ix + 1] = y; p[ix + 2] = z;
+        c[ix] = baseCol.r + (hot.r - baseCol.r) * heat;
+        c[ix + 1] = baseCol.g + (hot.g - baseCol.g) * heat;
+        c[ix + 2] = baseCol.b + (hot.b - baseCol.b) * heat;
+      }
+      geo.attributes.position.needsUpdate = true;
+      geo.attributes.color.needsUpdate = true;
+      const lp = lgeo.attributes.position.array as Float32Array;
+      for (let i = 0; i < L * 6; i += 3) {
+        lp[i + 2] += 0.4;
+        if (lp[i + 2] > 40) lp[i + 2] -= 100;
+      }
+      lgeo.attributes.position.needsUpdate = true;
+      points.rotation.y += 0.0004;
+      lines.rotation.y = points.rotation.y;
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect(); window.removeEventListener("mousemove", onMove);
+      geo.dispose(); mat.dispose(); lgeo.dispose(); (lines.material as THREE.Material).dispose(); renderer.dispose();
+    };
+  }, [accent, line]);
+  return <canvas ref={ref} className="absolute inset-0 z-0 h-full w-full" />;
+}
+
+interface EathanHeroProps {
+  logo?: string; links?: string; action?: string; headTop?: string; words?: string;
+  bio?: string; heroImage?: string; marquee?: string; accent?: string; bg?: string; fg?: string; lineColor?: string;
+}
+
+export default function EathanHero({
+  logo = "EATHAN", links = "ARCHIVE | PROCESS | LABS", action = "COMMISSION",
+  headTop = "DESIGN WITH", words = "PURPOSE | IMPACT | INTENT",
+  bio = "I'm Eathan — a freelance UI/UX designer crafting bold, high-contrast digital experiences.",
+  heroImage = "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/hero_main_1.png.png",
+  marquee = "EATHAN ROY // CREATIVE DIRECTOR //",
+  accent = "#CCFF00", bg = "#030014", fg = "#ffffff", lineColor = "#88aaff",
+}: EathanHeroProps) {
+  const linkArr = links.split("|").map((s) => s.trim()).filter(Boolean);
+  const wordArr = words.split("|").map((s) => s.trim()).filter(Boolean);
+  const [wi, setWi] = useState(0);
+  const [bioKey, setBioKey] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setWi((x) => (x + 1) % Math.max(1, wordArr.length)), 4000);
+    return () => clearInterval(id);
+  }, [wordArr.length]);
+  useEffect(() => {
+    const id = setInterval(() => setBioKey((k) => k + 1), 7000);
+    return () => clearInterval(id);
+  }, []);
+  const marqueeText = (marquee + " ").repeat(4);
+
+  return (
+    <section className="relative flex min-h-screen w-full flex-col overflow-hidden" style={{ background: bg, color: fg }}>
+      <ParticleField accent={accent} line={lineColor} />
+
+      <header className="relative z-30 flex items-center justify-between px-6 py-6 md:px-12">
+        <div className="group flex items-center gap-3">
+          <span className="text-xl font-black uppercase tracking-widest" style={{ fontFamily: "'Anton', Impact, sans-serif" }}>{logo}</span>
+          <span className="grid h-10 w-10 place-items-center rounded-full text-black transition-transform duration-500 group-hover:rotate-180" style={{ background: accent }}>✦</span>
+        </div>
+        <nav className="hidden items-center gap-8 font-mono text-xs uppercase tracking-widest md:flex" style={{ color: \`\${fg}80\` }}>
+          {linkArr.map((l, i) => <a key={i} href="#" className="transition-colors hover:text-white">{l}</a>)}
+        </nav>
+        <button onClick={() => console.log("Button Clicked")} className="rounded-full border px-5 py-2 font-mono text-xs uppercase tracking-widest transition-colors" style={{ borderColor: accent, color: accent }} onMouseEnter={(e) => { e.currentTarget.style.background = accent; e.currentTarget.style.color = "#000"; }} onMouseLeave={(e) => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = accent; }}>{action}</button>
+      </header>
+
+      <img src={heroImage} alt="Eathan" className="pointer-events-none absolute bottom-0 left-1/2 z-10 h-[85%] max-w-none -translate-x-1/2 object-contain grayscale md:h-[100%]" style={{ filter: "brightness(0.95) contrast(1.25) grayscale(1) drop-shadow(0 25px 50px rgba(0,0,0,0.5))" }} draggable={false} />
+
+      <div className="relative z-20 flex flex-1 flex-col items-center justify-center px-6 text-center">
+        <h1 className="font-black uppercase leading-[0.85]" style={{ fontFamily: "'Anton', Impact, sans-serif" }}>
+          <span className="block" style={{ color: "transparent", WebkitTextStroke: \`1px \${fg}\`, fontSize: "clamp(1.75rem, 7vw, 4.5rem)" }}>{headTop}</span>
+          <ScrambleText key={wordArr[wi]} text={wordArr[wi] || ""} className="block" style={{ color: accent, fontSize: "clamp(3rem, 16vw, 11rem)" }} />
+        </h1>
+        <motion.p key={bioKey} className="mt-8 max-w-xl font-mono text-sm leading-relaxed md:text-base" style={{ color: \`\${fg}b3\` }}>
+          {bio.split("").map((ch, i) => (
+            <motion.span key={i} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.02, duration: 0.05 }}>{ch}</motion.span>
+          ))}
+        </motion.p>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-0 left-0 z-30 w-full overflow-hidden">
+        <div className="animate-[eathan-marq_20s_linear_infinite] whitespace-nowrap font-black uppercase" style={{ fontFamily: "'Anton', Impact, sans-serif", fontSize: "clamp(3rem, 12vw, 9rem)", color: "transparent", WebkitTextStroke: \`1px \${fg}26\`, lineHeight: 1 }}>{marqueeText}</div>
+      </div>
+      <style>{"@keyframes eathan-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}"}</style>
+    </section>
+  );
+}
+`;
+
+const oceanNightHeroComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const OCEAN_VERT = \`
+uniform float uTime; uniform float uWaveHeight; uniform vec2 uWind;
+varying vec3 vWorldPos; varying vec3 vNormal; varying float vCrest;
+vec3 gerstner(vec4 w, vec3 p, inout vec3 tang, inout vec3 binorm){
+  float k = 6.28318530718 / w.w;
+  float c = sqrt(9.8 / k);
+  vec2 d = normalize(w.xy);
+  float f = k * (dot(d, p.xz) - c * uTime);
+  float a = w.z / k;
+  float s = sin(f), co = cos(f);
+  tang   += vec3(-d.x*d.x*(w.z*s), d.x*(w.z*co), -d.x*d.y*(w.z*s));
+  binorm += vec3(-d.x*d.y*(w.z*s), d.y*(w.z*co), -d.y*d.y*(w.z*s));
+  return vec3(d.x*(a*co), a*s, d.y*(a*co));
+}
+void main(){
+  vec3 p = position;
+  vec3 tang = vec3(1.0,0.0,0.0), binorm = vec3(0.0,0.0,1.0);
+  vec3 disp = vec3(0.0);
+  vec2 w = normalize(uWind + vec2(0.001));
+  disp += gerstner(vec4(w,               0.26*uWaveHeight, 90.0), p, tang, binorm);
+  disp += gerstner(vec4(w.yx*vec2(1,-1), 0.20*uWaveHeight, 48.0), p, tang, binorm);
+  disp += gerstner(vec4(w*1.3+0.2,       0.16*uWaveHeight, 24.0), p, tang, binorm);
+  disp += gerstner(vec4(vec2(0.8,0.3),   0.12*uWaveHeight, 12.0), p, tang, binorm);
+  disp += gerstner(vec4(vec2(-0.4,0.9),  0.08*uWaveHeight,  6.0), p, tang, binorm);
+  vec3 np = p + disp;
+  vNormal = normalize(cross(binorm, tang));
+  vCrest = clamp(disp.y / max(uWaveHeight, 0.001) * 0.5 + 0.5, 0.0, 1.0);
+  vec4 wp = modelMatrix * vec4(np, 1.0);
+  vWorldPos = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}\`;
+
+const OCEAN_FRAG = \`
+precision highp float;
+uniform vec3 uMoonPos; uniform vec3 uMoonColor; uniform vec3 uDeep; uniform vec3 uShallow;
+uniform float uFlash; uniform vec3 uFlashColor; uniform vec3 uFogColor; uniform float uFogDensity;
+uniform vec3 uRip[24]; uniform int uRipCount;
+varying vec3 vWorldPos; varying vec3 vNormal; varying float vCrest;
+void main(){
+  vec3 N = normalize(vNormal);
+  for(int i=0;i<24;i++){
+    if(i>=uRipCount) break;
+    vec3 r = uRip[i];
+    float d = distance(vWorldPos.xz, r.xy);
+    float radius = r.z * 26.0;
+    float ring = exp(-abs(d-radius)*0.5) * (1.0 - r.z);
+    N.xz += normalize(vWorldPos.xz - r.xy + 0.0001) * ring * 0.6;
+  }
+  N = normalize(N);
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  vec3 L = normalize(uMoonPos - vWorldPos);
+  float fres = pow(1.0 - max(dot(N,V),0.0), 5.0);
+  vec3 H = normalize(L+V);
+  float spec = pow(max(dot(N,H),0.0), 220.0);
+  vec3 Rd = reflect(-V,N);
+  float moonRef = pow(max(dot(Rd,L),0.0), 36.0);
+  vec3 water = mix(uDeep, uShallow, fres*0.65);
+  water += uMoonColor * (spec*4.0 + moonRef*1.6);
+  water += vec3(1.0) * smoothstep(0.72,1.0,vCrest) * 0.5;
+  water += uFlashColor * uFlash * (0.35 + fres*0.8);
+  float dist = length(cameraPosition - vWorldPos);
+  float fog = 1.0 - exp(-dist * uFogDensity);
+  water = mix(water, uFogColor + uFlashColor*uFlash*0.4, clamp(fog,0.0,1.0));
+  gl_FragColor = vec4(water, 1.0);
+}\`;
+
+const RAIN_VERT = \`
+uniform float uTime; uniform float uFall; uniform vec2 uWind; uniform float uTop; uniform float uSize;
+attribute float aSeed;
+void main(){
+  vec3 p = position;
+  float span = uTop * 2.0;
+  float fall = mod(uTime*uFall + aSeed*span, span);
+  p.y = uTop - fall;
+  float t = (uTop - p.y);
+  p.x += uWind.x * t * 0.004;
+  p.z += uWind.y * t * 0.004;
+  vec4 mv = modelViewMatrix * vec4(p,1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * (260.0 / max(-mv.z, 1.0));
+}\`;
+
+const RAIN_FRAG = \`
+precision highp float;
+uniform float uFlash; uniform vec3 uRainColor;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = length(vec2(c.x*3.0, c.y*0.5));
+  if(d>0.5) discard;
+  float a = (0.03 + uFlash*0.7) * smoothstep(0.5,0.0,d);
+  gl_FragColor = vec4(uRainColor + uFlash*0.6, a);
+}\`;
+
+interface OceanNightHeroProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  waveHeight?: number; windSpeed?: number; windDir?: number;
+  rainCount?: number; rainFall?: number;
+  moonAzimuth?: number; moonElevation?: number; moonSize?: number; moonColor?: string;
+  lightMin?: number; lightMax?: number; flashColor?: string; clouds?: number;
+  deepColor?: string; shallowColor?: string; fogColor?: string; fogDensity?: number; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+
+const col = (hex: string) => new THREE.Color(hex);
+
+/** AAA-inspired ocean night scene: Gerstner ocean, glowing moon + halo, GPU rain
+ *  that lights up on lightning, moving moon reflection & rain ripples. */
+export default function OceanNightHero({
+  eyebrow = "Nightfall at sea",
+  title = "The Ocean Remembers the Light",
+  subtitle = "A calm, endless sea beneath a cold moon — until lightning wakes every falling drop.",
+  waveHeight = 2.2, windSpeed = 1, windDir = 35,
+  rainCount = 6000, rainFall = 120,
+  moonAzimuth = 20, moonElevation = 24, moonSize = 26, moonColor = "#bfd8ff",
+  lightMin = 8, lightMax = 20, flashColor = "#e8f0ff", clouds = 0.5,
+  deepColor = "#04121f", shallowColor = "#0d3550", fogColor = "#0a1622", fogDensity = 0.0016, exposure = 0.95,
+  accent = "#bfd8ff", bg = "#03070d", fg = "#ffffff",
+}: OceanNightHeroProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { waveHeight, windSpeed, windDir, rainCount, rainFall, moonAzimuth, moonElevation, moonSize, moonColor, lightMin, lightMax, flashColor, clouds, deepColor, shallowColor, fogColor, fogDensity, exposure };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = params.current.exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const skyBase = col(bg);
+    scene.background = skyBase.clone();
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.5, 6000);
+    camera.position.set(0, 8, 40);
+
+    const moonDir = new THREE.Vector3();
+    const moonPos = new THREE.Vector3();
+    const setMoon = () => {
+      const az = THREE.MathUtils.degToRad(params.current.moonAzimuth);
+      const el = THREE.MathUtils.degToRad(params.current.moonElevation);
+      moonDir.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)).normalize();
+      moonPos.copy(moonDir).multiplyScalar(1400);
+    };
+    setMoon();
+
+    const oceanGeo = new THREE.PlaneGeometry(6000, 6000, 220, 220);
+    oceanGeo.rotateX(-Math.PI / 2);
+    const ripArr = Array.from({ length: 24 }, () => new THREE.Vector3());
+    const oceanMat = new THREE.ShaderMaterial({
+      vertexShader: OCEAN_VERT, fragmentShader: OCEAN_FRAG,
+      uniforms: {
+        uTime: { value: 0 }, uWaveHeight: { value: waveHeight }, uWind: { value: new THREE.Vector2() },
+        uMoonPos: { value: moonPos }, uMoonColor: { value: col(moonColor) },
+        uDeep: { value: col(deepColor) }, uShallow: { value: col(shallowColor) },
+        uFlash: { value: 0 }, uFlashColor: { value: col(flashColor) },
+        uFogColor: { value: col(fogColor) }, uFogDensity: { value: fogDensity },
+        uRip: { value: ripArr }, uRipCount: { value: 0 },
+      },
+    });
+    scene.add(new THREE.Mesh(oceanGeo, oceanMat));
+
+    const moonMesh = new THREE.Mesh(
+      new THREE.SphereGeometry(1, 64, 64),
+      new THREE.MeshStandardMaterial({ color: col(moonColor), emissive: col(moonColor), emissiveIntensity: 0.9, roughness: 1 })
+    );
+    scene.add(moonMesh);
+    const dir = new THREE.DirectionalLight(col(moonColor), 1.2);
+    scene.add(dir);
+    scene.add(new THREE.AmbientLight(col(moonColor), 0.15));
+    const hc = document.createElement("canvas"); hc.width = hc.height = 256;
+    const hg = hc.getContext("2d")!;
+    const grd = hg.createRadialGradient(128, 128, 0, 128, 128, 128);
+    grd.addColorStop(0, "rgba(255,255,255,0.9)"); grd.addColorStop(0.25, "rgba(200,220,255,0.5)"); grd.addColorStop(1, "rgba(200,220,255,0)");
+    hg.fillStyle = grd; hg.fillRect(0, 0, 256, 256);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(hc), color: col(moonColor), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(halo);
+
+    const cc = document.createElement("canvas"); cc.width = cc.height = 256;
+    const cg = cc.getContext("2d")!;
+    for (let i = 0; i < 7; i++) {
+      const x = 60 + Math.random() * 136, y = 90 + Math.random() * 76, r = 40 + Math.random() * 60;
+      const gr = cg.createRadialGradient(x, y, 0, x, y, r);
+      gr.addColorStop(0, "rgba(255,255,255,0.5)"); gr.addColorStop(1, "rgba(255,255,255,0)");
+      cg.fillStyle = gr; cg.beginPath(); cg.arc(x, y, r, 0, Math.PI * 2); cg.fill();
+    }
+    const cloudTex = new THREE.CanvasTexture(cc);
+    const cloudDark = new THREE.Color("#0b1220");
+    const cloudSprites: THREE.Sprite[] = [];
+    for (let i = 0; i < 14; i++) {
+      const m = new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0 });
+      const sp = new THREE.Sprite(m);
+      sp.position.set((Math.random() - 0.5) * 2400, 90 + Math.random() * 150, -400 - Math.random() * 1400);
+      const s = 300 + Math.random() * 500; sp.scale.set(s * 1.8, s, 1);
+      (sp as any).ud = { o: 0.5 + Math.random() * 0.5, drift: (Math.random() - 0.5) * 6 };
+      cloudSprites.push(sp); scene.add(sp);
+    }
+
+    let rainPoints: THREE.Points | undefined;
+    const buildRain = (count: number) => {
+      if (rainPoints) { scene.remove(rainPoints); (rainPoints.geometry as THREE.BufferGeometry).dispose(); }
+      const g = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3);
+      const seed = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 700;
+        pos[i * 3 + 1] = Math.random() * 300;
+        pos[i * 3 + 2] = (Math.random() - 0.5) * 700 + 40;
+        seed[i] = Math.random();
+      }
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+      rainPoints = new THREE.Points(g, rainMat);
+      rainPoints.frustumCulled = false;
+      scene.add(rainPoints);
+    };
+    const rainMat = new THREE.ShaderMaterial({
+      vertexShader: RAIN_VERT, fragmentShader: RAIN_FRAG, transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uFall: { value: rainFall }, uWind: { value: new THREE.Vector2() }, uTop: { value: 300 }, uSize: { value: 2.2 }, uFlash: { value: 0 }, uRainColor: { value: new THREE.Color(0.55, 0.62, 0.72) } },
+    });
+    let curCount = Math.min(20000, Math.max(0, Math.round(rainCount)));
+    buildRain(curCount);
+
+    let flash = 0, nextStrike = params.current.lightMin, sinceStrike = 0;
+    const ripples: { x: number; z: number; age: number }[] = [];
+    let ripAccum = 0;
+
+    const resize = () => {
+      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    const flashCol = new THREE.Color(flashColor);
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+
+      const wr = THREE.MathUtils.degToRad(P.windDir);
+      const wind = new THREE.Vector2(Math.cos(wr), Math.sin(wr)).multiplyScalar(P.windSpeed);
+
+      const want = Math.min(20000, Math.max(0, Math.round(P.rainCount)));
+      if (want !== curCount) { curCount = want; buildRain(curCount); }
+
+      setMoon();
+      const R = Math.max(4, P.moonSize);
+      moonMesh.position.copy(moonPos); moonMesh.scale.setScalar(R);
+      halo.position.copy(moonPos); halo.scale.setScalar(R * 6);
+      dir.position.copy(moonPos); dir.color.set(P.moonColor);
+      const mm = moonMesh.material as THREE.MeshStandardMaterial; mm.color.set(P.moonColor); mm.emissive.set(P.moonColor);
+
+      sinceStrike += dt;
+      if (sinceStrike >= nextStrike) { flash = 0.6 + Math.random() * 0.4; sinceStrike = 0; nextStrike = P.lightMin + Math.random() * Math.max(0.1, P.lightMax - P.lightMin); }
+      flash = Math.max(0, flash - dt * 3.0);
+      scene.background = skyBase.clone().lerp(flashCol.set(P.flashColor), flash * 0.5);
+
+      const cloudAmt = P.clouds ?? 0;
+      for (const sp of cloudSprites) {
+        const ud = (sp as any).ud;
+        const m = sp.material as THREE.SpriteMaterial;
+        m.color.copy(cloudDark).lerp(flashCol, flash * 0.85);
+        m.opacity = cloudAmt * (0.22 + flash * 0.6) * ud.o;
+        sp.position.x += ud.drift * dt * (0.4 + P.windSpeed);
+        if (sp.position.x > 1300) sp.position.x = -1300; else if (sp.position.x < -1300) sp.position.x = 1300;
+      }
+
+      ripAccum += dt * (10 + curCount * 0.002);
+      while (ripAccum >= 1) { ripAccum -= 1; if (ripples.length < 24) ripples.push({ x: (Math.random() - 0.5) * 400, z: (Math.random() - 0.5) * 300 + 30, age: 0 }); }
+      for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].age += dt * 0.6; if (ripples[i].age >= 1) ripples.splice(i, 1); }
+      for (let i = 0; i < 24; i++) { const r = ripples[i]; ripArr[i].set(r ? r.x : 0, r ? r.z : 0, r ? r.age : 1); }
+
+      oceanMat.uniforms.uTime.value = t;
+      oceanMat.uniforms.uWaveHeight.value = P.waveHeight;
+      oceanMat.uniforms.uWind.value.copy(wind);
+      oceanMat.uniforms.uMoonColor.value.set(P.moonColor);
+      oceanMat.uniforms.uDeep.value.set(P.deepColor);
+      oceanMat.uniforms.uShallow.value.set(P.shallowColor);
+      oceanMat.uniforms.uFogColor.value.set(P.fogColor);
+      oceanMat.uniforms.uFogDensity.value = P.fogDensity;
+      oceanMat.uniforms.uFlash.value = flash;
+      oceanMat.uniforms.uFlashColor.value.set(P.flashColor);
+      oceanMat.uniforms.uRipCount.value = Math.min(24, ripples.length);
+      rainMat.uniforms.uTime.value = t;
+      rainMat.uniforms.uFall.value = P.rainFall;
+      rainMat.uniforms.uWind.value.copy(wind);
+      rainMat.uniforms.uFlash.value = flash;
+
+      camera.position.y = 8 + Math.sin(t * 0.35) * 1.4;
+      camera.position.x = Math.sin(t * 0.18) * 3;
+      camera.rotation.z = Math.sin(t * 0.22) * 0.012;
+      camera.lookAt(moonPos.x * 0.15, 6, -400);
+
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect();
+      oceanGeo.dispose(); oceanMat.dispose(); rainMat.dispose();
+      renderer.dispose();
+    };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center" style={{ marginBottom: "26vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)", textShadow: \`0 0 50px \${accent}66\` }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed" style={{ color: \`\${fg}b3\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const campfireSceneComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const FIRE_VERT = \`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`;
+const FIRE_FRAG = \`
+precision highp float;
+uniform float uTime; uniform float uIntensity; uniform float uSeed; uniform vec3 uColor;
+varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }
+void main(){
+  vec2 uv = vUv;
+  float sway = (fbm(vec2(uv.y*2.0 - uTime*1.5 + uSeed*7.0, uSeed)) - 0.5) * 0.3 * uv.y;
+  uv.x += sway;
+  float taper = 1.0 - uv.y*0.72;
+  float dx = abs(uv.x-0.5)*2.0;
+  float bodyMask = smoothstep(taper, taper-0.42, dx);
+  float n1 = fbm(vec2(uv.x*3.0 + uSeed*13.0, uv.y*4.0 - uTime*(2.4+uIntensity)));
+  float n2 = fbm(vec2(uv.x*7.0 - uSeed*9.0,  uv.y*9.0 - uTime*(4.2+uIntensity*1.4)));
+  float turb = n1*0.72 + n2*0.34;
+  float flame = bodyMask*(0.28+turb)*(0.6+uIntensity*0.5);
+  flame *= smoothstep(0.0,0.09,uv.y);
+  flame *= smoothstep(1.0,0.5,uv.y);
+  float f = smoothstep(0.2,0.82,flame);
+  vec3 c = mix(vec3(0.35,0.01,0.0), vec3(0.9,0.13,0.0), smoothstep(0.0,0.35,f));
+  c = mix(c, uColor, smoothstep(0.25,0.62,f));
+  c = mix(c, vec3(1.0,0.8,0.32), smoothstep(0.58,0.92,f));
+  c = mix(c, vec3(1.0,0.97,0.86), smoothstep(0.85,1.0,f)*(1.0-uv.y*1.1));
+  gl_FragColor = vec4(c*(0.85+uIntensity*0.6), clamp(f*1.35,0.0,1.0));
+}\`;
+
+const FLAMES = [
+  { w: 1.7, h: 1.05, x: 0, y: 0, z: 0, s: 0.1 },
+  { w: 1.9, h: 0.5, x: 0, y: -0.02, z: 0, s: 0.55 },
+  { w: 1.05, h: 0.85, x: -0.34, y: 0.05, z: 0.06, s: 0.4 },
+  { w: 1.0, h: 0.9, x: 0.36, y: 0.05, z: -0.06, s: 0.72 },
+  { w: 0.6, h: 0.7, x: -0.15, y: 0.42, z: 0.1, s: 0.25 },
+  { w: 0.55, h: 0.75, x: 0.22, y: 0.48, z: -0.1, s: 0.9 },
+];
+
+interface CampfireSceneProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  fireIntensity?: number; flameHeight?: number; emberAmount?: number; scatter?: number;
+  fireColor?: string; rockColor?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Night campfire ringed by rocks: cinematic multi-branch GLSL flames, a
+ *  flickering fire light warming the stones, and rising ember particles. */
+export default function CampfireScene({
+  eyebrow = "After Dark",
+  title = "Gather by the Fire",
+  subtitle = "Embers spiral into the night while the flames throw warm light across the stones.",
+  fireIntensity = 1.2, flameHeight = 1.6, emberAmount = 0.7, scatter = 0.3,
+  fireColor = "#ff7a1a", rockColor = "#3a3634", exposure = 1.05,
+  accent = "#ffb066", bg = "#080606", fg = "#ffffff",
+}: CampfireSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { fireIntensity, flameHeight, emberAmount, scatter, fireColor, rockColor, exposure, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = col(bg);
+    scene.fog = new THREE.FogExp2(col(bg), 0.02);
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 400);
+    camera.position.set(0, 2.4, 8.5);
+
+    scene.add(new THREE.AmbientLight(0x22304a, 0.4));
+    const moon = new THREE.DirectionalLight(0x4a5b80, 0.35); moon.position.set(-6, 10, -4); scene.add(moon);
+    const fireLight = new THREE.PointLight(col(fireColor), 6, 40, 2); fireLight.position.set(0, 1.1, 0); scene.add(fireLight);
+
+    const ground = new THREE.Mesh(new THREE.CircleGeometry(60, 48), new THREE.MeshStandardMaterial({ color: col(rockColor).multiplyScalar(0.35), roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = -0.02; scene.add(ground);
+
+    const rockMat = new THREE.MeshStandardMaterial({ color: col(rockColor), roughness: 0.9, flatShading: true });
+    for (let i = 0; i < 11; i++) {
+      const a = (i / 11) * Math.PI * 2 + Math.random() * 0.3; const r = 2.0 + Math.random() * 0.5;
+      const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(0.35 + Math.random() * 0.5, 0), rockMat);
+      rock.position.set(Math.cos(a) * r, 0.1 + Math.random() * 0.2, Math.sin(a) * r);
+      rock.rotation.set(Math.random(), Math.random(), Math.random()); rock.scale.y = 0.7 + Math.random() * 0.5; scene.add(rock);
+    }
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 1 });
+    for (let i = 0; i < 4; i++) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 1.8, 8), logMat); log.position.set(0, 0.12, 0); log.rotation.set(Math.PI / 2, 0, (i / 4) * Math.PI); scene.add(log); }
+
+    const flames: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; cfg: (typeof FLAMES)[number] }[] = [];
+    for (const cfg of FLAMES) {
+      const geo = new THREE.PlaneGeometry(cfg.w, 1); geo.translate(0, 0.5, 0);
+      const mat = new THREE.ShaderMaterial({ vertexShader: FIRE_VERT, fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 }, uIntensity: { value: fireIntensity }, uSeed: { value: cfg.s }, uColor: { value: col(fireColor) } } });
+      const m = new THREE.Mesh(geo, mat); scene.add(m); flames.push({ mesh: m, mat, cfg });
+    }
+
+    const emberMat = new THREE.PointsMaterial({ color: col(fireColor), size: 0.06, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+    const EMBERS = 220; const eg = new THREE.BufferGeometry(); const ep = new Float32Array(EMBERS * 3); const ev = new Float32Array(EMBERS); const evx = new Float32Array(EMBERS); const evz = new Float32Array(EMBERS);
+    const seedEmber = (i: number) => { ep[i * 3] = (Math.random() - 0.5) * 0.6; ep[i * 3 + 1] = Math.random() * 0.4; ep[i * 3 + 2] = (Math.random() - 0.5) * 0.6; ev[i] = 0.6 + Math.random() * 1.4; const a = Math.random() * Math.PI * 2; const sp = 0.3 + Math.random() * 1.2; evx[i] = Math.cos(a) * sp; evz[i] = Math.sin(a) * sp; };
+    for (let i = 0; i < EMBERS; i++) seedEmber(i);
+    eg.setAttribute("position", new THREE.BufferAttribute(ep, 3));
+    const embers = new THREE.Points(eg, emberMat); scene.add(embers);
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+      (scene.background as THREE.Color).set(P.bg); (scene.fog as THREE.FogExp2).color.set(P.bg);
+      const flick = 0.75 + Math.sin(t * 18) * 0.08 + Math.sin(t * 7.3) * 0.1 + Math.random() * 0.06;
+      const I = P.fireIntensity * flick;
+
+      for (const fl of flames) {
+        fl.mat.uniforms.uTime.value = t; fl.mat.uniforms.uColor.value.set(P.fireColor);
+        fl.mat.uniforms.uIntensity.value = P.fireIntensity * (0.85 + Math.sin(t * (9 + fl.cfg.s * 6) + fl.cfg.s * 10) * 0.12);
+        fl.mesh.scale.set(1, fl.cfg.h * P.flameHeight * 2.4, 1);
+        fl.mesh.position.set(fl.cfg.x, fl.cfg.y + 0.1, fl.cfg.z);
+        fl.mesh.rotation.y = Math.atan2(camera.position.x - fl.mesh.position.x, camera.position.z - fl.mesh.position.z);
+      }
+      fireLight.color.set(P.fireColor); fireLight.intensity = 5 * I + 1; fireLight.position.set(Math.sin(t * 9) * 0.1, 1.1 + Math.sin(t * 12) * 0.1, Math.cos(t * 8) * 0.1);
+
+      const pa = embers.geometry.attributes.position.array as Float32Array;
+      const nE = Math.round(EMBERS * P.emberAmount);
+      for (let i = 0; i < EMBERS; i++) {
+        if (i < nE) { const sc = P.scatter ?? 0; pa[i * 3 + 1] += ev[i] * dt * (0.8 + P.fireIntensity * 0.4); pa[i * 3] += (Math.sin(t * 3 + i) * 0.2 + evx[i] * sc * 2.2) * dt; pa[i * 3 + 2] += evz[i] * sc * 2.2 * dt; if (pa[i * 3 + 1] > 4.5 || Math.abs(pa[i * 3]) > 6 || Math.abs(pa[i * 3 + 2]) > 6) seedEmber(i); }
+        else { pa[i * 3 + 1] = -10; }
+      }
+      embers.geometry.attributes.position.needsUpdate = true;
+      (embers.material as THREE.PointsMaterial).color.set(P.fireColor); (embers.material as THREE.PointsMaterial).opacity = 0.5 + I * 0.3;
+
+      camera.position.x = Math.sin(t * 0.15) * 0.6; camera.position.y = 2.4 + Math.sin(t * 0.3) * 0.15;
+      camera.lookAt(0, 1.3, 0);
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); for (const fl of flames) fl.mat.dispose(); eg.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center" style={{ marginBottom: "30vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)", textShadow: \`0 0 40px \${accent}66\` }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const fireWallSceneComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const FIRE_VERT = \`varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`;
+const FIRE_FRAG = \`
+precision highp float;
+uniform float uTime; uniform float uIntensity; uniform float uSeed; uniform vec3 uColor;
+varying vec2 vUv;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }
+void main(){
+  vec2 uv = vUv;
+  float sway = (fbm(vec2(uv.y*2.0 - uTime*1.5 + uSeed*7.0, uSeed)) - 0.5) * 0.3 * uv.y;
+  uv.x += sway;
+  float taper = 1.0 - uv.y*0.72; float dx = abs(uv.x-0.5)*2.0;
+  float bodyMask = smoothstep(taper, taper-0.42, dx);
+  float n1 = fbm(vec2(uv.x*3.0 + uSeed*13.0, uv.y*4.0 - uTime*(2.4+uIntensity)));
+  float n2 = fbm(vec2(uv.x*7.0 - uSeed*9.0,  uv.y*9.0 - uTime*(4.2+uIntensity*1.4)));
+  float turb = n1*0.72 + n2*0.34;
+  float flame = bodyMask*(0.28+turb)*(0.6+uIntensity*0.5);
+  flame *= smoothstep(0.0,0.09,uv.y); flame *= smoothstep(1.0,0.5,uv.y);
+  float f = smoothstep(0.2,0.82,flame);
+  vec3 c = mix(vec3(0.35,0.01,0.0), vec3(0.9,0.13,0.0), smoothstep(0.0,0.35,f));
+  c = mix(c, uColor, smoothstep(0.25,0.62,f));
+  c = mix(c, vec3(1.0,0.8,0.32), smoothstep(0.58,0.92,f));
+  c = mix(c, vec3(1.0,0.97,0.86), smoothstep(0.85,1.0,f)*(1.0-uv.y*1.1));
+  gl_FragColor = vec4(c*(0.85+uIntensity*0.6), clamp(f*1.35,0.0,1.0));
+}\`;
+
+const FLAMES = [
+  { w: 1.9, h: 1.15, x: 0, y: 0, z: 0, s: 0.1 },
+  { w: 2.1, h: 0.55, x: 0, y: -0.02, z: 0, s: 0.55 },
+  { w: 1.15, h: 0.95, x: -0.42, y: 0.05, z: 0.06, s: 0.4 },
+  { w: 1.1, h: 1.0, x: 0.44, y: 0.05, z: -0.06, s: 0.72 },
+  { w: 0.7, h: 0.8, x: -0.2, y: 0.5, z: 0.1, s: 0.25 },
+  { w: 0.65, h: 0.85, x: 0.26, y: 0.55, z: -0.1, s: 0.9 },
+];
+
+function rockNoise(g: CanvasRenderingContext2D, base: string, bump: boolean) {
+  g.fillStyle = bump ? "#808080" : base; g.fillRect(0, 0, 1024, 1024);
+  for (let i = 0; i < 5000; i++) {
+    const x = Math.random() * 1024, y = Math.random() * 1024, r = 1 + Math.random() * 6, v = Math.random();
+    g.fillStyle = bump ? \`rgba(\${(v * 255) | 0},\${(v * 255) | 0},\${(v * 255) | 0},0.5)\` : \`rgba(0,0,0,\${0.05 + v * 0.14})\`;
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  g.strokeStyle = bump ? "rgba(30,30,30,0.7)" : "rgba(0,0,0,0.4)"; g.lineWidth = bump ? 6 : 3;
+  for (let i = 0; i < 30; i++) { g.beginPath(); const y = Math.random() * 1024; g.moveTo(0, y); for (let x = 0; x <= 1024; x += 64) g.lineTo(x, y + (Math.random() - 0.5) * 46); g.stroke(); }
+}
+function drawEngraved(g: CanvasRenderingContext2D, txt: string, bump: boolean, textColor: string) {
+  const lines = txt.split("|").map((s) => s.trim()).filter(Boolean);
+  if (!lines.length) return;
+  g.textAlign = "center"; g.textBaseline = "middle";
+  const lh = 1024 / (lines.length + 1);
+  lines.forEach((l, i) => {
+    const fs = Math.min(230, 1400 / Math.max(4, l.length)) + 40; g.font = \`800 \${fs}px Georgia, serif\`;
+    const y = lh * (i + 1);
+    if (bump) {
+      g.fillStyle = "rgba(235,235,235,0.9)"; g.fillText(l, 514, y + 3);
+      g.fillStyle = "rgba(20,20,20,1)"; g.fillText(l, 512, y);
+    } else {
+      const c = new THREE.Color(textColor).multiplyScalar(0.35);
+      g.fillStyle = "rgba(255,255,255,0.10)"; g.fillText(l, 512, y - 2);
+      g.fillStyle = \`rgb(\${(c.r * 255) | 0},\${(c.g * 255) | 0},\${(c.b * 255) | 0})\`; g.fillText(l, 512, y);
+    }
+  });
+}
+
+interface FireWallSceneProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  wallText?: string;
+  fireIntensity?: number; flicker?: number; scatter?: number; fireColor?: string; wallColor?: string; textColor?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Visible uneven rock wall with text ENGRAVED into the stone (baked into the
+ *  bump map). A ground campfire of multi-branch flames gusts randomly, its light,
+ *  reflections and moving shadows revealing the carved letters as it flares. */
+export default function FireWallScene({
+  eyebrow = "Firelight",
+  title = "Written in the Stone",
+  subtitle = "Letters carved into the rock catch the firelight — deepening as the flames flare, softening as they settle.",
+  wallText = "STAY WILD | KEEP THE FIRE",
+  fireIntensity = 1.4, flicker = 1, scatter = 0.3, fireColor = "#ff7a1a", wallColor = "#6a5d4e", textColor = "#c9b48c", exposure = 1.05,
+  accent = "#ffb066", bg = "#0b0806", fg = "#ffffff",
+}: FireWallSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { wallText, fireIntensity, flicker, scatter, fireColor, wallColor, textColor, exposure, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = col(bg);
+    scene.fog = new THREE.FogExp2(col(bg), 0.028);
+    const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 400);
+    camera.position.set(0, 2.4, 9.5);
+
+    scene.add(new THREE.AmbientLight(0x2b2a30, 0.55));
+    const fill = new THREE.DirectionalLight(0x40506e, 0.35); fill.position.set(-4, 8, 6); scene.add(fill);
+    const fireLight = new THREE.PointLight(col(fireColor), 8, 60, 2);
+    fireLight.position.set(0, 1.4, 2.4); fireLight.castShadow = true;
+    fireLight.shadow.mapSize.set(1024, 1024); fireLight.shadow.bias = -0.002; scene.add(fireLight);
+
+    const wallGeo = new THREE.PlaneGeometry(30, 16, 200, 110);
+    const wp = wallGeo.attributes.position as THREE.BufferAttribute;
+    const rn = (x: number, y: number) => Math.sin(x * 0.6) * Math.cos(y * 0.7) + Math.sin(x * 1.7 + y) * 0.5 + Math.sin(y * 2.3) * 0.3;
+    for (let i = 0; i < wp.count; i++) { const x = wp.getX(i), y = wp.getY(i); wp.setZ(i, rn(x, y) * 0.55 + (Math.random() - 0.5) * 0.14); }
+    wallGeo.computeVertexNormals();
+
+    let albedoTex: THREE.CanvasTexture, bumpTex: THREE.CanvasTexture;
+    const buildWall = (txt: string, tcolor: string, base: string) => {
+      const ac = document.createElement("canvas"); ac.width = ac.height = 1024; const ag = ac.getContext("2d")!;
+      rockNoise(ag, base, false); drawEngraved(ag, txt, false, tcolor);
+      const bcv = document.createElement("canvas"); bcv.width = bcv.height = 1024; const bgc = bcv.getContext("2d")!;
+      rockNoise(bgc, base, true); drawEngraved(bgc, txt, true, tcolor);
+      return { a: new THREE.CanvasTexture(ac), b: new THREE.CanvasTexture(bcv) };
+    };
+    const built = buildWall(wallText, textColor, wallColor);
+    albedoTex = built.a; bumpTex = built.b;
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0xffffff, map: albedoTex, bumpMap: bumpTex, bumpScale: 1.0, roughness: 0.92, metalness: 0 });
+    const wall = new THREE.Mesh(wallGeo, wallMat); wall.position.set(0, 5, -6); wall.receiveShadow = true; scene.add(wall);
+    let lastKey = wallText + textColor + wallColor;
+
+    const ground = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshStandardMaterial({ color: col(wallColor).multiplyScalar(0.45), roughness: 1 }));
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+    const logs = new THREE.Group();
+    const logMat = new THREE.MeshStandardMaterial({ color: 0x2a1c12, roughness: 1 });
+    for (let i = 0; i < 5; i++) { const log = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 2.1, 8), logMat); log.position.set(0, 0.17, 2.4); log.rotation.set(Math.PI / 2, 0, (i / 5) * Math.PI); log.castShadow = true; logs.add(log); }
+    const stoneMat = new THREE.MeshStandardMaterial({ color: col(wallColor), roughness: 0.9, flatShading: true });
+    for (let i = 0; i < 8; i++) { const a = (i / 8) * Math.PI * 2; const s = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32 + Math.random() * 0.28, 0), stoneMat); s.position.set(Math.cos(a) * 1.5, 0.16, 2.4 + Math.sin(a) * 1.05); s.castShadow = true; logs.add(s); }
+    scene.add(logs);
+
+    const flames: { mesh: THREE.Mesh; mat: THREE.ShaderMaterial; cfg: (typeof FLAMES)[number] }[] = [];
+    for (const cfg of FLAMES) {
+      const geo = new THREE.PlaneGeometry(cfg.w, 1); geo.translate(0, 0.5, 0);
+      const mat = new THREE.ShaderMaterial({ vertexShader: FIRE_VERT, fragmentShader: FIRE_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uTime: { value: 0 }, uIntensity: { value: fireIntensity }, uSeed: { value: cfg.s }, uColor: { value: col(fireColor) } } });
+      const m = new THREE.Mesh(geo, mat); scene.add(m); flames.push({ mesh: m, mat, cfg });
+    }
+    const emberMat = new THREE.PointsMaterial({ color: col(fireColor), size: 0.07, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+    const EMB = 200; const eGeo = new THREE.BufferGeometry(); const eP = new Float32Array(EMB * 3); const eV = new Float32Array(EMB);
+    const eVx = new Float32Array(EMB); const eVz = new Float32Array(EMB);
+    const seed = (i: number) => { eP[i * 3] = (Math.random() - 0.5) * 0.7; eP[i * 3 + 1] = 0.4 + Math.random() * 0.5; eP[i * 3 + 2] = 2.4 + (Math.random() - 0.5) * 0.7; eV[i] = 0.7 + Math.random() * 1.5; const a = Math.random() * Math.PI * 2; const sp = 0.3 + Math.random() * 1.2; eVx[i] = Math.cos(a) * sp; eVz[i] = Math.sin(a) * sp; };
+    for (let i = 0; i < EMB; i++) seed(i);
+    eGeo.setAttribute("position", new THREE.BufferAttribute(eP, 3));
+    const embers = new THREE.Points(eGeo, emberMat); scene.add(embers);
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let cur = fireIntensity, target = fireIntensity, gust = 0;
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+      (scene.background as THREE.Color).set(P.bg); (scene.fog as THREE.FogExp2).color.set(P.bg);
+
+      const key = P.wallText + P.textColor + P.wallColor;
+      if (key !== lastKey) { lastKey = key; albedoTex.dispose(); bumpTex.dispose(); const nb = buildWall(P.wallText, P.textColor, P.wallColor); albedoTex = nb.a; bumpTex = nb.b; wallMat.map = albedoTex; wallMat.bumpMap = bumpTex; wallMat.needsUpdate = true; }
+
+      gust -= dt; if (gust <= 0) { target = P.fireIntensity * (0.55 + Math.random() * 1.05); gust = 0.6 + Math.random() * 2.2; }
+      cur += (target - cur) * dt * 3;
+      const fast = Math.sin(t * 20) * 0.06 + Math.sin(t * 9.1) * 0.08 + Math.random() * 0.05 * P.flicker;
+      const I = Math.max(0.05, cur + fast * P.flicker);
+
+      for (const fl of flames) {
+        fl.mat.uniforms.uTime.value = t; fl.mat.uniforms.uColor.value.set(P.fireColor);
+        fl.mat.uniforms.uIntensity.value = I * (0.85 + Math.sin(t * (9 + fl.cfg.s * 6) + fl.cfg.s * 10) * 0.14);
+        fl.mesh.scale.set(1, fl.cfg.h * (2.0 + I * 0.7), 1);
+        fl.mesh.position.set(fl.cfg.x, fl.cfg.y + 0.16, 2.4 + fl.cfg.z);
+        fl.mesh.rotation.y = Math.atan2(camera.position.x - fl.mesh.position.x, camera.position.z - fl.mesh.position.z);
+      }
+      fireLight.color.set(P.fireColor); fireLight.intensity = 3 + I * 8; fireLight.position.set(Math.sin(t * 11) * 0.15, 1.4 + Math.sin(t * 13) * 0.12, 2.4 + Math.cos(t * 9) * 0.12);
+
+      const pa = embers.geometry.attributes.position.array as Float32Array;
+      const sc = P.scatter ?? 0;
+      for (let i = 0; i < EMB; i++) { pa[i * 3 + 1] += eV[i] * dt * (0.8 + I * 0.4); pa[i * 3] += (Math.sin(t * 3 + i) * 0.2 + eVx[i] * sc * 2.2) * dt; pa[i * 3 + 2] += eVz[i] * sc * 2.2 * dt; if (pa[i * 3 + 1] > 5 || Math.abs(pa[i * 3]) > 6 || Math.abs(pa[i * 3 + 2] - 2.4) > 6) seed(i); }
+      embers.geometry.attributes.position.needsUpdate = true;
+      emberMat.color.set(P.fireColor); emberMat.opacity = 0.4 + Math.min(1, I) * 0.4;
+
+      camera.position.x = Math.sin(t * 0.15) * 0.5; camera.position.y = 2.4 + Math.sin(t * 0.3) * 0.12;
+      camera.lookAt(0, 3.6, -6);
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); wallGeo.dispose(); wallMat.dispose(); for (const fl of flames) fl.mat.dispose(); eGeo.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-end justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto mb-[8vh] max-w-2xl px-6 text-center">
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2rem, 5vw, 3.5rem)", textShadow: \`0 0 40px \${accent}66\` }}>{title}</h1>
+        <p className="mx-auto mt-4 max-w-lg leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+
+
+const lavaSceneComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const NOISE = \`
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }\`;
+
+const LAVA_VERT = \`
+\${NOISE}
+uniform float uTime; varying vec3 vW; varying vec2 vUv;
+void main(){ vUv = uv; vec3 pos = position;
+  pos.y += (fbm(position.xz * 0.05 + uTime * 0.03) - 0.5) * 1.2;
+  vec4 wp = modelMatrix * vec4(pos, 1.0); vW = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp; }\`;
+const LAVA_FRAG = \`
+precision highp float;
+\${NOISE}
+uniform float uTime; uniform float uIntensity; uniform float uFlow;
+uniform vec3 uLava; uniform vec3 uCrust; uniform vec3 uFog; uniform float uFogDensity;
+varying vec3 vW; varying vec2 vUv;
+void main(){
+  vec2 p = vW.xz * 0.06;
+  vec2 warp = vec2(fbm(p + uTime * 0.05 * uFlow), fbm(p + vec2(5.2, 1.3) - uTime * 0.04 * uFlow));
+  float crack = fbm(p + warp * 1.6 + uTime * 0.02 * uFlow);
+  float molten = smoothstep(0.42, 0.6, crack);
+  vec3 lava = mix(uLava, vec3(1.0, 0.85, 0.4), smoothstep(0.6, 0.85, crack));
+  lava = mix(lava, vec3(1.0, 1.0, 0.9), smoothstep(0.82, 1.0, crack));
+  vec3 c = mix(uCrust, lava, molten);
+  c += lava * molten * uIntensity * 0.9;
+  float dist = length(cameraPosition - vW);
+  float fog = 1.0 - exp(-dist * uFogDensity);
+  c = mix(c, uFog, clamp(fog, 0.0, 1.0));
+  gl_FragColor = vec4(c, 1.0);
+}\`;
+
+const PART_VERT = \`uniform float uSize; attribute float aLife; varying float vLife;
+void main(){ vLife = aLife; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uSize * aLife * (260.0 / max(-mv.z, 1.0)); }\`;
+const PART_FRAG = \`precision highp float; uniform vec3 uColor; varying float vLife;
+void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(c); if(d>0.5) discard;
+  float a = smoothstep(0.5, 0.0, d) * vLife;
+  vec3 col = mix(uColor, vec3(1.0,0.95,0.7), vLife*0.5);
+  gl_FragColor = vec4(col, a); }\`;
+
+interface LavaSceneProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  lavaIntensity?: number; flow?: number; bubbleRate?: number; particles?: number; scatter?: number;
+  lavaColor?: string; crustColor?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Realistic lava floor (flowing emissive shader) with popping fire bubbles and
+ *  round fire particles that erupt from the lava and scatter through the scene. */
+export default function LavaScene({
+  eyebrow = "The Deep Below",
+  title = "Rivers of Molten Rock",
+  subtitle = "The crust splits and glows as bubbles burst and sparks spiral up into the dark.",
+  lavaIntensity = 1.2, flow = 1, bubbleRate = 1, particles = 500, scatter = 0.6,
+  lavaColor = "#ff5510", crustColor = "#180b08", exposure = 1.05,
+  accent = "#ff9e57", bg = "#0a0503", fg = "#ffffff",
+}: LavaSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { lavaIntensity, flow, bubbleRate, particles, scatter, lavaColor, crustColor, exposure, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = col(bg);
+    scene.fog = new THREE.FogExp2(col(bg), 0.02);
+    const camera = new THREE.PerspectiveCamera(55, 1, 0.1, 400);
+    camera.position.set(0, 5, 13);
+
+    scene.add(new THREE.AmbientLight(0x3a1508, 0.5));
+    const lavaLight = new THREE.PointLight(col(lavaColor), 8, 80, 2); lavaLight.position.set(0, 2, 0); scene.add(lavaLight);
+
+    const floorGeo = new THREE.PlaneGeometry(400, 400, 260, 260); floorGeo.rotateX(-Math.PI / 2);
+    const floorMat = new THREE.ShaderMaterial({ vertexShader: LAVA_VERT, fragmentShader: LAVA_FRAG, uniforms: {
+      uTime: { value: 0 }, uIntensity: { value: lavaIntensity }, uFlow: { value: flow },
+      uLava: { value: col(lavaColor) }, uCrust: { value: col(crustColor) }, uFog: { value: col(bg) }, uFogDensity: { value: 0.02 },
+    } });
+    scene.add(new THREE.Mesh(floorGeo, floorMat));
+
+    const bubbleMat = new THREE.MeshBasicMaterial({ color: col(lavaColor), transparent: true });
+    type Bub = { m: THREE.Mesh; x: number; z: number; ph: number; wait: number };
+    const bubbles: Bub[] = [];
+    for (let i = 0; i < 12; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 12), bubbleMat.clone()); m.scale.setScalar(0.001); scene.add(m); bubbles.push({ m, x: (Math.random() - 0.5) * 40, z: -Math.random() * 40, ph: Math.random(), wait: Math.random() * 2 }); }
+
+    const N = 900;
+    const pGeo = new THREE.BufferGeometry();
+    const pPos = new Float32Array(N * 3), pLife = new Float32Array(N);
+    const pv = new Float32Array(N * 3);
+    const spawn = (i: number) => {
+      const P = params.current;
+      pPos[i * 3] = (Math.random() - 0.5) * 60; pPos[i * 3 + 1] = 0.2; pPos[i * 3 + 2] = -Math.random() * 60 + 6;
+      const sc = P.scatter;
+      pv[i * 3] = (Math.random() - 0.5) * (2 + sc * 14);
+      pv[i * 3 + 1] = 4 + Math.random() * (6 + sc * 6);
+      pv[i * 3 + 2] = (Math.random() - 0.5) * (2 + sc * 14);
+      pLife[i] = 0.6 + Math.random() * 0.9;
+    };
+    for (let i = 0; i < N; i++) { spawn(i); pPos[i * 3 + 1] = Math.random() * 20; }
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    pGeo.setAttribute("aLife", new THREE.BufferAttribute(pLife, 1));
+    const pMat = new THREE.ShaderMaterial({ vertexShader: PART_VERT, fragmentShader: PART_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uSize: { value: 5 }, uColor: { value: col(lavaColor) } } });
+    const pts = new THREE.Points(pGeo, pMat); pts.frustumCulled = false; scene.add(pts);
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+      (scene.background as THREE.Color).set(P.bg || bg); (scene.fog as THREE.FogExp2).color.set(P.bg || bg);
+
+      floorMat.uniforms.uTime.value = t; floorMat.uniforms.uIntensity.value = P.lavaIntensity; floorMat.uniforms.uFlow.value = P.flow;
+      floorMat.uniforms.uLava.value.set(P.lavaColor); floorMat.uniforms.uCrust.value.set(P.crustColor); floorMat.uniforms.uFog.value.set(P.bg || bg);
+      lavaLight.color.set(P.lavaColor); lavaLight.intensity = 6 + P.lavaIntensity * 4 + Math.sin(t * 8) * 1.5;
+      pMat.uniforms.uColor.value.set(P.lavaColor);
+
+      for (const b of bubbles) {
+        b.ph += dt * (0.7 + P.bubbleRate * 0.8);
+        if (b.wait > 0) { b.wait -= dt; b.m.scale.setScalar(0.001); continue; }
+        if (b.ph < 1) { const s = Math.sin(b.ph * Math.PI) * (0.5 + Math.random() * 0.2); b.m.position.set(b.x, s * 0.6, b.z); b.m.scale.setScalar(Math.max(0.001, s)); (b.m.material as THREE.MeshBasicMaterial).color.set(P.lavaColor); (b.m.material as THREE.MeshBasicMaterial).opacity = 0.9; }
+        else { b.ph = 0; b.wait = (0.4 + Math.random() * 1.6) / Math.max(0.2, P.bubbleRate); b.x = (Math.random() - 0.5) * 40; b.z = -Math.random() * 40; }
+      }
+
+      const nP = Math.round(Math.min(N, P.particles));
+      for (let i = 0; i < N; i++) {
+        if (i >= nP) { pLife[i] = 0; continue; }
+        pv[i * 3 + 1] -= 6 * dt;
+        pPos[i * 3] += pv[i * 3] * dt; pPos[i * 3 + 1] += pv[i * 3 + 1] * dt; pPos[i * 3 + 2] += pv[i * 3 + 2] * dt;
+        pLife[i] -= dt * 0.35;
+        if (pLife[i] <= 0 || pPos[i * 3 + 1] < 0) spawn(i);
+      }
+      pGeo.attributes.position.needsUpdate = true; pGeo.attributes.aLife.needsUpdate = true;
+
+      camera.position.x = Math.sin(t * 0.12) * 1.2; camera.position.y = 5 + Math.sin(t * 0.25) * 0.4;
+      camera.lookAt(0, 1.2, -8);
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); floorGeo.dispose(); floorMat.dispose(); pGeo.dispose(); pMat.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center" style={{ marginBottom: "28vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)", textShadow: \`0 0 50px \${accent}66\` }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const leafDropsSideComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+interface LeafDropsSideProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  interval?: number; dropSize?: number;
+  lightIntensity?: number; lightColor?: string; reflectivity?: number;
+  leafColor?: string; bgTop?: string; bgBottom?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Macro scene: a cordate leaf angled sideways and tilted, big glass-refractive
+ *  droplets forming at the side tip and falling straight down, over a bokeh bg. */
+export default function LeafDropsSide({
+  eyebrow = "Still Life",
+  title = "The Weight of a Drop",
+  subtitle = "Held at the leaf's edge until gravity wins — big enough to hold the whole sky.",
+  interval = 1.8, dropSize = 0.32,
+  lightIntensity = 3.2, lightColor = "#fff4e0", reflectivity = 0.9,
+  leafColor = "#3f8a3a", bgTop = "#d4ead2", bgBottom = "#1c3a26", exposure = 1.05,
+  accent = "#bfe6b0", bg = "#0a140d", fg = "#ffffff",
+}: LeafDropsSideProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { interval, dropSize, lightIntensity, lightColor, reflectivity, leafColor, bgTop, bgBottom, exposure };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.set(0.4, 0.3, 8.2);
+
+    const ec = document.createElement("canvas"); ec.width = 512; ec.height = 256;
+    const eg = ec.getContext("2d")!; const egrad = eg.createLinearGradient(0, 0, 0, 256);
+    egrad.addColorStop(0, "#eaf5e7"); egrad.addColorStop(0.5, "#94c489"); egrad.addColorStop(1, "#1c3a22");
+    eg.fillStyle = egrad; eg.fillRect(0, 0, 512, 256);
+    eg.fillStyle = "rgba(255,250,220,0.95)"; eg.beginPath(); eg.arc(150, 64, 30, 0, Math.PI * 2); eg.fill();
+    const envTex = new THREE.CanvasTexture(ec); envTex.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = envTex;
+
+    const bc = document.createElement("canvas"); bc.width = bc.height = 512; const bx = bc.getContext("2d")!;
+    const bgGrad = bx.createLinearGradient(0, 0, 0, 512); bgGrad.addColorStop(0, bgTop); bgGrad.addColorStop(1, bgBottom);
+    bx.fillStyle = bgGrad; bx.fillRect(0, 0, 512, 512);
+    bx.filter = "blur(15px)";
+    for (let i = 0; i < 26; i++) { const r = 24 + Math.random() * 72; bx.fillStyle = \`rgba(\${200 + Math.random() * 55|0},\${230 + Math.random() * 25|0},\${170 + Math.random() * 60|0},\${0.10 + Math.random() * 0.18})\`; bx.beginPath(); bx.arc(Math.random() * 512, Math.random() * 512, r, 0, Math.PI * 2); bx.fill(); }
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc) }));
+    backdrop.position.set(0, 0, -14); scene.add(backdrop);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    scene.add(new THREE.HemisphereLight(col(bgTop), col(bgBottom), 0.7));
+    const sun = new THREE.DirectionalLight(col(lightColor), lightIntensity);
+    sun.position.set(-6, 5, 6); scene.add(sun);
+
+    const leaf = new THREE.Group();
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -3.0);
+    shape.bezierCurveTo(1.7, -1.9, 2.1, 0.6, 1.05, 1.85);
+    shape.bezierCurveTo(0.62, 2.45, 0.22, 2.05, 0, 1.4);
+    shape.bezierCurveTo(-0.22, 2.05, -0.62, 2.45, -1.05, 1.85);
+    shape.bezierCurveTo(-2.1, 0.6, -1.7, -1.9, 0, -3.0);
+    const leafGeo = new THREE.ShapeGeometry(shape, 48);
+    const pos = leafGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setZ(i, -0.18 * x * x - Math.abs(x) * 0.05 + (y > 0 ? -0.1 * y : 0.04 * y)); }
+    leafGeo.computeVertexNormals();
+    const lc = document.createElement("canvas"); lc.width = lc.height = 512; const lg = lc.getContext("2d")!;
+    lg.fillStyle = "#ffffff"; lg.fillRect(0, 0, 512, 512);
+    lg.strokeStyle = "rgba(255,255,255,0.85)"; lg.lineWidth = 6; lg.beginPath(); lg.moveTo(256, 40); lg.lineTo(256, 480); lg.stroke();
+    lg.lineWidth = 2.5; lg.strokeStyle = "rgba(255,255,255,0.5)";
+    for (let i = 0; i < 9; i++) { const y = 90 + i * 42; lg.beginPath(); lg.moveTo(256, y); lg.lineTo(256 + (140 - i * 8), y - 44); lg.stroke(); lg.beginPath(); lg.moveTo(256, y); lg.lineTo(256 - (140 - i * 8), y - 44); lg.stroke(); }
+    const veinTex = new THREE.CanvasTexture(lc);
+    const leafMat = new THREE.MeshPhysicalMaterial({ color: col(leafColor), roughness: 0.5, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: col("#bfe6a0"), side: THREE.DoubleSide, map: veinTex });
+    leaf.add(new THREE.Mesh(leafGeo, leafMat));
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.6, 8), new THREE.MeshStandardMaterial({ color: col(leafColor).multiplyScalar(0.7), roughness: 0.7 }));
+    stem.position.set(0, 2.6, 0); leaf.add(stem);
+    leaf.position.set(-1.7, 1.5, 0);
+    leaf.rotation.set(0.22, -0.5, -1.18);
+    scene.add(leaf);
+
+    const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.7, roughness: 0.02, metalness: 0, ior: 1.333, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, envMapIntensity: 1.5 });
+    const sphere = new THREE.SphereGeometry(1, 28, 28);
+
+    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(sphere, dropMat); const bx2 = (Math.random() - 0.5) * 1.6, by2 = -2.0 + Math.random() * 3.0; b.position.set(bx2, by2, -0.18 * bx2 * bx2 + 0.16); const s = dropSize * (0.4 + Math.random() * 0.4); b.scale.set(s, s * 0.7, s); leaf.add(b); }
+
+    const tip = new THREE.Vector3(0, -3.0, 0.06); leaf.localToWorld(tip);
+    const pendant = new THREE.Mesh(sphere, dropMat); pendant.scale.setScalar(0.001); scene.add(pendant);
+    type Fall = { m: THREE.Mesh; vy: number; wob: number };
+    const falling: Fall[] = [];
+    let sinceDrop = 0;
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      const ds = P.dropSize;
+      renderer.toneMappingExposure = P.exposure;
+      sun.intensity = P.lightIntensity; sun.color.set(P.lightColor);
+      leafMat.color.set(P.leafColor);
+      dropMat.roughness = (1 - P.reflectivity) * 0.15; dropMat.clearcoatRoughness = (1 - P.reflectivity) * 0.1; dropMat.envMapIntensity = 0.6 + P.reflectivity * 1.7; dropMat.thickness = 0.4 + P.reflectivity * 0.8;
+
+      sinceDrop += dt;
+      const prog = Math.min(1, sinceDrop / Math.max(0.2, P.interval));
+      const grow = prog * prog;
+      pendant.position.copy(tip); pendant.position.y -= grow * ds * 1.6;
+      pendant.scale.set(ds * grow + 0.01, (ds + ds * 0.8 * prog) * grow + 0.01, ds * grow + 0.01);
+      if (sinceDrop >= P.interval) {
+        sinceDrop = 0;
+        if (falling.length < 24) { const m = new THREE.Mesh(sphere, dropMat); m.position.copy(pendant.position); m.scale.setScalar(ds); falling.push({ m, vy: -0.4, wob: Math.random() * 6.28 }); scene.add(m); }
+      }
+
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i];
+        f.vy -= 9.8 * dt * 0.6; f.m.position.y += f.vy * dt;
+        f.m.position.x += Math.sin(t * 6 + f.wob) * dt * 0.04;
+        const el = Math.min(0.5, Math.abs(f.vy) * 0.06);
+        f.m.scale.set(ds * (1 - el * 0.6), ds * (1 + el), ds * (1 - el * 0.6));
+        if (f.m.position.y < -6) { scene.remove(f.m); falling.splice(i, 1); }
+      }
+
+      leaf.rotation.z = -1.18 + Math.sin(t * 0.6) * 0.02;
+      camera.position.x = 0.4 + Math.sin(t * 0.2) * 0.1;
+      camera.lookAt(-0.3, 0.2, 0);
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); leafGeo.dispose(); leafMat.dispose(); dropMat.dispose(); sphere.dispose(); envTex.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 ml-auto mr-[6%] max-w-md px-6 text-right md:mr-[10%]">
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.25rem, 6vw, 4.5rem)", textShadow: "0 2px 30px rgba(0,0,0,0.4)" }}>{title}</h1>
+        <p className="mt-5 leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const leafDropsComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+interface LeafDropsProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  interval?: number;
+  lightIntensity?: number; lightColor?: string; reflectivity?: number;
+  leafColor?: string; bgTop?: string; bgBottom?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Macro scene: a cordate leaf with glass-refractive pendant droplets that grow
+ *  at the tip, detach and fall, sun-glinting, over a blurred bokeh background. */
+export default function LeafDrops({
+  eyebrow = "Morning Dew",
+  title = "A Single Drop",
+  subtitle = "Caught at the tip of a leaf — swelling, glinting, letting go.",
+  interval = 1.6,
+  lightIntensity = 3, lightColor = "#fff4e0", reflectivity = 0.85,
+  leafColor = "#3c7d34", bgTop = "#cfe8d0", bgBottom = "#20402a", exposure = 1.05,
+  accent = "#bfe6b0", bg = "#0a140d", fg = "#ffffff",
+}: LeafDropsProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { interval, lightIntensity, lightColor, reflectivity, leafColor, bgTop, bgBottom, exposure };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 100);
+    camera.position.set(0, -0.4, 8.4);
+
+    const ec = document.createElement("canvas"); ec.width = 512; ec.height = 256;
+    const eg = ec.getContext("2d")!; const egrad = eg.createLinearGradient(0, 0, 0, 256);
+    egrad.addColorStop(0, "#e8f4e6"); egrad.addColorStop(0.5, "#8fbf86"); egrad.addColorStop(1, "#1c3a22");
+    eg.fillStyle = egrad; eg.fillRect(0, 0, 512, 256);
+    eg.fillStyle = "rgba(255,250,220,0.9)"; eg.beginPath(); eg.arc(380, 70, 26, 0, Math.PI * 2); eg.fill();
+    const envTex = new THREE.CanvasTexture(ec); envTex.mapping = THREE.EquirectangularReflectionMapping;
+    scene.environment = envTex;
+
+    const bc = document.createElement("canvas"); bc.width = bc.height = 512; const bx = bc.getContext("2d")!;
+    const bgGrad = bx.createLinearGradient(0, 0, 0, 512); bgGrad.addColorStop(0, bgTop); bgGrad.addColorStop(1, bgBottom);
+    bx.fillStyle = bgGrad; bx.fillRect(0, 0, 512, 512);
+    bx.filter = "blur(14px)";
+    for (let i = 0; i < 26; i++) { const r = 20 + Math.random() * 70; bx.fillStyle = \`rgba(\${200 + Math.random() * 55|0},\${230 + Math.random() * 25|0},\${170 + Math.random() * 60|0},\${0.10 + Math.random() * 0.18})\`; bx.beginPath(); bx.arc(Math.random() * 512, Math.random() * 512, r, 0, Math.PI * 2); bx.fill(); }
+    const backdrop = new THREE.Mesh(new THREE.PlaneGeometry(60, 40), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(bc) }));
+    backdrop.position.set(0, 0, -14); scene.add(backdrop);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    scene.add(new THREE.HemisphereLight(col(bgTop), col(bgBottom), 0.7));
+    const sun = new THREE.DirectionalLight(col(lightColor), lightIntensity);
+    sun.position.set(-6, 6, 6); scene.add(sun);
+
+    const leaf = new THREE.Group();
+    const shape = new THREE.Shape();
+    shape.moveTo(0, -3.0);
+    shape.bezierCurveTo(1.7, -1.9, 2.1, 0.6, 1.05, 1.85);
+    shape.bezierCurveTo(0.62, 2.45, 0.22, 2.05, 0, 1.4);
+    shape.bezierCurveTo(-0.22, 2.05, -0.62, 2.45, -1.05, 1.85);
+    shape.bezierCurveTo(-2.1, 0.6, -1.7, -1.9, 0, -3.0);
+    const leafGeo = new THREE.ShapeGeometry(shape, 48);
+    const pos = leafGeo.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < pos.count; i++) { const x = pos.getX(i), y = pos.getY(i); pos.setZ(i, -0.18 * x * x - Math.abs(x) * 0.05 + (y > 0 ? -0.1 * y : 0.04 * y)); }
+    leafGeo.computeVertexNormals();
+    const lc = document.createElement("canvas"); lc.width = lc.height = 512; const lg = lc.getContext("2d")!;
+    lg.fillStyle = "#ffffff"; lg.fillRect(0, 0, 512, 512);
+    lg.strokeStyle = "rgba(255,255,255,0.85)"; lg.lineWidth = 6; lg.beginPath(); lg.moveTo(256, 40); lg.lineTo(256, 480); lg.stroke();
+    lg.lineWidth = 2.5; lg.strokeStyle = "rgba(255,255,255,0.5)";
+    for (let i = 0; i < 9; i++) { const y = 90 + i * 42; lg.beginPath(); lg.moveTo(256, y); lg.lineTo(256 + (140 - i * 8), y - 44); lg.stroke(); lg.beginPath(); lg.moveTo(256, y); lg.lineTo(256 - (140 - i * 8), y - 44); lg.stroke(); }
+    const veinTex = new THREE.CanvasTexture(lc);
+    const leafMat = new THREE.MeshPhysicalMaterial({ color: col(leafColor), roughness: 0.5, metalness: 0, clearcoat: 0.5, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: col("#bfe6a0"), side: THREE.DoubleSide, map: veinTex });
+    leafMat.map!.needsUpdate = true;
+    const leafMesh = new THREE.Mesh(leafGeo, leafMat);
+    leaf.add(leafMesh);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.6, 8), new THREE.MeshStandardMaterial({ color: col(leafColor).multiplyScalar(0.7), roughness: 0.7 }));
+    stem.position.set(0, 2.6, 0); leaf.add(stem);
+    leaf.rotation.set(0.25, -0.35, 0.06);
+    scene.add(leaf);
+
+    const dropMat = new THREE.MeshPhysicalMaterial({ color: 0xffffff, transmission: 1, thickness: 0.6, roughness: 0.02, metalness: 0, ior: 1.333, clearcoat: 1, clearcoatRoughness: 0.02, transparent: true, envMapIntensity: 1.4 });
+    const sphere = new THREE.SphereGeometry(1, 24, 24);
+
+    for (let i = 0; i < 7; i++) {
+      const b = new THREE.Mesh(sphere, dropMat);
+      const bx2 = (Math.random() - 0.5) * 2.0, by2 = -2.2 + Math.random() * 3.4;
+      b.position.set(bx2, by2, -0.18 * bx2 * bx2 + 0.14);
+      const s = 0.06 + Math.random() * 0.1; b.scale.set(s, s * 0.7, s); leaf.add(b);
+    }
+
+    const tip = new THREE.Vector3(0, -3.0, 0.05); leaf.localToWorld(tip);
+    const pendant = new THREE.Mesh(sphere, dropMat); pendant.scale.setScalar(0.001); scene.add(pendant);
+    type Fall = { m: THREE.Mesh; vy: number; wob: number };
+    const falling: Fall[] = [];
+    let sinceDrop = 0;
+
+    const resize = () => {
+      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+      camera.setViewOffset(w * 1.42, h, w * 0.42, 0, w, h);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+      sun.intensity = P.lightIntensity; sun.color.set(P.lightColor);
+      leafMat.color.set(P.leafColor);
+      dropMat.roughness = (1 - P.reflectivity) * 0.15; dropMat.clearcoatRoughness = (1 - P.reflectivity) * 0.1; dropMat.envMapIntensity = 0.6 + P.reflectivity * 1.6; dropMat.thickness = 0.4 + P.reflectivity * 0.6;
+
+      sinceDrop += dt;
+      const prog = Math.min(1, sinceDrop / Math.max(0.2, P.interval));
+      const grow = prog * prog;
+      pendant.position.copy(tip); pendant.position.y -= grow * 0.28;
+      pendant.scale.set(0.14 * grow + 0.02, (0.14 + 0.12 * prog) * grow + 0.02, 0.14 * grow + 0.02);
+      if (sinceDrop >= P.interval) {
+        sinceDrop = 0;
+        if (falling.length < 26) {
+          const m = new THREE.Mesh(sphere, dropMat);
+          m.position.copy(pendant.position); m.scale.setScalar(0.16);
+          falling.push({ m, vy: -0.4, wob: Math.random() * 6.28 }); scene.add(m);
+        }
+      }
+
+      for (let i = falling.length - 1; i >= 0; i--) {
+        const f = falling[i];
+        f.vy -= 9.8 * dt * 0.6; f.m.position.y += f.vy * dt;
+        f.m.position.x += Math.sin(t * 6 + f.wob) * dt * 0.05;
+        const el = Math.min(0.4, Math.abs(f.vy) * 0.06);
+        f.m.scale.set(0.16 - el * 0.12, 0.16 + el, 0.16 - el * 0.12);
+        if (f.m.position.y < -6) { scene.remove(f.m); falling.splice(i, 1); }
+      }
+
+      leaf.rotation.z = 0.06 + Math.sin(t * 0.6) * 0.02;
+      camera.position.x = Math.sin(t * 0.2) * 0.12;
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); leafGeo.dispose(); leafMat.dispose(); dropMat.dispose(); sphere.dispose(); envTex.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 ml-auto mr-[6%] max-w-md px-6 text-right md:mr-[10%]">
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.25rem, 6vw, 4.5rem)", textShadow: "0 2px 30px rgba(0,0,0,0.4)" }}>{title}</h1>
+        <p className="mt-5 leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const beachSceneComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const NOISE = \`
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<4;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }\`;
+
+const OCEAN_VERT = \`
+uniform float uTime; uniform float uWaveHeight; uniform vec2 uWind;
+varying vec3 vWorldPos; varying vec3 vNormal; varying float vCrest;
+vec3 gerstner(vec4 w, vec3 p, inout vec3 tang, inout vec3 binorm){
+  float k = 6.28318530718 / w.w; float c = sqrt(9.8 / k); vec2 d = normalize(w.xy);
+  float f = k * (dot(d, p.xz) - c * uTime); float a = w.z / k; float s = sin(f), co = cos(f);
+  tang += vec3(-d.x*d.x*(w.z*s), d.x*(w.z*co), -d.x*d.y*(w.z*s));
+  binorm += vec3(-d.x*d.y*(w.z*s), d.y*(w.z*co), -d.y*d.y*(w.z*s));
+  return vec3(d.x*(a*co), a*s, d.y*(a*co));
+}
+void main(){
+  vec3 p = position; vec3 tang = vec3(1.0,0.0,0.0), binorm = vec3(0.0,0.0,1.0); vec3 disp = vec3(0.0);
+  vec2 w = normalize(uWind + vec2(0.001));
+  disp += gerstner(vec4(w,               0.28*uWaveHeight, 130.0), p, tang, binorm);
+  disp += gerstner(vec4(w.yx*vec2(1,-1), 0.22*uWaveHeight, 64.0),  p, tang, binorm);
+  disp += gerstner(vec4(w*1.3+0.2,       0.16*uWaveHeight, 30.0),  p, tang, binorm);
+  disp += gerstner(vec4(vec2(0.8,0.3),   0.10*uWaveHeight, 14.0),  p, tang, binorm);
+  disp += gerstner(vec4(vec2(-0.4,0.9),  0.07*uWaveHeight, 6.0),   p, tang, binorm);
+  vec3 np = p + disp;
+  vNormal = normalize(cross(binorm, tang));
+  vCrest = clamp(disp.y / max(uWaveHeight,0.001) * 0.5 + 0.5, 0.0, 1.0);
+  vec4 wp = modelMatrix * vec4(np, 1.0); vWorldPos = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}\`;
+
+const OCEAN_FRAG = \`
+precision highp float;
+\${NOISE}
+uniform vec3 uSunDir; uniform vec3 uSunColor; uniform vec3 uDeep; uniform vec3 uShallow;
+uniform float uFoam; uniform vec3 uFoamColor; uniform vec3 uFogColor; uniform float uFogDensity;
+uniform float uTime; uniform float uSunI; uniform float uEnv;
+varying vec3 vWorldPos; varying vec3 vNormal; varying float vCrest;
+void main(){
+  vec3 N = normalize(vNormal);
+  N.xz += (vec2(noise(vWorldPos.xz*0.5 + uTime), noise(vWorldPos.zx*0.5 - uTime)) - 0.5) * 0.16;
+  N = normalize(N);
+  vec3 V = normalize(cameraPosition - vWorldPos);
+  vec3 L = normalize(uSunDir);
+  float fres = pow(1.0 - max(dot(N,V),0.0), 5.0);
+  vec3 R = reflect(-V, N);
+  float sd = max(dot(R, L), 0.0);
+  float glitter = (pow(sd, 900.0) * 9.0 + pow(sd, 70.0) * 1.2) * uSunI;
+  vec3 water = mix(uDeep, uShallow, fres * 0.6) * (0.5 + uEnv * 0.6);
+  water += uSunColor * glitter * (0.35 + fres * 0.8);
+  water += uSunColor * fres * 0.25 * uSunI;
+  float foam = smoothstep(0.82, 1.0, vCrest) * smoothstep(0.4, 0.85, fbm(vWorldPos.xz * 0.1 + uTime * 0.3));
+  water = mix(water, uFoamColor, clamp(foam * uFoam, 0.0, 1.0));
+  float dist = length(cameraPosition - vWorldPos);
+  float fog = 1.0 - exp(-dist * uFogDensity);
+  water = mix(water, uFogColor, clamp(fog, 0.0, 1.0));
+  gl_FragColor = vec4(water, 1.0);
+}\`;
+
+const SKY_VERT = \`varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`;
+const SKY_FRAG = \`precision highp float;
+uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSunColor; uniform vec3 uSunDir; uniform float uSunI;
+varying vec3 vDir;
+void main(){ vec3 d = normalize(vDir); float h = clamp(d.y * 0.5 + 0.5, 0.0, 1.0);
+  vec3 c = mix(uHor, uTop, pow(h, 0.7));
+  float sd = max(dot(d, normalize(uSunDir)), 0.0);
+  c += uSunColor * pow(sd, 350.0) * 2.0 * uSunI;
+  c += uSunColor * pow(sd, 6.0) * 0.18 * uSunI;
+  gl_FragColor = vec4(c, 1.0); }\`;
+
+const TIMES: Record<string, { el: number; az: number; sun: string; top: string; hor: string; exp: number; fog: number }> = {
+  morning: { el: 16, az: 80, sun: "#ffe0b0", top: "#7fb0e0", hor: "#e6eef4", exp: 1.0, fog: 0.0011 },
+  noon: { el: 66, az: 12, sun: "#fff6e0", top: "#4a86c8", hor: "#cfe0ef", exp: 0.95, fog: 0.0008 },
+  golden: { el: 8, az: 100, sun: "#ff9e57", top: "#3f6ea8", hor: "#ffd9a8", exp: 1.05, fog: 0.0014 },
+  sunset: { el: 3, az: 110, sun: "#ff6a3d", top: "#2b3f74", hor: "#ff8b5e", exp: 1.1, fog: 0.0018 },
+  bluehour: { el: 1, az: 120, sun: "#9fb6e0", top: "#1b2a52", hor: "#6a7ea8", exp: 1.05, fog: 0.002 },
+  night: { el: 24, az: 130, sun: "#bcccec", top: "#0a1330", hor: "#22304f", exp: 1.1, fog: 0.0023 },
+};
+
+interface BeachSceneProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  time?: string; waveHeight?: number; windSpeed?: number; windDir?: number;
+  oceanDeep?: string; oceanShallow?: string; foamAmount?: number;
+  sunIntensity?: number; envLight?: number; fog?: number; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Cinematic open ocean: Gerstner swells with a shimmering sun-reflection path,
+ *  whitecap foam, procedural sky + sun and switchable time-of-day. */
+export default function BeachScene({
+  eyebrow = "Open Water",
+  title = "Where the Ocean Meets the Light",
+  subtitle = "Endless swells roll beneath a warm sky, the sun scattering in a long shimmer across the water.",
+  time = "golden", waveHeight = 3.4, windSpeed = 1, windDir = 20,
+  oceanDeep = "#08283a", oceanShallow = "#2f7fa0", foamAmount = 0.7,
+  sunIntensity = 1, envLight = 1, fog = 1, exposure = 1,
+  accent = "#ffd9a8", bg = "#1b2a52", fg = "#ffffff",
+}: BeachSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { time, waveHeight, windSpeed, windDir, oceanDeep, oceanShallow, foamAmount, sunIntensity, envLight, fog, exposure };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(col(bg), 0.0015);
+    const camera = new THREE.PerspectiveCamera(58, 1, 0.5, 12000);
+    camera.position.set(0, 22, 150);
+
+    const sunDir = new THREE.Vector3();
+    const applyTime = (key: string) => {
+      const T = TIMES[key] || TIMES.golden;
+      const el = THREE.MathUtils.degToRad(T.el), az = THREE.MathUtils.degToRad(T.az);
+      sunDir.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)).normalize();
+      return T;
+    };
+    applyTime(time);
+
+    const skyMat = new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, uniforms: { uTop: { value: col(TIMES[time].top) }, uHor: { value: col(TIMES[time].hor) }, uSunColor: { value: col(TIMES[time].sun) }, uSunDir: { value: sunDir }, uSunI: { value: sunIntensity } } });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(6000, 32, 16), skyMat));
+
+    const hc = document.createElement("canvas"); hc.width = hc.height = 128;
+    const hg = hc.getContext("2d")!; const grd = hg.createRadialGradient(64, 64, 0, 64, 64, 64);
+    grd.addColorStop(0, "rgba(255,255,255,0.9)"); grd.addColorStop(0.3, "rgba(255,220,170,0.5)"); grd.addColorStop(1, "rgba(255,220,170,0)");
+    hg.fillStyle = grd; hg.fillRect(0, 0, 128, 128);
+    const sunHalo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(hc), color: col(TIMES[time].sun), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    sunHalo.scale.setScalar(900); scene.add(sunHalo);
+
+    const hemi = new THREE.HemisphereLight(col(TIMES[time].top), col(oceanDeep), 1.0); scene.add(hemi);
+    const sun = new THREE.DirectionalLight(col(TIMES[time].sun), 1.2); scene.add(sun);
+
+    const oceanGeo = new THREE.PlaneGeometry(12000, 12000, 240, 240); oceanGeo.rotateX(-Math.PI / 2);
+    const oceanMat = new THREE.ShaderMaterial({
+      vertexShader: OCEAN_VERT, fragmentShader: OCEAN_FRAG,
+      uniforms: {
+        uTime: { value: 0 }, uWaveHeight: { value: waveHeight }, uWind: { value: new THREE.Vector2() },
+        uSunDir: { value: sunDir }, uSunColor: { value: col(TIMES[time].sun) },
+        uDeep: { value: col(oceanDeep) }, uShallow: { value: col(oceanShallow) },
+        uFoam: { value: foamAmount }, uFoamColor: { value: col("#eef6f8") },
+        uFogColor: { value: col(TIMES[time].hor) }, uFogDensity: { value: 0.0015 }, uSunI: { value: sunIntensity }, uEnv: { value: envLight },
+      },
+    });
+    scene.add(new THREE.Mesh(oceanGeo, oceanMat));
+
+    const cc = document.createElement("canvas"); cc.width = cc.height = 256; const cg = cc.getContext("2d")!;
+    for (let i = 0; i < 7; i++) { const x = 60 + Math.random() * 136, y = 90 + Math.random() * 76, r = 40 + Math.random() * 60; const gr = cg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.6)"); gr.addColorStop(1, "rgba(255,255,255,0)"); cg.fillStyle = gr; cg.beginPath(); cg.arc(x, y, r, 0, Math.PI * 2); cg.fill(); }
+    const cloudTex = new THREE.CanvasTexture(cc); const cloudSprites: THREE.Sprite[] = [];
+    for (let i = 0; i < 12; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, color: col(TIMES[time].hor), transparent: true, depthWrite: false, opacity: 0.3 + Math.random() * 0.3 })); sp.position.set((Math.random() - 0.5) * 8000, 700 + Math.random() * 700, -2000 - Math.random() * 4000); const s = 1400 + Math.random() * 1600; sp.scale.set(s * 1.8, s, 1); (sp as any).drift = (Math.random() - 0.5) * 16; cloudSprites.push(sp); scene.add(sp); }
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      const T = applyTime(P.time);
+      renderer.toneMappingExposure = T.exp * P.exposure;
+      const fogD = T.fog * P.fog;
+
+      const wr = THREE.MathUtils.degToRad(P.windDir);
+      const wind = new THREE.Vector2(Math.cos(wr), Math.sin(wr)).multiplyScalar(P.windSpeed);
+      const sunPos = sunDir.clone().multiplyScalar(5000);
+      sunHalo.position.copy(sunPos); (sunHalo.material as THREE.SpriteMaterial).color.set(T.sun); (sunHalo.material as THREE.SpriteMaterial).opacity = Math.min(1, 0.6 * P.sunIntensity);
+      sun.position.copy(sunPos); sun.color.set(T.sun); sun.intensity = 1.2 * P.sunIntensity;
+      hemi.color.set(T.top); hemi.groundColor.set(P.oceanDeep); hemi.intensity = P.envLight;
+      (scene.fog as THREE.FogExp2).color.set(T.hor); (scene.fog as THREE.FogExp2).density = fogD;
+
+      skyMat.uniforms.uTop.value.set(T.top); skyMat.uniforms.uHor.value.set(T.hor); skyMat.uniforms.uSunColor.value.set(T.sun); skyMat.uniforms.uSunI.value = P.sunIntensity;
+      oceanMat.uniforms.uTime.value = t; oceanMat.uniforms.uWaveHeight.value = P.waveHeight; oceanMat.uniforms.uWind.value.copy(wind);
+      oceanMat.uniforms.uSunColor.value.set(T.sun); oceanMat.uniforms.uDeep.value.set(P.oceanDeep); oceanMat.uniforms.uShallow.value.set(P.oceanShallow);
+      oceanMat.uniforms.uFoam.value = P.foamAmount; oceanMat.uniforms.uFogColor.value.set(T.hor); oceanMat.uniforms.uFogDensity.value = fogD; oceanMat.uniforms.uSunI.value = P.sunIntensity; oceanMat.uniforms.uEnv.value = P.envLight;
+
+      for (const sp of cloudSprites) { sp.position.x += (sp as any).drift * dt; if (sp.position.x > 4200) sp.position.x = -4200; else if (sp.position.x < -4200) sp.position.x = 4200; (sp.material as THREE.SpriteMaterial).color.set(T.hor); }
+
+      camera.position.y = 22 + Math.sin(t * 0.35) * 1.4;
+      camera.position.x = Math.sin(t * 0.15) * 5;
+      camera.rotation.z = Math.sin(t * 0.2) * 0.005;
+      camera.lookAt(0, 8, -1000);
+
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); oceanGeo.dispose(); oceanMat.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center" style={{ marginBottom: "26vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)", textShadow: "0 2px 40px rgba(0,0,0,0.3)" }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const underOceanComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const GRASS_VERT = \`
+uniform float uTime; uniform float uFlow;
+attribute float aPhase;
+varying float vY;
+void main(){
+  vec3 p = position;
+  float h = clamp(p.y / 8.0, 0.0, 1.0);
+  p.x += sin(uTime * 1.2 + aPhase) * uFlow * h;
+  p.z += cos(uTime * 0.9 + aPhase) * uFlow * 0.6 * h;
+  vY = h;
+  gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(p, 1.0);
+}\`;
+const GRASS_FRAG = \`precision highp float; uniform vec3 uTop; uniform vec3 uBottom; varying float vY;
+void main(){ gl_FragColor = vec4(mix(uBottom, uTop, vY), 1.0); }\`;
+
+const SEABED_VERT = \`
+varying vec3 vW; varying float vH;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<4;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }
+void main(){ vec3 pos=position; pos.y = fbm(position.xz*0.02)*10.0; vH=pos.y; vec4 wp=modelMatrix*vec4(pos,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }\`;
+const SEABED_FRAG = \`precision highp float; uniform vec3 uSand; uniform vec3 uDeep; uniform float uFogDensity; uniform vec3 uFog;
+varying vec3 vW; varying float vH;
+void main(){ vec3 c = mix(uDeep, uSand, clamp(vH*0.1+0.4,0.0,1.0));
+  float dist = length(cameraPosition - vW); float fog = 1.0 - exp(-dist*uFogDensity);
+  c = mix(c, uFog, clamp(fog,0.0,1.0)); gl_FragColor = vec4(c,1.0); }\`;
+
+interface UnderOceanProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  fishCount?: number; grass?: number; beams?: number; particles?: number; flow?: number;
+  waterTop?: string; waterDeep?: string; sandColor?: string; plantColor?: string; fishColor?: string; fogDensity?: number; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Interactive underwater scene: wandering fish (scatter on click), swaying sea
+ *  grass, rocks, god-ray light beams, marine snow & a displaced seabed. */
+export default function UnderOcean({
+  eyebrow = "Beneath the Surface",
+  title = "The Quiet of the Deep",
+  subtitle = "Sunlight filters down in slow columns while the reef drifts and turns. Click to scatter the shoal.",
+  fishCount = 36, grass = 0.6, beams = 0.6, particles = 800, flow = 1.2,
+  waterTop = "#2f7fa8", waterDeep = "#04141f", sandColor = "#12374a", plantColor = "#2f7d5b", fishColor = "#e9d18a", fogDensity = 0.006, exposure = 1,
+  accent = "#7fd4ff", bg = "#04141f", fg = "#eaf6ff",
+}: UnderOceanProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { fishCount, grass, beams, particles, flow, waterTop, waterDeep, sandColor, plantColor, fishColor, fogDensity, exposure };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.background = col(waterDeep);
+    scene.fog = new THREE.FogExp2(col(waterDeep), fogDensity);
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.5, 4000);
+    camera.position.set(0, -6, 46);
+
+    scene.add(new THREE.HemisphereLight(col(waterTop), col(waterDeep), 1.2));
+    const top = new THREE.DirectionalLight(col(waterTop).lerp(new THREE.Color(0xffffff), 0.4), 1.1);
+    top.position.set(20, 120, 30); scene.add(top);
+    scene.add(new THREE.AmbientLight(col(waterTop), 0.25));
+
+    const bedGeo = new THREE.PlaneGeometry(1200, 1200, 160, 160); bedGeo.rotateX(-Math.PI / 2);
+    const bedMat = new THREE.ShaderMaterial({ vertexShader: SEABED_VERT, fragmentShader: SEABED_FRAG, uniforms: { uSand: { value: col(sandColor) }, uDeep: { value: col(waterDeep) }, uFog: { value: col(waterDeep) }, uFogDensity: { value: fogDensity } } });
+    const bed = new THREE.Mesh(bedGeo, bedMat); bed.position.y = -30; scene.add(bed);
+
+    const rockMat = new THREE.MeshStandardMaterial({ color: col(sandColor).multiplyScalar(0.7), roughness: 1, flatShading: true });
+    for (let i = 0; i < 10; i++) {
+      const r = new THREE.Mesh(new THREE.DodecahedronGeometry(2 + Math.random() * 5, 0), rockMat);
+      r.position.set((Math.random() - 0.5) * 160, -28 + Math.random() * 3, -Math.random() * 160 + 10);
+      r.rotation.set(Math.random(), Math.random(), Math.random()); r.scale.y = 0.7 + Math.random() * 0.6; scene.add(r);
+    }
+
+    const grassGeo = new THREE.PlaneGeometry(0.7, 8, 1, 6); grassGeo.translate(0, 4, 0);
+    const gCount = Math.max(0, Math.round(params.current.grass * 700));
+    const grassMat = new THREE.ShaderMaterial({ vertexShader: GRASS_VERT, fragmentShader: GRASS_FRAG, side: THREE.DoubleSide, uniforms: { uTime: { value: 0 }, uFlow: { value: flow }, uTop: { value: col(plantColor) }, uBottom: { value: col(plantColor).multiplyScalar(0.4) } } });
+    const grassMesh = new THREE.InstancedMesh(grassGeo, grassMat, Math.max(1, gCount));
+    const phase = new Float32Array(Math.max(1, gCount));
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < gCount; i++) {
+      dummy.position.set((Math.random() - 0.5) * 200, -30, -Math.random() * 200 + 20);
+      dummy.rotation.y = Math.random() * Math.PI; const s = 0.6 + Math.random() * 1.2; dummy.scale.set(s, s, s);
+      dummy.updateMatrix(); grassMesh.setMatrixAt(i, dummy.matrix); phase[i] = Math.random() * 6.28;
+    }
+    grassGeo.setAttribute("aPhase", new THREE.InstancedBufferAttribute(phase, 1));
+    grassMesh.count = gCount; scene.add(grassMesh);
+
+    const bc = document.createElement("canvas"); bc.width = 64; bc.height = 256;
+    const bg2 = bc.getContext("2d")!; const bgr = bg2.createLinearGradient(0, 0, 0, 256);
+    bgr.addColorStop(0, "rgba(255,255,255,0.5)"); bgr.addColorStop(1, "rgba(255,255,255,0)");
+    bg2.fillStyle = bgr; bg2.fillRect(0, 0, 64, 256);
+    const beamTex = new THREE.CanvasTexture(bc);
+    const beamMeshes: THREE.Mesh[] = [];
+    for (let i = 0; i < 6; i++) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(24, 180), new THREE.MeshBasicMaterial({ map: beamTex, color: col(waterTop), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false }));
+      m.position.set((Math.random() - 0.5) * 200, 40, -40 - Math.random() * 160);
+      m.rotation.z = (Math.random() - 0.5) * 0.5; m.rotation.y = (Math.random() - 0.5) * 0.6;
+      (m as any).ph = Math.random() * 6.28; beamMeshes.push(m); scene.add(m);
+    }
+
+    const pCount = Math.max(0, Math.round(params.current.particles));
+    const pGeo = new THREE.BufferGeometry(); const pPos = new Float32Array(Math.max(1, pCount) * 3);
+    for (let i = 0; i < pCount; i++) { pPos[i * 3] = (Math.random() - 0.5) * 260; pPos[i * 3 + 1] = -30 + Math.random() * 90; pPos[i * 3 + 2] = (Math.random() - 0.5) * 260; }
+    pGeo.setAttribute("position", new THREE.BufferAttribute(pPos, 3));
+    const particlesObj = new THREE.Points(pGeo, new THREE.PointsMaterial({ color: 0xcfe8f5, size: 0.5, transparent: true, opacity: 0.5, depthWrite: false }));
+    scene.add(particlesObj);
+
+    type Fish = { mesh: THREE.Mesh; vel: THREE.Vector3; ph: number; scare: number };
+    const fishFwd = new THREE.Vector3(0, 0, 1);
+    const fish: Fish[] = [];
+    const fishGeoBase = new THREE.ConeGeometry(1.1, 4, 10); fishGeoBase.rotateX(Math.PI / 2); fishGeoBase.scale(1, 0.5, 1);
+    const buildFish = (n: number) => {
+      while (fish.length > n) { const f = fish.pop()!; scene.remove(f.mesh); (f.mesh.geometry as THREE.BufferGeometry).dispose(); }
+      while (fish.length < n) {
+        const m = new THREE.Mesh(fishGeoBase, new THREE.MeshStandardMaterial({ color: col(params.current.fishColor).offsetHSL(0, 0, (Math.random() - 0.5) * 0.2), roughness: 0.6, metalness: 0.1, emissive: col(params.current.fishColor).multiplyScalar(0.05) }));
+        m.position.set((Math.random() - 0.5) * 90, -22 + Math.random() * 22, -Math.random() * 120 + 20);
+        m.scale.setScalar(0.6 + Math.random() * 0.9);
+        const v = new THREE.Vector3(Math.random() - 0.5, (Math.random() - 0.5) * 0.3, Math.random() - 0.5).normalize().multiplyScalar(8);
+        fish.push({ mesh: m, vel: v, ph: Math.random() * 6.28, scare: 0 }); scene.add(m);
+      }
+    };
+    buildFish(Math.max(0, Math.round(fishCount)));
+
+    const scarePoint = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const onClick = (e: MouseEvent | Touch) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.x = (((e as any).clientX - r.left) / r.width) * 2 - 1;
+      ndc.y = -(((e as any).clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      scarePoint.copy(raycaster.ray.origin).add(raycaster.ray.direction.clone().multiplyScalar(70));
+      for (const f of fish) f.scare = 1.6;
+    };
+    const clickHandler = (e: MouseEvent) => onClick(e);
+    const touchHandler = (e: TouchEvent) => { if (e.touches[0]) onClick(e.touches[0]); };
+    window.addEventListener("click", clickHandler);
+    window.addEventListener("touchstart", touchHandler, { passive: true });
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    const tmp = new THREE.Vector3();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+
+      const wantFish = Math.max(0, Math.round(P.fishCount));
+      if (wantFish !== fish.length) buildFish(wantFish);
+
+      grassMat.uniforms.uTime.value = t; grassMat.uniforms.uFlow.value = P.flow;
+      grassMat.uniforms.uTop.value.set(P.plantColor); grassMat.uniforms.uBottom.value.copy(col(P.plantColor).multiplyScalar(0.4));
+      bedMat.uniforms.uSand.value.set(P.sandColor); bedMat.uniforms.uDeep.value.set(P.waterDeep); bedMat.uniforms.uFog.value.set(P.waterDeep); bedMat.uniforms.uFogDensity.value = P.fogDensity;
+      (scene.fog as THREE.FogExp2).color.set(P.waterDeep); (scene.fog as THREE.FogExp2).density = P.fogDensity;
+      (scene.background as THREE.Color).set(P.waterDeep);
+
+      for (const m of beamMeshes) { const bm = m.material as THREE.MeshBasicMaterial; bm.opacity = P.beams * (0.14 + Math.sin(t * 0.6 + (m as any).ph) * 0.06); bm.color.set(P.waterTop); m.position.x += Math.sin(t * 0.1 + (m as any).ph) * dt * 2; }
+
+      const pa = particlesObj.geometry.attributes.position.array as Float32Array;
+      for (let i = 0; i < pa.length; i += 3) { pa[i + 1] -= dt * 1.5; pa[i] += Math.sin(t * 0.3 + i) * dt * 0.4; if (pa[i + 1] < -30) pa[i + 1] = 60; }
+      particlesObj.geometry.attributes.position.needsUpdate = true;
+      (particlesObj.material as THREE.PointsMaterial).opacity = Math.min(0.6, P.particles > 0 ? 0.5 : 0);
+
+      for (const f of fish) {
+        const p = f.mesh.position;
+        f.vel.x += Math.sin(t * 0.7 + f.ph) * dt * 3;
+        f.vel.y += Math.sin(t * 0.5 + f.ph * 2.0) * dt * 1.2;
+        f.vel.z += Math.cos(t * 0.6 + f.ph) * dt * 3;
+        if (p.x > 80) f.vel.x -= dt * 20; else if (p.x < -80) f.vel.x += dt * 20;
+        if (p.z > 80) f.vel.z -= dt * 20; else if (p.z < -160) f.vel.z += dt * 20;
+        if (p.y > 0) f.vel.y -= dt * 14; else if (p.y < -26) f.vel.y += dt * 14;
+        if (f.scare > 0) {
+          f.scare = Math.max(0, f.scare - dt);
+          tmp.copy(p).sub(scarePoint); const d = tmp.length();
+          if (d < 90) f.vel.add(tmp.normalize().multiplyScalar(dt * 260 * (1 - d / 90)));
+        }
+        const speed = f.scare > 0 ? 34 : 12;
+        f.vel.clampLength(3, speed);
+        p.addScaledVector(f.vel, dt);
+        f.mesh.quaternion.setFromUnitVectors(fishFwd, tmp.copy(f.vel).normalize());
+        f.mesh.rotateY(Math.sin(t * 9 + f.ph) * 0.22);
+      }
+
+      camera.position.y = -6 + Math.sin(t * 0.3) * 1.4;
+      camera.position.x = Math.sin(t * 0.14) * 5;
+      camera.lookAt(0, -12, -240);
+
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect();
+      window.removeEventListener("click", clickHandler); window.removeEventListener("touchstart", touchHandler);
+      bedGeo.dispose(); bedMat.dispose(); grassGeo.dispose(); grassMat.dispose(); fishGeoBase.dispose(); renderer.dispose();
+    };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center" style={{ marginBottom: "26vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)", textShadow: \`0 0 40px \${accent}55\` }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed" style={{ color: \`\${fg}b3\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const snowSceneComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const SNOW_VERT = \`
+uniform float uTime; uniform float uFall; uniform float uTop; uniform float uSize; uniform float uTurb;
+uniform vec2 uWind;
+attribute float aSeed; attribute float aSize; attribute float aSpeed;
+varying float vA;
+void main(){
+  vec3 p = position;
+  float span = uTop * 2.0;
+  float fall = mod(uTime * uFall * aSpeed + aSeed * span, span);
+  p.y = uTop - fall;
+  float t = uTop - p.y;
+  p.x += uWind.x * t * 0.01 + sin(uTime * 0.6 + aSeed * 30.0) * uTurb * (0.5 + aSize);
+  p.z += uWind.y * t * 0.01 + cos(uTime * 0.5 + aSeed * 20.0) * uTurb * (0.5 + aSize);
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = uSize * aSize * (320.0 / max(-mv.z, 1.0));
+  vA = clamp(1.0 - (-mv.z) / 1000.0, 0.12, 1.0);
+}\`;
+
+const SNOW_FRAG = \`
+precision highp float;
+uniform vec3 uSnowColor; varying float vA;
+void main(){
+  vec2 c = gl_PointCoord - 0.5;
+  float d = length(c);
+  if (d > 0.5) discard;
+  float a = smoothstep(0.5, 0.12, d) * vA;
+  gl_FragColor = vec4(uSnowColor, a);
+}\`;
+
+const SKY_VERT = \`varying vec3 vP; void main(){ vP = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`;
+const SKY_FRAG = \`precision highp float; uniform vec3 uTop; uniform vec3 uBottom; varying vec3 vP;
+void main(){ float h = clamp(vP.y / 2000.0 * 0.5 + 0.5, 0.0, 1.0); gl_FragColor = vec4(mix(uBottom, uTop, pow(h, 0.8)), 1.0); }\`;
+
+const TERRAIN_VERT = \`
+uniform float uRelief;
+varying vec3 vN; varying vec3 vW; varying float vH;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  float a = hash(i), b = hash(i + vec2(1.0, 0.0)), c = hash(i + vec2(0.0, 1.0)), d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y); }
+float fbm(vec2 p){ float v = 0.0, a = 0.5; for (int i = 0; i < 5; i++){ v += a * noise(p); p *= 2.02; a *= 0.5; } return v; }
+float terrainH(vec2 xz){ return fbm(xz * 0.004) * uRelief + fbm(xz * 0.02) * uRelief * 0.18; }
+void main(){
+  vec3 pos = position;
+  pos.y = terrainH(position.xz);
+  float d = 3.0;
+  float hL = terrainH(position.xz + vec2(-d, 0.0)), hR = terrainH(position.xz + vec2(d, 0.0));
+  float hD = terrainH(position.xz + vec2(0.0, -d)), hU = terrainH(position.xz + vec2(0.0, d));
+  vN = normalize(vec3(hL - hR, 2.0 * d, hD - hU));
+  vH = pos.y;
+  vec4 wp = modelMatrix * vec4(pos, 1.0);
+  vW = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}\`;
+
+const TERRAIN_FRAG = \`
+precision highp float;
+uniform vec3 uSnow; uniform vec3 uShadow; uniform vec3 uSky; uniform vec3 uFogColor; uniform float uFogDensity;
+varying vec3 vN; varying vec3 vW; varying float vH;
+float h2(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main(){
+  vec3 N = normalize(vN);
+  vec3 L = normalize(vec3(-0.35, 0.85, 0.3));
+  float ndl = clamp(dot(N, L), 0.0, 1.0);
+  float slope = 1.0 - clamp(N.y, 0.0, 1.0);
+  vec3 base = mix(uSnow, uShadow, slope * 0.6 + (1.0 - ndl) * 0.3);
+  base += uSky * clamp(N.y, 0.0, 1.0) * 0.12;
+  base += step(0.9992, h2(floor(vW.xz * 2.0))) * 0.7;
+  float dist = length(cameraPosition - vW);
+  float fog = 1.0 - exp(-dist * uFogDensity);
+  base = mix(base, uFogColor, clamp(fog, 0.0, 1.0));
+  gl_FragColor = vec4(base, 1.0);
+}\`;
+
+interface SnowSceneProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  snowCount?: number; snowSize?: number; snowSpeed?: number;
+  wind?: number; windDir?: number; turbulence?: number;
+  fogDensity?: number; skyTop?: string; skyBottom?: string; groundColor?: string; shadowColor?: string; relief?: number; snowColor?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Cinematic winter scene: GPU GLSL snowfall + a procedurally displaced,
+ *  uneven snow terrain (FBM dunes, blue crease shadows, sparkle), cold sky,
+ *  drifting clouds and atmospheric fog. */
+export default function SnowScene({
+  eyebrow = "Deep Winter",
+  title = "Where the Snow Never Sleeps",
+  subtitle = "A hush of falling white drifts over frozen dunes, carried sideways on a cold and patient wind.",
+  snowCount = 12000, snowSize = 2.2, snowSpeed = 60,
+  wind = 6, windDir = 30, turbulence = 3,
+  fogDensity = 0.0022, skyTop = "#5b7aa8", skyBottom = "#c9d8ea", groundColor = "#eef4fb", shadowColor = "#8fa9c9", relief = 26, snowColor = "#ffffff", exposure = 0.98,
+  accent = "#cfe0ff", bg = "#9fb4cf", fg = "#0b1420",
+}: SnowSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { snowCount, snowSize, snowSpeed, wind, windDir, turbulence, fogDensity, skyTop, skyBottom, groundColor, shadowColor, relief, snowColor, exposure };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = exposure;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(col(skyBottom), fogDensity);
+    const camera = new THREE.PerspectiveCamera(58, 1, 0.5, 6000);
+    camera.position.set(0, 14, 60);
+
+    const sky = new THREE.Mesh(
+      new THREE.SphereGeometry(3000, 32, 16),
+      new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, uniforms: { uTop: { value: col(skyTop) }, uBottom: { value: col(skyBottom) } }, depthWrite: false })
+    );
+    scene.add(sky);
+
+    scene.add(new THREE.HemisphereLight(col(skyTop), col(groundColor), 1.1));
+    const sun = new THREE.DirectionalLight(0xf2f6ff, 1.0);
+    sun.position.set(-200, 300, 120);
+    scene.add(sun);
+
+    const terrainGeo = new THREE.PlaneGeometry(6000, 6000, 256, 256);
+    terrainGeo.rotateX(-Math.PI / 2);
+    const terrainMat = new THREE.ShaderMaterial({
+      vertexShader: TERRAIN_VERT, fragmentShader: TERRAIN_FRAG,
+      uniforms: {
+        uRelief: { value: relief },
+        uSnow: { value: col(groundColor) }, uShadow: { value: col(shadowColor) }, uSky: { value: col(skyTop) },
+        uFogColor: { value: col(skyBottom) }, uFogDensity: { value: fogDensity },
+      },
+    });
+    const terrain = new THREE.Mesh(terrainGeo, terrainMat);
+    terrain.position.y = -18;
+    scene.add(terrain);
+
+    const cc = document.createElement("canvas"); cc.width = cc.height = 256;
+    const cg = cc.getContext("2d")!;
+    for (let i = 0; i < 7; i++) { const x = 60 + Math.random() * 136, y = 90 + Math.random() * 76, r = 40 + Math.random() * 60; const gr = cg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.55)"); gr.addColorStop(1, "rgba(255,255,255,0)"); cg.fillStyle = gr; cg.beginPath(); cg.arc(x, y, r, 0, Math.PI * 2); cg.fill(); }
+    const cloudTex = new THREE.CanvasTexture(cc);
+    const cloudSprites: THREE.Sprite[] = [];
+    for (let i = 0; i < 12; i++) {
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, color: col(skyBottom), transparent: true, depthWrite: false, opacity: 0.3 + Math.random() * 0.3 }));
+      sp.position.set((Math.random() - 0.5) * 3400, 320 + Math.random() * 320, -600 - Math.random() * 1800);
+      const s = 500 + Math.random() * 700; sp.scale.set(s * 1.7, s, 1);
+      (sp as any).drift = (Math.random() - 0.5) * 8;
+      cloudSprites.push(sp); scene.add(sp);
+    }
+
+    let snow: THREE.Points | undefined;
+    const snowMat = new THREE.ShaderMaterial({
+      vertexShader: SNOW_VERT, fragmentShader: SNOW_FRAG, transparent: true, depthWrite: false,
+      uniforms: { uTime: { value: 0 }, uFall: { value: snowSpeed }, uTop: { value: 320 }, uSize: { value: snowSize }, uTurb: { value: turbulence }, uWind: { value: new THREE.Vector2() }, uSnowColor: { value: col(snowColor) } },
+    });
+    const buildSnow = (count: number) => {
+      if (snow) { scene.remove(snow); (snow.geometry as THREE.BufferGeometry).dispose(); }
+      const g = new THREE.BufferGeometry();
+      const pos = new Float32Array(count * 3), seed = new Float32Array(count), size = new Float32Array(count), speed = new Float32Array(count);
+      for (let i = 0; i < count; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 900; pos[i * 3 + 1] = Math.random() * 320; pos[i * 3 + 2] = (Math.random() - 0.5) * 900 + 40;
+        seed[i] = Math.random();
+        const big = Math.random() < 0.12;
+        size[i] = big ? 1.4 + Math.random() * 1.6 : 0.4 + Math.random() * 0.7;
+        speed[i] = big ? 0.5 + Math.random() * 0.4 : 0.9 + Math.random() * 0.7;
+      }
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+      g.setAttribute("aSize", new THREE.BufferAttribute(size, 1));
+      g.setAttribute("aSpeed", new THREE.BufferAttribute(speed, 1));
+      snow = new THREE.Points(g, snowMat); snow.frustumCulled = false; scene.add(snow);
+    };
+    let curCount = Math.min(40000, Math.max(0, Math.round(snowCount)));
+    buildSnow(curCount);
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      renderer.toneMappingExposure = P.exposure;
+
+      const want = Math.min(40000, Math.max(0, Math.round(P.snowCount)));
+      if (want !== curCount) { curCount = want; buildSnow(curCount); }
+
+      const wr = THREE.MathUtils.degToRad(P.windDir);
+      const wind2 = new THREE.Vector2(Math.cos(wr), Math.sin(wr)).multiplyScalar(P.wind + Math.sin(t * 0.3) * P.wind * 0.4);
+
+      const sm = sky.material as THREE.ShaderMaterial;
+      sm.uniforms.uTop.value.set(P.skyTop); sm.uniforms.uBottom.value.set(P.skyBottom);
+      (scene.fog as THREE.FogExp2).color.set(P.skyBottom); (scene.fog as THREE.FogExp2).density = P.fogDensity;
+      terrainMat.uniforms.uRelief.value = P.relief;
+      terrainMat.uniforms.uSnow.value.set(P.groundColor);
+      terrainMat.uniforms.uShadow.value.set(P.shadowColor);
+      terrainMat.uniforms.uSky.value.set(P.skyTop);
+      terrainMat.uniforms.uFogColor.value.set(P.skyBottom);
+      terrainMat.uniforms.uFogDensity.value = P.fogDensity;
+
+      snowMat.uniforms.uTime.value = t;
+      snowMat.uniforms.uFall.value = P.snowSpeed;
+      snowMat.uniforms.uSize.value = P.snowSize;
+      snowMat.uniforms.uTurb.value = P.turbulence;
+      snowMat.uniforms.uWind.value.copy(wind2);
+      snowMat.uniforms.uSnowColor.value.set(P.snowColor);
+
+      for (const sp of cloudSprites) { sp.position.x += (sp as any).drift * dt * (0.3 + P.wind * 0.1); if (sp.position.x > 1800) sp.position.x = -1800; else if (sp.position.x < -1800) sp.position.x = 1800; (sp.material as THREE.SpriteMaterial).color.set(P.skyBottom); }
+
+      camera.position.y = 14 + Math.sin(t * 0.4) * 1.6;
+      camera.position.x = Math.sin(t * 0.16) * 4;
+      camera.rotation.z = Math.sin(t * 0.23) * 0.008;
+      camera.lookAt(0, 8, -520);
+
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); snowMat.dispose(); terrainMat.dispose(); terrainGeo.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center" style={{ marginBottom: "24vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.5rem, 7vw, 5rem)", textShadow: "0 2px 30px rgba(0,0,0,0.25)" }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-xl leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const stormSceneComponent = `"use client";
+import { useEffect, useRef } from "react";
+
+interface StormSceneProps {
+  title?: string; subtitle?: string; eyebrow?: string;
+  rainCount?: number; wind?: number; fallSpeed?: number; dropLength?: number;
+  interval?: number; flashColor?: string; rainColor?: string; clouds?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+
+function hexToRgb(hex: string) {
+  const h = hex.replace("#", "");
+  return [parseInt(h.slice(0, 2) || "9d", 16), parseInt(h.slice(2, 4) || "b4", 16), parseInt(h.slice(4, 6) || "d0", 16)];
+}
+
+/** Dark rain + thunderstorm scene: wind-tilted rain, ground splash shatter,
+ *  varying lightning that the raindrops reflect. Everything is prop-driven. */
+export default function StormScene({
+  title = "The Storm Breaks",
+  subtitle = "Rain falls sideways in the wind while lightning splits the dark.",
+  eyebrow = "Nocturne", rainCount = 600, wind = 120, fallSpeed = 900, dropLength = 70,
+  interval = 2, flashColor = "#dbe8ff", rainColor = "#9db4d0", clouds = 0.6,
+  accent = "#8fb3ff", bg = "#05070d", fg = "#ffffff",
+}: StormSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef({ rainCount, wind, fallSpeed, dropLength, interval, flashColor, rainColor, clouds, bg });
+  params.current = { rainCount, wind, fallSpeed, dropLength, interval, flashColor, rainColor, clouds, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let W = 1, H = 1, ground = 1;
+    type Drop = { x: number; y: number; z: number };
+    type Shard = { x: number; y: number; vx: number; vy: number; life: number };
+    type Bolt = { pts: [number, number][]; branches: [number, number][][]; life: number; intensity: number };
+    let drops: Drop[] = [];
+    const shards: Shard[] = [];
+    let bolts: Bolt[] = [];
+    let flash = 0;
+    let sinceStrike = 0;
+    let nextStrike = params.current.interval;
+
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const newDrop = (top = false): Drop => ({ x: rnd(-0.2 * W, 1.2 * W), y: top ? rnd(-H, 0) : rnd(-H, ground), z: Math.random() });
+    type Cloud = { nx: number; ny: number; r: number; spd: number; o: number };
+    const clouds: Cloud[] = Array.from({ length: 20 }, () => ({ nx: Math.random() * 1.3 - 0.15, ny: rnd(0.03, 0.36), r: rnd(0.14, 0.34), spd: rnd(0.003, 0.02) * (Math.random() < 0.5 ? -1 : 1), o: rnd(0.5, 1) }));
+    const resize = () => {
+      W = canvas.clientWidth || 1; H = canvas.clientHeight || 1;
+      canvas.width = W; canvas.height = H; ground = H * 0.92;
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const buildBolt = (): Bolt => {
+      const pts: [number, number][] = [];
+      let x = rnd(W * 0.15, W * 0.85), y = 0;
+      const targetX = x + rnd(-W * 0.12, W * 0.12);
+      const steps = 18;
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const cx = x + (targetX - x) * t + rnd(-1, 1) * W * 0.05 * (1 - t * 0.4);
+        pts.push([cx, y]);
+        y += ground / steps;
+      }
+      const branches: [number, number][][] = [];
+      for (let b = 0; b < 3; b++) {
+        const start = Math.floor(rnd(3, steps - 3));
+        const br: [number, number][] = [pts[start]];
+        let bx = pts[start][0], by = pts[start][1];
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        for (let i = 0; i < 5; i++) { bx += dir * rnd(10, 40); by += rnd(20, 50); br.push([bx, by]); }
+        branches.push(br);
+      }
+      return { pts, branches, life: 1, intensity: rnd(0.45, 1) };
+    };
+    const strike = () => { const bolt = buildBolt(); bolts.push(bolt); flash = Math.max(flash, bolt.intensity); };
+
+    let raf = 0, last = performance.now();
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const P = params.current;
+      const [fr, fg2, fb] = hexToRgb(P.flashColor);
+      const [rr, rg, rb] = hexToRgb(P.rainColor);
+
+      if (drops.length < P.rainCount) for (let i = drops.length; i < P.rainCount; i++) drops.push(newDrop());
+      else if (drops.length > P.rainCount) drops.length = P.rainCount;
+
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, P.bg); g.addColorStop(1, "#020306");
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      sinceStrike += dt;
+      if (sinceStrike >= nextStrike) { strike(); sinceStrike = 0; nextStrike = P.interval * rnd(0.7, 1.3); }
+      flash = Math.max(0, flash - dt * 2.8);
+
+      if (flash > 0.002) {
+        ctx.fillStyle = \`rgba(\${fr},\${fg2},\${fb},\${flash * 0.28})\`;
+        ctx.fillRect(0, 0, W, H);
+        const bloom = ctx.createLinearGradient(0, ground - H * 0.4, 0, ground);
+        bloom.addColorStop(0, "rgba(0,0,0,0)");
+        bloom.addColorStop(1, \`rgba(\${fr},\${fg2},\${fb},\${flash * 0.18})\`);
+        ctx.fillStyle = bloom; ctx.fillRect(0, ground - H * 0.4, W, H * 0.4);
+      }
+
+      const cN = Math.round((P.clouds || 0) * clouds.length);
+      for (let i = 0; i < cN; i++) {
+        const c = clouds[i];
+        const span = W * 1.3;
+        const cx = (((c.nx * W + now * 0.001 * c.spd * W) % span) + span) % span - W * 0.15;
+        const cy = c.ny * H;
+        const rad = c.r * W * 0.5;
+        const glow = flash * 0.9;
+        const cr = Math.min(255, Math.round(26 + fr * glow)), cg = Math.min(255, Math.round(30 + fg2 * glow)), cb = Math.min(255, Math.round(42 + fb * glow));
+        const cg2 = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+        cg2.addColorStop(0, \`rgba(\${cr},\${cg},\${cb},\${(0.4 + glow * 0.6) * c.o})\`);
+        cg2.addColorStop(1, \`rgba(\${cr},\${cg},\${cb},0)\`);
+        ctx.fillStyle = cg2; ctx.beginPath(); ctx.ellipse(cx, cy, rad, rad * 0.55, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      ctx.save();
+      ctx.lineCap = "round"; ctx.lineJoin = "round";
+      bolts = bolts.filter((b) => (b.life -= dt * 5) > 0);
+      for (const b of bolts) {
+        const a = Math.min(1, b.life) * b.intensity;
+        ctx.shadowBlur = 24; ctx.shadowColor = \`rgba(\${fr},\${fg2},\${fb},\${a})\`;
+        ctx.strokeStyle = \`rgba(255,255,255,\${a})\`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(b.pts[0][0], b.pts[0][1]);
+        for (const [px, py] of b.pts) ctx.lineTo(px, py);
+        ctx.stroke();
+        ctx.lineWidth = 1; ctx.strokeStyle = \`rgba(\${fr},\${fg2},\${fb},\${a * 0.7})\`;
+        for (const br of b.branches) { ctx.beginPath(); ctx.moveTo(br[0][0], br[0][1]); for (const [px, py] of br) ctx.lineTo(px, py); ctx.stroke(); }
+      }
+      ctx.restore();
+
+      const lit = Math.min(1, flash * 1.6);
+      for (const d of drops) {
+        const zf = 0.45 + d.z * 0.9;
+        const vx = P.wind * zf, vy = P.fallSpeed * zf;
+        d.x += vx * dt; d.y += vy * dt;
+        if (d.y >= ground) {
+          if (shards.length < 700) for (let s = 0; s < 4; s++) shards.push({ x: d.x, y: ground, vx: rnd(-160, 160) + P.wind * 0.15, vy: -rnd(60, 220), life: 1 });
+          d.y = rnd(-40, -4); d.x = rnd(-0.2 * W, 1.2 * W); d.z = Math.random();
+          continue;
+        }
+        if (d.x < -0.25 * W) d.x += 1.4 * W; else if (d.x > 1.25 * W) d.x -= 1.4 * W;
+        const len = P.dropLength * zf * 0.5;
+        const inv = 1 / Math.hypot(vx, vy);
+        const ex = d.x - vx * inv * len, ey = d.y - vy * inv * len;
+        const baseA = 0.12 + d.z * 0.4;
+        const cr = Math.round(rr + (fr - rr) * lit), cg = Math.round(rg + (fg2 - rg) * lit), cb = Math.round(rb + (fb - rb) * lit);
+        ctx.strokeStyle = \`rgba(\${cr},\${cg},\${cb},\${Math.min(0.9, baseA + lit * 0.5)})\`;
+        ctx.lineWidth = 0.6 + d.z * 1.3;
+        ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(ex, ey); ctx.stroke();
+      }
+
+      for (let i = shards.length - 1; i >= 0; i--) {
+        const s = shards[i];
+        s.vy += 900 * dt; s.x += s.vx * dt; s.y += s.vy * dt; s.life -= dt * 2.2;
+        if (s.life <= 0) { shards.splice(i, 1); continue; }
+        const a = s.life * (0.4 + lit * 0.5);
+        ctx.fillStyle = \`rgba(\${Math.round(rr + (fr - rr) * lit)},\${Math.round(rg + (fg2 - rg) * lit)},\${Math.round(rb + (fb - rb) * lit)},\${a})\`;
+        ctx.fillRect(s.x, s.y, 1.6, 1.6);
+      }
+    };
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-3xl px-6 text-center">
+        <div className="mb-5 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.75rem, 8vw, 6rem)", textShadow: \`0 0 40px \${accent}55\` }}>{title}</h1>
+        <p className="mx-auto mt-6 max-w-xl text-base leading-relaxed md:text-lg" style={{ color: \`\${fg}b3\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const waterfallSplitComponent = `"use client";
+import { useEffect, useRef } from "react";
+
+interface WaterfallSplitProps {
+  side?: "left" | "right";
+  eyebrow?: string; title?: string; subtitle?: string; cta?: string; stat?: string;
+  waterColor?: string; speed?: number; density?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+
+function hexToRgb(hex: string) {
+  const h = hex.replace("#", "");
+  return [parseInt(h.slice(0, 2) || "7f", 16), parseInt(h.slice(2, 4) || "b2", 16), parseInt(h.slice(4, 6) || "d9", 16)];
+}
+
+/** Section-height waterfall (streaks + droplets + splash pool) on one side, copy on the other. */
+export default function WaterfallSplit({
+  side = "right", eyebrow = "The descent", title = "The water gathers and falls.",
+  subtitle = "Fed by the storm above, the current carves its way downward — patient, relentless, alive.",
+  cta = "Follow the flow", stat = "1,200 L/min · fed by rainfall",
+  waterColor = "#8ec5e8", speed = 1, density = 220, accent = "#8fb3ff", bg = "#070d14", fg = "#ffffff",
+}: WaterfallSplitProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef({ waterColor, speed, density, bg });
+  params.current = { waterColor, speed, density, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let W = 1, H = 1, pool = 1;
+    type Streak = { x: number; y: number; len: number; v: number; a: number };
+    type Spray = { x: number; y: number; vx: number; vy: number; life: number };
+    let streaks: Streak[] = [];
+    const spray: Spray[] = [];
+    const rnd = (a: number, b: number) => a + Math.random() * (b - a);
+    const seed = (): Streak => ({ x: rnd(0, W), y: rnd(-H, H), len: rnd(30, 120), v: rnd(600, 1400), a: rnd(0.05, 0.35) });
+    const resize = () => { W = canvas.clientWidth || 1; H = canvas.clientHeight || 1; canvas.width = W; canvas.height = H; pool = H * 0.86; };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    let raf = 0, last = performance.now();
+    const frame = (now: number) => {
+      raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      const P = params.current;
+      const [r, gg, b] = hexToRgb(P.waterColor);
+
+      if (streaks.length < P.density) for (let i = streaks.length; i < P.density; i++) streaks.push(seed());
+      else if (streaks.length > P.density) streaks.length = P.density;
+
+      const g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, P.bg);
+      g.addColorStop(0.85, \`rgba(\${r},\${gg},\${b},0.10)\`);
+      g.addColorStop(1, \`rgba(\${r},\${gg},\${b},0.22)\`);
+      ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+
+      ctx.lineCap = "round";
+      for (const s of streaks) {
+        s.y += s.v * P.speed * dt;
+        if (s.y - s.len > pool) {
+          if (spray.length < 500) for (let k = 0; k < 3; k++) spray.push({ x: s.x, y: pool, vx: rnd(-90, 90), vy: -rnd(40, 160), life: 1 });
+          s.x = rnd(0, W); s.y = rnd(-H * 0.4, 0); s.len = rnd(30, 120); s.v = rnd(600, 1400); s.a = rnd(0.05, 0.35);
+        }
+        const yy = Math.min(s.y, pool);
+        ctx.strokeStyle = \`rgba(\${r + 40},\${gg + 30},\${b + 20},\${s.a})\`;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(s.x, yy - s.len); ctx.lineTo(s.x, yy); ctx.stroke();
+      }
+
+      const pg = ctx.createLinearGradient(0, pool - 30, 0, H);
+      pg.addColorStop(0, "rgba(0,0,0,0)");
+      pg.addColorStop(0.4, \`rgba(\${r + 50},\${gg + 45},\${b + 40},0.28)\`);
+      pg.addColorStop(1, \`rgba(\${r},\${gg},\${b},0.10)\`);
+      ctx.fillStyle = pg; ctx.fillRect(0, pool - 30, W, H - pool + 30);
+      ctx.save();
+      ctx.shadowBlur = 18; ctx.shadowColor = \`rgba(\${r + 60},\${gg + 55},\${b + 50},0.5)\`;
+      for (let i = spray.length - 1; i >= 0; i--) {
+        const p = spray[i];
+        p.vy += 520 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt * 1.9;
+        if (p.life <= 0) { spray.splice(i, 1); continue; }
+        ctx.fillStyle = \`rgba(\${r + 60},\${gg + 55},\${b + 50},\${p.life * 0.7})\`;
+        ctx.fillRect(p.x, p.y, 1.8, 1.8);
+      }
+      ctx.restore();
+    };
+    raf = requestAnimationFrame(frame);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, []);
+
+  const Canvas = (
+    <div className="relative h-[380px] overflow-hidden rounded-3xl lg:h-[620px]" style={{ background: bg }}>
+      <canvas ref={ref} className="absolute inset-0 h-full w-full" />
+      <div className="pointer-events-none absolute inset-0" style={{ boxShadow: \`inset 0 0 120px \${bg}\` }} />
+    </div>
+  );
+  const Copy = (
+    <div>
+      <div className="mb-5 text-xs font-medium uppercase tracking-[0.28em]" style={{ color: accent }}>{eyebrow}</div>
+      <h2 className="font-semibold leading-[1.08] tracking-tight" style={{ fontSize: "clamp(2rem, 4.5vw, 3.5rem)" }}>{title}</h2>
+      <p className="mt-6 max-w-md leading-relaxed" style={{ color: \`\${fg}b3\` }}>{subtitle}</p>
+      {stat && <div className="mt-6 text-sm font-medium" style={{ color: accent }}>{stat}</div>}
+      {cta && <button onClick={() => console.log("Button Clicked")} className="mt-8 rounded-full px-7 py-3.5 text-sm font-medium transition-transform hover:scale-105" style={{ background: accent, color: bg }}>{cta}</button>}
+    </div>
+  );
+
+  return (
+    <section className="w-full px-6 py-24 md:px-12" style={{ background: bg, color: fg }}>
+      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+        {side === "left" ? <>{Canvas}{Copy}</> : <>{Copy}{Canvas}</>}
+      </div>
+    </section>
+  );
+}
+`;
+
+const pondReflectComponent = `"use client";
+import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+const WATER_VERT = \`
+uniform float uTime; uniform float uWaves; uniform vec2 uWind;
+varying vec3 vW; varying vec3 vN;
+vec3 gerstner(vec4 w, vec3 p, inout vec3 tang, inout vec3 binorm){
+  float k = 6.28318530718 / w.w; float c = sqrt(9.8 / k); vec2 d = normalize(w.xy);
+  float f = k * (dot(d, p.xz) - c * uTime); float a = w.z / k; float s = sin(f), co = cos(f);
+  tang += vec3(-d.x*d.x*(w.z*s), d.x*(w.z*co), -d.x*d.y*(w.z*s));
+  binorm += vec3(-d.x*d.y*(w.z*s), d.y*(w.z*co), -d.y*d.y*(w.z*s));
+  return vec3(d.x*(a*co), a*s, d.y*(a*co));
+}
+void main(){
+  vec3 p = position; vec3 tang = vec3(1.0,0.0,0.0), binorm = vec3(0.0,0.0,1.0); vec3 disp = vec3(0.0);
+  vec2 w = normalize(uWind + vec2(0.001));
+  float amp = uWaves;
+  disp += gerstner(vec4(w,               0.10*amp, 44.0), p, tang, binorm);
+  disp += gerstner(vec4(w.yx*vec2(1,-1), 0.08*amp, 22.0), p, tang, binorm);
+  disp += gerstner(vec4(vec2(0.7,0.4),   0.05*amp, 10.0), p, tang, binorm);
+  vec3 np = p + disp;
+  vN = normalize(cross(binorm, tang));
+  vec4 wp = modelMatrix * vec4(np, 1.0); vW = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}\`;
+
+const WATER_FRAG = \`
+precision highp float;
+uniform vec3 uMoonPos; uniform vec3 uMoonColor; uniform vec3 uDeep;
+uniform float uFlash; uniform vec3 uFlashColor; uniform float uMoonLight;
+uniform vec3 uRip[40]; uniform int uRipCount;
+varying vec3 vW; varying vec3 vN;
+void main(){
+  vec3 N = normalize(vN);
+  for(int i=0;i<40;i++){
+    if(i>=uRipCount) break;
+    vec3 r = uRip[i];
+    float d = distance(vW.xz, r.xy);
+    float rad = r.z * 34.0;
+    float ring = exp(-abs(d-rad)*0.45) * (1.0 - r.z);
+    N.xz += normalize(vW.xz - r.xy + 0.0001) * ring * 0.55;
+  }
+  N = normalize(N);
+  vec3 V = normalize(cameraPosition - vW);
+  vec3 L = normalize(uMoonPos - vW);
+  float fres = pow(1.0 - max(dot(N,V),0.0), 5.0);
+  vec3 R = reflect(-V, N);
+  float sd = max(dot(R, L), 0.0);
+  float glint = pow(sd, 600.0) * 8.0 + pow(sd, 46.0) * 1.1;
+  vec3 c = uDeep;
+  c += uMoonColor * glint * (0.35 + fres) * (0.4 + uMoonLight);
+  c += uMoonColor * fres * 0.16 * (0.4 + uMoonLight);
+  c += uFlashColor * uFlash * (0.3 + fres * 0.8);
+  gl_FragColor = vec4(c, 1.0);
+}\`;
+
+const SKY_VERT = \`varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }\`;
+const SKY_FRAG = \`precision highp float; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uMoonColor; uniform vec3 uMoonDir; uniform float uFlash; uniform vec3 uFlashColor;
+varying vec3 vDir;
+void main(){ vec3 d = normalize(vDir); float h = clamp(d.y*0.5+0.5, 0.0, 1.0);
+  vec3 c = mix(uHor, uTop, pow(h, 0.8));
+  float sd = max(dot(d, normalize(uMoonDir)), 0.0);
+  c += uMoonColor * pow(sd, 60.0) * 0.25;
+  c += uFlashColor * uFlash * 0.35;
+  gl_FragColor = vec4(c, 1.0); }\`;
+
+const RAIN_VERT = \`
+uniform float uTime; uniform float uFall; uniform float uTop; uniform vec2 uWind;
+attribute float aSeed;
+void main(){
+  vec3 p = position; float span = uTop * 2.0;
+  float fall = mod(uTime * uFall + aSeed * span, span);
+  p.y = uTop - fall;
+  p.x += uWind.x * (uTop - p.y) * 0.02; p.z += uWind.y * (uTop - p.y) * 0.02;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = 2.2 * (300.0 / max(-mv.z, 1.0));
+}\`;
+const RAIN_FRAG = \`precision highp float; uniform float uFlash; uniform vec3 uColor;
+void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(vec2(c.x*3.0, c.y*0.5)); if(d>0.5) discard;
+  gl_FragColor = vec4(uColor + uFlash*0.6, (0.05 + uFlash*0.7) * smoothstep(0.5,0.0,d)); }\`;
+
+interface PondReflectProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  interval?: number; waterColor?: string; flashColor?: string; drizzle?: number;
+  rain?: number; waves?: number; clouds?: number;
+  moon?: boolean; moonSize?: number; moonX?: number; moonY?: number; moonColor?: string;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Moonlit pond (WebGL): shader water with a rippling moon-reflection glint and
+ *  GPU rain-droplet ripple rings, under a lightning-lit night sky. */
+export default function PondReflect({
+  eyebrow = "Stillness",
+  title = "And the water rests.",
+  subtitle = "A mirror of black glass lit by the moon, dimpled by rain, woken by the storm.",
+  interval = 2, waterColor = "#050c14", flashColor = "#cfe0ff", drizzle = 40, rain = 160, waves = 0.6, clouds = 0.6,
+  moon = true, moonSize = 90, moonX = 72, moonY = 30, moonColor = "#eef2ff",
+  accent = "#8fb3ff", bg = "#04070c", fg = "#ffffff",
+}: PondReflectProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { interval, waterColor, flashColor, drizzle, rain, waves, clouds, moon, moonSize, moonX, moonY, moonColor, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    const scene = new THREE.Scene();
+    const skyBase = col(bg);
+    scene.background = skyBase.clone();
+    scene.fog = new THREE.FogExp2(skyBase.clone(), 0.0016);
+    const camera = new THREE.PerspectiveCamera(58, 1, 0.5, 6000);
+    camera.position.set(0, 9, 66);
+
+    const moonDir = new THREE.Vector3(), moonPos = new THREE.Vector3();
+    const setMoon = () => {
+      const P = params.current;
+      const az = THREE.MathUtils.degToRad((P.moonX / 100 - 0.5) * 150);
+      const el = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(58, 6, P.moonY / 100));
+      moonDir.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)).normalize();
+      moonPos.copy(moonDir).multiplyScalar(1600);
+    };
+    setMoon();
+
+    const skyMat = new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, uniforms: { uTop: { value: skyBase.clone() }, uHor: { value: col("#0b1626") }, uMoonColor: { value: col(moonColor) }, uMoonDir: { value: moonDir }, uFlash: { value: 0 }, uFlashColor: { value: col(flashColor) } } });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(3000, 32, 16), skyMat));
+
+    const moonMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 48, 48), new THREE.MeshBasicMaterial({ color: col(moonColor) }));
+    scene.add(moonMesh);
+    const hc = document.createElement("canvas"); hc.width = hc.height = 128; const hg = hc.getContext("2d")!;
+    const grd = hg.createRadialGradient(64, 64, 0, 64, 64, 64); grd.addColorStop(0, "rgba(255,255,255,0.9)"); grd.addColorStop(0.3, "rgba(210,225,255,0.4)"); grd.addColorStop(1, "rgba(210,225,255,0)");
+    hg.fillStyle = grd; hg.fillRect(0, 0, 128, 128);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(hc), color: col(moonColor), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(halo);
+
+    const ripArr = Array.from({ length: 40 }, () => new THREE.Vector3());
+    const waterGeo = new THREE.PlaneGeometry(1600, 1600, 200, 200); waterGeo.rotateX(-Math.PI / 2);
+    const waterMat = new THREE.ShaderMaterial({
+      vertexShader: WATER_VERT, fragmentShader: WATER_FRAG,
+      uniforms: { uTime: { value: 0 }, uWaves: { value: waves }, uWind: { value: new THREE.Vector2(0.6, 0.2) }, uMoonPos: { value: moonPos }, uMoonColor: { value: col(moonColor) }, uDeep: { value: col(waterColor) }, uFlash: { value: 0 }, uFlashColor: { value: col(flashColor) }, uMoonLight: { value: moon ? 1 : 0 }, uRip: { value: ripArr }, uRipCount: { value: 0 } },
+    });
+    scene.add(new THREE.Mesh(waterGeo, waterMat));
+
+    let rainPts: THREE.Points | undefined;
+    const rainMat = new THREE.ShaderMaterial({ vertexShader: RAIN_VERT, fragmentShader: RAIN_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: { value: 0 }, uFall: { value: 120 }, uTop: { value: 260 }, uWind: { value: new THREE.Vector2(0.6, 0.2) }, uFlash: { value: 0 }, uColor: { value: new THREE.Color(0.55, 0.62, 0.72) } } });
+    const buildRain = (n: number) => {
+      if (rainPts) { scene.remove(rainPts); (rainPts.geometry as THREE.BufferGeometry).dispose(); }
+      const g = new THREE.BufferGeometry(); const pos = new Float32Array(Math.max(1, n) * 3), seed = new Float32Array(Math.max(1, n));
+      for (let i = 0; i < n; i++) { pos[i * 3] = (Math.random() - 0.5) * 400; pos[i * 3 + 1] = Math.random() * 260; pos[i * 3 + 2] = (Math.random() - 0.5) * 400 + 20; seed[i] = Math.random(); }
+      g.setAttribute("position", new THREE.BufferAttribute(pos, 3)); g.setAttribute("aSeed", new THREE.BufferAttribute(seed, 1));
+      rainPts = new THREE.Points(g, rainMat); rainPts.frustumCulled = false; scene.add(rainPts);
+    };
+    let curRain = Math.max(0, Math.round(rain * 12)); buildRain(curRain);
+
+    const cc = document.createElement("canvas"); cc.width = cc.height = 256; const cg = cc.getContext("2d")!;
+    for (let i = 0; i < 7; i++) { const x = 60 + Math.random() * 136, y = 90 + Math.random() * 76, r = 40 + Math.random() * 60; const gr = cg.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, "rgba(255,255,255,0.5)"); gr.addColorStop(1, "rgba(255,255,255,0)"); cg.fillStyle = gr; cg.beginPath(); cg.arc(x, y, r, 0, Math.PI * 2); cg.fill(); }
+    const cloudTex = new THREE.CanvasTexture(cc); const cloudDark = new THREE.Color("#0a1220"); const cloudSprites: THREE.Sprite[] = [];
+    for (let i = 0; i < 12; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: cloudTex, transparent: true, depthWrite: false, opacity: 0 })); sp.position.set((Math.random() - 0.5) * 2600, 260 + Math.random() * 220, -300 - Math.random() * 1500); const s = 340 + Math.random() * 520; sp.scale.set(s * 1.7, s, 1); (sp as any).o = 0.5 + Math.random() * 0.5; (sp as any).drift = (Math.random() - 0.5) * 5; cloudSprites.push(sp); scene.add(sp); }
+
+    let flash = 0, sinceStrike = 0, nextStrike = interval;
+    const ripples: { x: number; z: number; age: number }[] = [];
+    let ripAccum = 0;
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    const flashCol = new THREE.Color(flashColor);
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      setMoon();
+
+      const wantRain = Math.max(0, Math.round(P.rain * 12));
+      if (wantRain !== curRain) { curRain = wantRain; buildRain(curRain); }
+
+      const mScale = Math.max(3, P.moonSize * 0.28);
+      moonMesh.visible = P.moon; halo.visible = P.moon;
+      moonMesh.position.copy(moonPos); moonMesh.scale.setScalar(mScale); (moonMesh.material as THREE.MeshBasicMaterial).color.set(P.moonColor);
+      halo.position.copy(moonPos); halo.scale.setScalar(mScale * 7); (halo.material as THREE.SpriteMaterial).color.set(P.moonColor);
+
+      sinceStrike += dt;
+      if (sinceStrike >= nextStrike) { flash = 0.6 + Math.random() * 0.4; sinceStrike = 0; nextStrike = P.interval * (0.7 + Math.random() * 0.6); }
+      flash = Math.max(0, flash - dt * 2.6);
+      scene.background = skyBase.clone().lerp(flashCol.set(P.flashColor), flash * 0.4);
+      (scene.fog as THREE.FogExp2).color.copy(scene.background as THREE.Color);
+
+      ripAccum += dt * (P.drizzle * 0.5 + P.rain * 0.4 + 4);
+      while (ripAccum >= 1) { ripAccum -= 1; if (ripples.length < 40) ripples.push({ x: (Math.random() - 0.5) * 500, z: (Math.random() - 0.5) * 400 + 20, age: 0 }); }
+      for (let i = ripples.length - 1; i >= 0; i--) { ripples[i].age += dt * 0.7; if (ripples[i].age >= 1) ripples.splice(i, 1); }
+      for (let i = 0; i < 40; i++) { const r = ripples[i]; ripArr[i].set(r ? r.x : 0, r ? r.z : 0, r ? r.age : 1); }
+
+      const moonLight = P.moon ? 1 : 0.25;
+      skyMat.uniforms.uMoonColor.value.set(P.moonColor); skyMat.uniforms.uFlash.value = flash; skyMat.uniforms.uFlashColor.value.set(P.flashColor); skyMat.uniforms.uTop.value.set(P.bg);
+      waterMat.uniforms.uTime.value = t; waterMat.uniforms.uWaves.value = P.waves; waterMat.uniforms.uMoonColor.value.set(P.moonColor); waterMat.uniforms.uDeep.value.set(P.waterColor);
+      waterMat.uniforms.uFlash.value = flash; waterMat.uniforms.uFlashColor.value.set(P.flashColor); waterMat.uniforms.uMoonLight.value = moonLight; waterMat.uniforms.uRipCount.value = Math.min(40, ripples.length);
+      rainMat.uniforms.uTime.value = t; rainMat.uniforms.uFlash.value = flash;
+
+      for (const sp of cloudSprites) { const m = sp.material as THREE.SpriteMaterial; m.color.copy(cloudDark).lerp(flashCol, flash * 0.85); m.opacity = (P.clouds || 0) * (0.2 + flash * 0.6) * (sp as any).o; sp.position.x += (sp as any).drift * dt; if (sp.position.x > 1300) sp.position.x = -1300; else if (sp.position.x < -1300) sp.position.x = 1300; }
+
+      camera.position.y = 9 + Math.sin(t * 0.35) * 1.2;
+      camera.position.x = Math.sin(t * 0.16) * 3;
+      camera.lookAt(moonPos.x * 0.05, 3, -400);
+
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); waterGeo.dispose(); waterMat.dispose(); rainMat.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-2xl px-6 text-center" style={{ marginBottom: "24vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h2 className="font-semibold leading-[1.06] tracking-tight" style={{ fontSize: "clamp(2.25rem, 6vw, 4.5rem)", textShadow: \`0 0 40px \${accent}55\` }}>{title}</h2>
+        <p className="mx-auto mt-5 max-w-lg leading-relaxed" style={{ color: \`\${fg}b3\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}
+`;
+
+const pineHeroComponent = `"use client";
+import { motion } from "framer-motion";
+
+const STAR = (
+  <svg width="15" height="15" viewBox="0 0 24 24" fill="#E0B44A"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+);
+
+interface PineHeroProps {
+  eyebrow?: string; head1?: string; head2?: string; head3?: string;
+  sub?: string; cta1?: string; cta2?: string; rating?: string; ratingText?: string;
+  video?: string; accent?: string; sage?: string; olive?: string; bg?: string; fg?: string; muted?: string;
+}
+
+/** Luxury eco-retreat hero: masked autoplay video + floating blobs + serif lockup. */
+export default function PineHero({
+  eyebrow = "Pinehaven Eco Retreats", head1 = "Escape.", head2 = "Recharge.", head3 = "Reconnect.",
+  sub = "Hidden among ancient pines, our carbon-neutral cabins pair barefoot luxury with the quiet of the forest.",
+  cta1 = "Explore Retreats", cta2 = "View Experiences", rating = "4.9", ratingText = "from 2,400+ guest reviews",
+  video = "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/forest_hero_bg_video.mp4",
+  accent = "#2C3A2D", sage = "#8B9B88", olive = "#7B8266", bg = "#F7F3EA", fg = "#182019", muted = "#4A544C",
+}: PineHeroProps) {
+  const mask = "radial-gradient(ellipse at center, black 40%, transparent 70%)";
+  return (
+    <section className="relative min-h-screen w-full overflow-hidden" style={{ background: bg, color: fg }}>
+      <motion.div animate={{ y: [0, 15, 0], rotate: [0, 5, 0] }} transition={{ duration: 12, repeat: Infinity, ease: "easeInOut" }} className="pointer-events-none absolute -left-20 top-24 h-80 w-80 rounded-full" style={{ background: sage, opacity: 0.25, filter: "blur(90px)" }} />
+      <motion.div animate={{ y: [0, -20, 0], rotate: [0, -6, 0] }} transition={{ duration: 15, repeat: Infinity, ease: "easeInOut" }} className="pointer-events-none absolute -right-16 bottom-10 h-96 w-96 rounded-full" style={{ background: olive, opacity: 0.22, filter: "blur(100px)" }} />
+
+      <div className="relative z-10 mx-auto grid min-h-screen max-w-7xl items-center gap-10 px-6 py-28 lg:grid-cols-2 lg:px-8">
+        <div>
+          <div className="mb-6 flex items-center gap-3">
+            <span className="h-px w-9" style={{ background: accent }} />
+            <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: "0.24em", color: olive }}>{eyebrow}</span>
+          </div>
+          <h1 style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(3rem, 6.5vw, 5.5rem)", lineHeight: 1.05, letterSpacing: "-0.02em", color: fg }}>
+            <span className="block">{head1}</span>
+            <span className="block italic" style={{ color: olive }}>{head2}</span>
+            <span className="block">{head3}</span>
+          </h1>
+          <p className="mt-7 max-w-md leading-relaxed" style={{ color: muted }}>{sub}</p>
+          <div className="mt-9 flex flex-wrap items-center gap-4">
+            <button onClick={() => console.log("Button Clicked")} className="rounded-full px-8 py-4 text-sm font-medium text-white transition-all duration-300 hover:scale-[1.02] hover:shadow-xl" style={{ background: accent }}>{cta1}</button>
+            <button onClick={() => console.log("Button Clicked")} className="rounded-full border px-8 py-4 text-sm font-medium transition-colors hover:bg-black/5" style={{ borderColor: \`\${fg}33\`, color: fg }}>{cta2}</button>
+          </div>
+          <div className="mt-10 flex items-center gap-3">
+            <div className="flex gap-0.5">{[0, 1, 2, 3, 4].map((i) => <span key={i}>{STAR}</span>)}</div>
+            <span className="text-sm font-semibold" style={{ color: fg }}>{rating}/5</span>
+            <span className="text-sm" style={{ color: muted }}>{ratingText}</span>
+          </div>
+        </div>
+
+        <div className="relative h-[380px] lg:h-[560px]">
+          <video src={video} autoPlay muted loop playsInline className="absolute inset-0 h-full w-full object-cover" style={{ maskImage: mask, WebkitMaskImage: mask, transform: "scale(1.5)" }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+`;
+
+const altoHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+const ALTO_CSS = \`@keyframes alto-tagPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
+.alto-tag-pulse{animation:alto-tagPulse 2.4s ease-in-out infinite}
+@keyframes alto-scrollLine{0%{clip-path:inset(0 0 100% 0);opacity:0}30%{clip-path:inset(0 0 0 0);opacity:.6}70%{clip-path:inset(0 0 0 0);opacity:.6}100%{clip-path:inset(100% 0 0 0);opacity:0}}
+.alto-scroll-line{animation:alto-scrollLine 2.8s ease-in-out infinite}
+@keyframes alto-softSweep{0%{-webkit-mask-position:200% 0;mask-position:200% 0;opacity:0}15%{opacity:1}85%{opacity:1}100%{-webkit-mask-position:-100% 0;mask-position:-100% 0;opacity:0}}
+.alto-sweep{-webkit-mask-image:linear-gradient(to right,transparent 0%,black 20%,black 80%,transparent 100%);mask-image:linear-gradient(to right,transparent 0%,black 20%,black 80%,transparent 100%);-webkit-mask-size:200% 100%;mask-size:200% 100%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;animation:alto-softSweep 8s infinite linear;opacity:0}\`;
+
+interface AltoHeroProps {
+  eyebrow?: string; head1?: string; headItalic?: string; head3?: string;
+  primaryCta?: string; secondaryCta?: string; stats?: string;
+  baseImg?: string; outlineImg?: string; video?: string;
+  cardTag?: string; cardTitle?: string; cardLocation?: string; cardMeta?: string;
+  vertical?: string; accent?: string; bg?: string; fg?: string;
+}
+
+/** Luxury interior hero: layered video→outline reveal, glass card, stats. */
+export default function AltoHero({
+  eyebrow = "Alto Studio — Interior Architecture",
+  head1 = "Spaces that hold", headItalic = "light, warmth", head3 = "and a quiet sense of luxury.",
+  primaryCta = "Explore Projects", secondaryCta = "Book Consultation",
+  stats = "12::Years | 240::Projects | 18::Awards",
+  baseImg = "https://res.cloudinary.com/dprydfxok/image/upload/v1782973434/interior-desing-hero_pahfv0.png",
+  outlineImg = "https://res.cloudinary.com/dprydfxok/image/upload/v1782973999/interior-desing-hero-outline_bahcaa.png",
+  video = "https://res.cloudinary.com/dprydfxok/video/upload/v1782477674/hero-interior-design-video_uumnpx.webm",
+  cardTag = "Featured", cardTitle = "Luxury Penthouse", cardLocation = "Dubai Marina",
+  cardMeta = "Area::640 m² | Scope::Full Interior | Year::2026",
+  vertical = "Curated Spaces — 2026", accent = "#C9A56A", bg = "#FAF8F4", fg = "#111111",
+}: AltoHeroProps) {
+  const [ended, setEnded] = useState(false);
+  const statArr = stats.split("|").map((s) => s.split("::"));
+  const metaArr = cardMeta.split("|").map((s) => s.split("::"));
+  const fallback = useRef<number | undefined>(undefined);
+  useEffect(() => {
+    fallback.current = window.setTimeout(() => setEnded(true), 15000);
+    return () => clearTimeout(fallback.current);
+  }, []);
+
+  return (
+    <section className="relative h-screen min-h-[640px] w-full overflow-hidden" style={{ background: bg, color: fg }}>
+      <style>{ALTO_CSS}</style>
+
+      <img src={baseImg} alt="" className="absolute inset-0 z-0 h-full w-full object-cover" draggable={false} />
+      <img src={outlineImg} alt="" className={\`absolute inset-0 z-[1] h-full w-full object-cover invert \${ended ? "alto-sweep" : ""}\`} style={{ opacity: 0 }} draggable={false} />
+      <video src={video} autoPlay muted playsInline onEnded={() => setEnded(true)} className={\`absolute inset-0 z-[2] h-full w-full object-cover transition-opacity duration-1000 \${ended ? "opacity-0" : "opacity-100"}\`} />
+
+      <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: \`linear-gradient(to right, \${bg}ee 0%, \${bg}c7 28%, \${bg}6b 52%, \${bg}10 72%, \${bg}00 88%)\` }} />
+      <div className="pointer-events-none absolute inset-0 z-[3]" style={{ background: "linear-gradient(155deg, rgba(201,165,106,0.08) 0%, rgba(180,120,60,0.05) 40%, rgba(20,14,6,0.18) 100%)", mixBlendMode: "multiply" }} />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-[3] h-[250px]" style={{ background: \`linear-gradient(to bottom, \${bg}4d, transparent)\` }} />
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 z-[3] h-[35%]" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.12), transparent)" }} />
+      <div className="pointer-events-none absolute z-[3]" style={{ top: "-5%", right: "5%", width: "45%", height: "55%", background: "radial-gradient(circle, rgba(255,220,150,0.10), transparent 70%)", filter: "blur(40px)" }} />
+
+      <div className="relative z-10 mx-auto flex h-full max-w-[1440px] flex-col justify-center px-6 md:px-16 lg:px-24">
+        <div className="max-w-[900px] xl:max-w-[1100px]">
+          <div className="mb-7 flex items-center gap-3">
+            <span className="h-px w-10" style={{ background: accent }} />
+            <span className="text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: accent }}>{eyebrow}</span>
+          </div>
+          <h1 className="font-normal" style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: "clamp(38px, 6vw, 82px)", lineHeight: 1.02, letterSpacing: "-0.025em", color: fg }}>
+            <span className="block">{head1}</span>
+            <span className="block italic" style={{ color: accent }}>{headItalic}</span>
+            <span className="block">{head3}</span>
+          </h1>
+          <div className="mt-10 flex flex-wrap items-center gap-6">
+            <button onClick={() => console.log("Button Clicked")} className="group inline-flex items-center gap-2 rounded-full text-white transition-all hover:-translate-y-0.5" style={{ background: accent, padding: "17px 34px", fontSize: 14, letterSpacing: "0.07em" }}>
+              {primaryCta}
+              <svg className="transition-transform group-hover:translate-x-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+            </button>
+            <button onClick={() => console.log("Button Clicked")} className="border-b pb-0.5 font-light transition-colors" style={{ color: "#6E6E6E", fontSize: 15, borderColor: "rgba(110,110,110,0.35)" }}>{secondaryCta}</button>
+          </div>
+          <div className="mt-14 flex flex-wrap items-center gap-y-6">
+            {statArr.map((s, i) => (
+              <div key={i} className="flex items-center">
+                {i > 0 && <span className="mx-7 h-9 w-px bg-black/10" />}
+                <div>
+                  <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 40, fontWeight: 500, lineHeight: 1, letterSpacing: "-0.02em", color: fg }}>{(s[0] || "").trim()}</div>
+                  <div className="mt-1.5 text-[10px] font-medium uppercase" style={{ letterSpacing: "0.18em", color: "#555555" }}>{(s[1] || "").trim()}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="absolute bottom-10 right-8 z-10 hidden w-72 rounded-2xl p-6 lg:bottom-12 lg:right-14 lg:block" style={{ background: "rgba(255,255,255,0.10)", backdropFilter: "blur(14px) saturate(160%)", WebkitBackdropFilter: "blur(14px) saturate(160%)", border: "1px solid rgba(255,255,255,0.20)", boxShadow: "0 4px 20px rgba(0,0,0,0.10), 0 16px 48px rgba(0,0,0,0.14), inset 0 1px 0 rgba(255,255,255,0.18)" }}>
+        <div className="mb-3 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.14em", color: accent }}>✦ {cardTag}</div>
+        <div style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: 22, color: "#fff" }}>{cardTitle}</div>
+        <div className="mt-1 text-[11px] uppercase text-white/70" style={{ letterSpacing: "0.14em" }}>{cardLocation}</div>
+        <div className="mt-4 space-y-1.5">
+          {metaArr.map((m, i) => (
+            <div key={i} className="flex justify-between text-[11px] text-white/80"><span className="uppercase text-white/50" style={{ letterSpacing: "0.1em" }}>{(m[0] || "").trim()}</span><span>{(m[1] || "").trim()}</span></div>
+          ))}
+        </div>
+        <div className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-1 text-[10px] uppercase text-white/80" style={{ letterSpacing: "0.14em" }}>
+          <span className="alto-tag-pulse h-1.5 w-1.5 rounded-full" style={{ background: accent }} />In Progress
+        </div>
+      </div>
+
+      <div className="absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-3">
+        <span className="text-[9px] uppercase" style={{ letterSpacing: "0.22em", color: "#555555" }}>Scroll</span>
+        <span className="alto-scroll-line h-14 w-px" style={{ background: \`linear-gradient(to bottom, transparent, \${accent})\` }} />
+      </div>
+
+      <div className="absolute right-4 top-1/2 z-10 hidden -translate-y-1/2 rotate-90 text-[9px] uppercase md:block" style={{ letterSpacing: "0.30em", color: "rgba(255,255,255,0.3)" }}>{vertical}</div>
+    </section>
+  );
+}
+`;
+
+const matrixHeroComponent = `"use client";
+import { useEffect, useRef } from "react";
+import { motion } from "framer-motion";
+
+const GLYPHS = "アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュ0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+function MatrixRain({ color, bg }: { color: string; bg: string }) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const font = 16;
+    let drops: number[] = [];
+    const resize = () => {
+      canvas.width = canvas.clientWidth || 1;
+      canvas.height = canvas.clientHeight || 1;
+      const cols = Math.ceil(canvas.width / font);
+      drops = Array.from({ length: cols }, (_, i) => drops[i] ?? Math.random() * -50);
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+    const m = bg.replace("#", "");
+    const rr = parseInt(m.slice(0, 2) || "05", 16), gg = parseInt(m.slice(2, 4) || "05", 16), bb = parseInt(m.slice(4, 6) || "05", 16);
+    let raf = 0, last = 0;
+    const draw = (t: number) => {
+      raf = requestAnimationFrame(draw);
+      if (t - last < 33) return;
+      last = t;
+      ctx.fillStyle = \`rgba(\${rr},\${gg},\${bb},0.05)\`;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.fillStyle = color;
+      ctx.font = \`\${font}px monospace\`;
+      for (let i = 0; i < drops.length; i++) {
+        const ch = GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
+        ctx.fillText(ch, i * font, drops[i] * font);
+        if (drops[i] * font > canvas.height && Math.random() > 0.975) drops[i] = 0;
+        else drops[i]++;
+      }
+    };
+    raf = requestAnimationFrame(draw);
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [color, bg]);
+  const mask = "linear-gradient(to bottom, black 0%, black 60%, transparent 100%)";
+  return <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full opacity-80" style={{ maskImage: mask, WebkitMaskImage: mask }} />;
+}
+
+interface MatrixHeroProps {
+  logo?: string; links?: string; navCta?: string; headline?: string;
+  sub?: string; cta?: string; partners?: string;
+  accent?: string; accent2?: string; bg?: string; fg?: string;
+}
+
+export default function MatrixHero({
+  logo = "NEXUS", links = "About | Services | Solutions | AI Products | FAQ", navCta = "Book Demo",
+  headline = "Awaken to the Real World",
+  sub = "Jack into the network. From automation to smart insights, our deep learning solutions rewrite what's possible.",
+  cta = "> Initialize System", partners = "Visa | Square | Vercel | Google | Uber",
+  accent = "#00ff41", accent2 = "#008f11", bg = "#050505", fg = "#ffffff",
+}: MatrixHeroProps) {
+  const linkArr = links.split("|").map((s) => s.trim()).filter(Boolean);
+  const partnerArr = partners.split("|").map((s) => s.trim()).filter(Boolean);
+  const glass: React.CSSProperties = { background: "rgba(255,255,255,0.05)", border: "1px solid rgba(255,255,255,0.1)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)" };
+
+  return (
+    <section className="relative flex min-h-screen w-full flex-col items-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <MatrixRain color={accent} bg={bg} />
+      <div className="pointer-events-none absolute inset-0 z-[1]" style={{ background: "rgba(0,0,0,0.4)" }} />
+      <div className="pointer-events-none absolute left-[-10%] top-[-20%] z-[1] h-1/2 w-1/2 rounded-full" style={{ background: accent, opacity: 0.04, filter: "blur(120px)" }} />
+      <div className="pointer-events-none absolute right-[-10%] top-[10%] z-[1] h-2/5 w-2/5 rounded-full" style={{ background: accent2, opacity: 0.04, filter: "blur(100px)" }} />
+
+      <motion.nav initial={{ y: -20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.8, ease: "easeOut" }} className="relative z-50 flex w-full items-center justify-between px-8 py-8 md:px-16">
+        <div className="flex items-center gap-3">
+          <span className="grid place-items-center rounded-md p-3" style={{ color: accent, background: \`\${accent}1a\`, border: \`1px solid \${accent}4d\` }}>
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="4 17 10 11 4 5" /><line x1="12" y1="19" x2="20" y2="19" /></svg>
+          </span>
+          <span className="font-mono text-2xl font-bold tracking-widest md:text-3xl">{logo}<span className="animate-pulse" style={{ color: accent }}>_</span></span>
+        </div>
+        <div className="hidden items-center gap-10 rounded-full px-10 py-4 lg:flex" style={glass}>
+          {linkArr.map((l, i) => <a key={i} href="#" className="text-base text-gray-300 transition-colors hover:text-white">{l}</a>)}
+        </div>
+        <button onClick={() => console.log("Button Clicked")} className="rounded-full px-6 py-3 font-mono text-sm font-medium transition-all hover:bg-white/10" style={{ ...glass, color: accent, borderColor: \`\${accent}4d\` }}>{navCta}</button>
+      </motion.nav>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-5xl flex-col items-center px-6 pb-20 pt-24 text-center md:pt-36">
+        <motion.h1 initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.2 }} className="font-semibold leading-[1.1] tracking-tight" style={{ fontSize: "clamp(3rem, 9vw, 5rem)", textShadow: \`0 0 20px \${accent}66\` }}>{headline}</motion.h1>
+        <motion.p initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 1, delay: 0.4 }} className="mt-6 max-w-2xl font-mono leading-relaxed md:text-xl" style={{ color: "#a0d2ab" }}>{sub}</motion.p>
+        <motion.button onClick={() => console.log("Button Clicked")} initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.8, delay: 0.6 }} className="mt-10 rounded-full px-10 py-4 font-mono tracking-wide transition-all hover:bg-white/10 md:text-xl" style={{ ...glass, color: accent, borderColor: \`\${accent}66\`, boxShadow: \`0 0 30px \${accent}33\` }}>{cta}</motion.button>
+      </div>
+
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 1, delay: 0.8 }} className="relative z-10 mx-auto mb-16 mt-4 flex w-full max-w-4xl flex-wrap items-center justify-center gap-10 px-6 opacity-60 transition-opacity hover:opacity-100 md:gap-16">
+        {partnerArr.map((n, i) => <span key={i} className="font-mono text-lg font-semibold text-gray-300">{n}</span>)}
+      </motion.div>
+    </section>
+  );
+}
+`;
+
+const criptonHeroComponent = `"use client";
+import { useRef, useMemo, useState, useEffect } from "react";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+const BITCOIN_URL = "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/bitcoin.png";
+
+const PARTICLES = Array.from({ length: 200 }, () => ({
+  x: (Math.random() - 0.5) * 35, y: (Math.random() - 0.5) * 35, z: (Math.random() - 0.5) * 30 - 5,
+  s: 0.05 + Math.random() * 0.15, spd: 0.1 + Math.random() * 0.4, rot: 0.1 + Math.random() * 0.5,
+}));
+
+function Coin() {
+  const g = useRef<THREE.Group>(null);
+  const { viewport } = useThree();
+  const mobile = viewport.width < 6;
+  const [tex, setTex] = useState<THREE.Texture | null>(null);
+  useEffect(() => {
+    const loader = new THREE.TextureLoader();
+    loader.setCrossOrigin("anonymous");
+    loader.load(BITCOIN_URL, (t) => setTex(t));
+  }, []);
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const m = g.current;
+    if (!m) return;
+    const baseY = mobile ? -2.5 : 0;
+    m.position.set(mobile ? 0 : 2.5, Math.sin(t * 0.5) * 0.2 + baseY, 0);
+    m.rotation.y = t * 0.2;
+    m.rotation.x = state.pointer.y * 0.2;
+    m.rotation.z = state.pointer.x * 0.1;
+    m.scale.setScalar(mobile ? 0.54 : 0.765);
+  });
+  return (
+    <group ref={g}>
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <cylinderGeometry args={[2.8, 2.8, 0.4, 64]} />
+        <meshStandardMaterial color="#b8860b" metalness={0.9} roughness={0.1} />
+      </mesh>
+      <mesh position={[0, 0, 0.21]}>
+        <planeGeometry args={[5.6, 5.6]} />
+        <meshStandardMaterial transparent map={tex ?? undefined} metalness={0.7} roughness={0.2} envMapIntensity={1.5} />
+      </mesh>
+      <mesh position={[0, 0, -0.21]} rotation={[0, Math.PI, 0]}>
+        <planeGeometry args={[5.6, 5.6]} />
+        <meshStandardMaterial transparent map={tex ?? undefined} metalness={0.7} roughness={0.2} envMapIntensity={1.5} />
+      </mesh>
+    </group>
+  );
+}
+
+function Particles() {
+  const ref = useRef<THREE.InstancedMesh>(null);
+  const dummy = useMemo(() => new THREE.Object3D(), []);
+  useFrame((state) => {
+    const t = state.clock.elapsedTime;
+    const mesh = ref.current;
+    if (!mesh) return;
+    for (let i = 0; i < PARTICLES.length; i++) {
+      const p = PARTICLES[i];
+      dummy.position.set(p.x + Math.sin(t * p.spd) * 2, p.y + Math.cos(t * p.spd) * 2, p.z);
+      dummy.rotation.set(t * p.rot, t * p.rot, 0);
+      dummy.scale.setScalar(p.s);
+      dummy.updateMatrix();
+      mesh.setMatrixAt(i, dummy.matrix);
+    }
+    mesh.instanceMatrix.needsUpdate = true;
+    mesh.position.x = -state.pointer.x * 0.5;
+    mesh.position.y = -state.pointer.y * 0.5;
+  });
+  return (
+    <instancedMesh ref={ref} args={[undefined as unknown as THREE.BufferGeometry, undefined as unknown as THREE.Material, 200]}>
+      <icosahedronGeometry args={[1, 0]} />
+      <meshStandardMaterial color="#05051a" emissive="#5b21b6" emissiveIntensity={0.6} roughness={0.1} metalness={0.9} />
+    </instancedMesh>
+  );
+}
+
+function Terrain({ color }: { color: string }) {
+  const ref = useRef<THREE.Mesh>(null);
+  useFrame((state) => {
+    if (ref.current) ref.current.position.z = (state.clock.elapsedTime * 2) % 2;
+  });
+  return (
+    <mesh ref={ref} rotation={[-Math.PI / 2, 0, 0]} position={[0, -4, 0]}>
+      <planeGeometry args={[100, 100, 50, 50]} />
+      <meshBasicMaterial color={color} wireframe transparent opacity={0.1} />
+    </mesh>
+  );
+}
+
+interface CriptonHeroProps {
+  logo?: string; links?: string; navCta?: string; label?: string;
+  headPre?: string; gradientWord?: string; paragraph?: string; cta1?: string; cta2?: string;
+  accent?: string; accent2?: string; bg?: string; fg?: string;
+}
+
+export default function CriptonHero({
+  logo = "Cripton", links = "Home | Markets | Features | About | Docs", navCta = "Get Started",
+  label = "Future of Finance", headPre = "The Next Generation of", gradientWord = "Crypto",
+  paragraph = "Cripton is a decentralized finance ecosystem built for speed, security, and scalability.",
+  cta1 = "Start Trading", cta2 = "Explore Features",
+  accent = "#7c3aed", accent2 = "#3b82f6", bg = "#030308", fg = "#ffffff",
+}: CriptonHeroProps) {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+  const linkArr = links.split("|").map((s) => s.trim()).filter(Boolean);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  return (
+    <section className="relative h-screen min-h-[800px] w-full overflow-hidden" style={{ background: bg, color: fg }}>
+      <Canvas className="absolute inset-0 z-0" camera={{ position: [0, 0, 10], fov: 45 }} gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }} dpr={[1, 2]}>
+        <color attach="background" args={[bg]} />
+        <fog attach="fog" args={[bg, 8, 30]} />
+        <ambientLight intensity={0.2} />
+        <pointLight position={[10, 10, 10]} intensity={1.5} color={accent} />
+        <pointLight position={[-10, -10, -10]} intensity={1} color={accent2} />
+        <directionalLight position={[0, 5, 5]} intensity={1.5} color="#ffffff" />
+        <Coin />
+        <Particles />
+        <Terrain color={accent2} />
+      </Canvas>
+
+      <div className="pointer-events-none absolute inset-0 z-[1]" style={{ background: \`radial-gradient(circle at 65% 50%, \${accent}1a, transparent 60%)\`, boxShadow: "inset 0 0 150px rgba(3,3,8,0.9)" }} />
+
+      <div className={\`fixed inset-x-0 top-0 z-50 transition-all duration-300 \${scrolled ? "py-4" : "py-8"}\`} style={scrolled ? { background: \`\${bg}99\`, backdropFilter: "blur(20px)", borderBottom: "1px solid rgba(255,255,255,0.1)" } : {}}>
+        <div className="mx-auto flex max-w-7xl items-center justify-between px-6">
+          <div className="flex items-center gap-2">
+            <span className="relative grid h-8 w-8 place-items-center" style={{ color: accent }}>
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" /></svg>
+              <span className="absolute -right-1 -top-1 h-2 w-2 rounded-sm blur-[2px]" style={{ background: accent2 }} />
+            </span>
+            <span className="font-bold" style={{ letterSpacing: "0.2em" }}>{logo}</span>
+          </div>
+          <nav className="hidden items-center gap-12 lg:flex">
+            {linkArr.map((l, i) => <a key={i} href="#" className="text-sm text-gray-400 transition-colors hover:text-white">{l}</a>)}
+          </nav>
+          <button className="hidden items-center gap-2 rounded-full border border-white/10 px-5 py-2 text-sm text-gray-200 transition-colors hover:bg-white/5 hover:text-white lg:flex">
+            <span className="h-2 w-2 rounded-full" style={{ background: "#5b21b6", boxShadow: "0 0 8px rgba(91,33,182,0.8)" }} />{navCta}
+          </button>
+          <button onClick={() => setOpen((o) => !o)} className="text-white lg:hidden" aria-label="Menu">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d={open ? "M18 6 6 18M6 6l12 12" : "M3 12h18M3 6h18M3 18h18"} /></svg>
+          </button>
+        </div>
+        {open && (
+          <div className="mx-4 mt-3 rounded-2xl p-6 lg:hidden" style={{ background: \`\${bg}f2\`, backdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.1)" }}>
+            <div className="flex flex-col gap-3">{linkArr.map((l, i) => <a key={i} href="#" className="text-lg text-gray-300 hover:text-white">{l}</a>)}</div>
+            <button onClick={() => console.log("Button Clicked")} className="mt-4 w-full rounded-full py-3 text-sm font-semibold text-white" style={{ background: \`linear-gradient(to right, \${accent}, \${accent2})\` }}>{navCta}</button>
+          </div>
+        )}
+      </div>
+
+      <div className="pointer-events-none absolute inset-0 z-10 flex justify-center">
+        <div className="mx-auto flex w-full max-w-7xl items-center px-6">
+          <div className="pointer-events-auto w-full pt-32 text-center lg:w-[45%] lg:pt-0 lg:text-left">
+            <div className="mb-6 flex items-center justify-center gap-2 text-xs font-semibold uppercase lg:justify-start" style={{ letterSpacing: "0.2em", color: accent }}>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 3 14h7l-1 8 10-12h-7z" /></svg>{label}
+            </div>
+            <h1 className="font-bold leading-[1.1] tracking-tight" style={{ fontSize: "clamp(2.75rem, 7vw, 5rem)" }}>
+              {headPre}{" "}
+              <span className="relative inline-block" style={{ backgroundImage: \`linear-gradient(to right, \${accent}, \${accent2})\`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{gradientWord}</span>
+            </h1>
+            <p className="mx-auto mt-6 max-w-lg text-lg font-light leading-relaxed text-gray-400 lg:mx-0 lg:text-xl">{paragraph}</p>
+            <div className="mt-10 flex flex-wrap justify-center gap-4 lg:justify-start">
+              <button onClick={() => console.log("Button Clicked")} className="group inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5" style={{ background: \`linear-gradient(to right, \${accent}, \${accent2})\`, boxShadow: "0 0 20px rgba(99,102,241,0.4)" }}>
+                {cta1}<svg className="transition-transform group-hover:translate-x-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              </button>
+              <button onClick={() => console.log("Button Clicked")} className="group inline-flex items-center gap-2 rounded-full border border-white/10 bg-black/20 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-white/5">
+                {cta2}<svg className="transition-transform group-hover:translate-x-1" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7" /></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="pointer-events-none absolute bottom-8 left-1/2 z-10 flex -translate-x-1/2 flex-col items-center gap-2">
+        <div className="flex h-8 w-5 items-start justify-center rounded-full border border-white/20 pt-1.5">
+          <span className="h-1.5 w-1.5 animate-bounce rounded-full" style={{ background: accent, boxShadow: \`0 0 8px \${accent}\` }} />
+        </div>
+        <span className="uppercase text-gray-500" style={{ fontSize: "0.65rem", letterSpacing: "0.2em" }}>Scroll to discover</span>
+      </div>
+    </section>
+  );
+}
+`;
+
+const agencyHeroComponent = `"use client";
+import { useRef, useState, useEffect } from "react";
+
+interface AgencyHeroProps {
+  outlineImg?: string; realImg?: string; headline1?: string; headline2?: string;
+  sub?: string; cta?: string; accent?: string; accent2?: string; bg?: string; fg?: string;
+}
+
+/** Scroll-driven mask reveal: sketch city → realistic city as a clip circle expands.
+ *  Progress is read from the section's own rect via a capture-phase scroll listener,
+ *  so it works whether the scroller is the window or a nested overflow container. */
+export default function AgencyHero({
+  outlineImg = "https://res.cloudinary.com/dprydfxok/image/upload/v1782890197/hero_city_outline_fzg37d.jpg",
+  realImg = "https://res.cloudinary.com/dprydfxok/image/upload/v1782890197/hero_city_iglhwn.jpg",
+  headline1 = "Imagine the Future", headline2 = "Build the Reality",
+  sub = "We design and build digital experiences that move brands forward.",
+  cta = "Start Project", accent = "#00f0ff", accent2 = "#b026ff", bg = "#0c1128", fg = "#ffffff",
+}: AgencyHeroProps) {
+  const ref = useRef<HTMLElement>(null);
+  const [prog, setProg] = useState(0);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const rect = el.getBoundingClientRect();
+      const total = rect.height - window.innerHeight;
+      const scrolled = Math.min(Math.max(-rect.top, 0), total);
+      setProg(total > 0 ? scrolled / total : 0);
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
+    update();
+    window.addEventListener("scroll", onScroll, true);
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll, true); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); };
+  }, []);
+
+  const clip = \`circle(\${prog * 150}% at 50% 50%)\`;
+  const scale = 1 + prog * 0.15;
+
+  return (
+    <section ref={ref} className="relative w-full" style={{ height: "300vh", background: bg, color: fg }}>
+      <div className="sticky top-0 flex h-screen w-full items-center justify-center overflow-hidden">
+        <div className="absolute inset-0" style={{ transform: \`scale(\${scale})\` }}>
+          <img src={outlineImg} alt="" className="h-full w-full object-cover opacity-70" />
+          <div className="absolute inset-0" style={{ background: \`\${bg}66\` }} />
+        </div>
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center px-6 text-center">
+          <h1 className="font-black leading-[1.1] tracking-tighter" style={{ fontSize: "clamp(2.5rem, 9vw, 7rem)", color: fg }}>{headline1}</h1>
+        </div>
+
+        <div className="absolute inset-0" style={{ clipPath: clip, WebkitClipPath: clip }}>
+          <img src={realImg} alt="City skyline" className="h-full w-full object-cover" style={{ transform: \`scale(\${scale})\` }} />
+          <div className="absolute inset-0" style={{ background: \`linear-gradient(to top, \${bg}, \${bg}66 40%, transparent)\` }} />
+          <div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center">
+            <h1 className="font-black leading-[1.1] tracking-tighter" style={{ fontSize: "clamp(2.5rem, 9vw, 7rem)", backgroundImage: \`linear-gradient(135deg, \${accent}, \${accent2})\`, WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{headline2}</h1>
+            <p className="mt-6 max-w-xl text-base md:text-lg" style={{ color: "#d1d5db" }}>{sub}</p>
+            <button onClick={() => console.log("Button Clicked")} className="mt-8 rounded-full bg-white px-8 py-3.5 text-sm font-semibold text-black transition-transform hover:scale-105 active:scale-95" style={{ boxShadow: "0 0 20px rgba(255,255,255,0.2)" }}>{cta}</button>
+          </div>
+        </div>
+
+        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 animate-bounce" style={{ color: fg, opacity: 1 - prog }}>
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m6 9 6 6 6-6" /></svg>
+        </div>
+      </div>
+    </section>
+  );
+}
+`;
+
+const quantumHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+import * as THREE from "three";
+
+interface QuantumHeroProps {
+  logo?: string; links?: string; navCta?: string; pill?: string;
+  headline?: string; subheadline?: string; cta1?: string; cta2?: string;
+  accent1?: string; accent2?: string; bg?: string; fg?: string;
+}
+
+/** AI/tech hero: interactive 3D neural-network background + glass nav. */
+export default function QuantumHero({
+  logo = "Quantum", links = "Platform | Solutions | Resources | Pricing", navCta = "Sign In",
+  pill = "Version 3.0", headline = "Worldwide Experts",
+  subheadline = "Simplify and automate your IT environment by working with Quantum's worldwide experts and service offerings.",
+  cta1 = "Get Started", cta2 = "Our Products",
+  accent1 = "#667eea", accent2 = "#764ba2", bg = "#050508", fg = "#ffffff",
+}: QuantumHeroProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [scrolled, setScrolled] = useState(false);
+  const linkArr = links.split("|").map((s) => s.trim()).filter(Boolean);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 20);
+    window.addEventListener("scroll", onScroll);
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x000000, 0.002);
+    const camera = new THREE.PerspectiveCamera(60, 1, 0.1, 1000);
+    camera.position.set(0, 2.66, 22);
+
+    const c = document.createElement("canvas");
+    c.width = c.height = 64;
+    const g = c.getContext("2d")!;
+    const grd = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    grd.addColorStop(0, "rgba(255,255,255,1)"); grd.addColorStop(0.3, "rgba(255,255,255,0.6)"); grd.addColorStop(1, "rgba(255,255,255,0)");
+    g.fillStyle = grd; g.fillRect(0, 0, 64, 64);
+    const sprite = new THREE.CanvasTexture(c);
+
+    const N = 260, RAD = 7;
+    const base = new Float32Array(N * 3);
+    const pos = new Float32Array(N * 3);
+    const col = new Float32Array(N * 3);
+    const baseCol = new Float32Array(N * 3);
+    const cA = new THREE.Color(accent1), cB = new THREE.Color(accent2);
+    const nodes: THREE.Vector3[] = [];
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(Math.max(0, 1 - y * y));
+      const theta = i * 2.399963;
+      const rad = RAD * (0.55 + 0.45 * Math.random());
+      const x = Math.cos(theta) * r * rad, z = Math.sin(theta) * r * rad, yy = y * rad;
+      base[i * 3] = pos[i * 3] = x; base[i * 3 + 1] = pos[i * 3 + 1] = yy; base[i * 3 + 2] = pos[i * 3 + 2] = z;
+      const mix = (y + 1) / 2;
+      const cc = cA.clone().lerp(cB, mix);
+      col[i * 3] = baseCol[i * 3] = cc.r; col[i * 3 + 1] = baseCol[i * 3 + 1] = cc.g; col[i * 3 + 2] = baseCol[i * 3 + 2] = cc.b;
+      nodes.push(new THREE.Vector3(x, yy, z));
+    }
+    const pairs: number[] = [];
+    for (let i = 0; i < N; i++) {
+      const dists: { j: number; d: number }[] = [];
+      for (let j = 0; j < N; j++) if (j !== i) dists.push({ j, d: nodes[i].distanceTo(nodes[j]) });
+      dists.sort((a, b) => a.d - b.d);
+      for (let k = 0; k < 3; k++) if (dists[k] && dists[k].j > i) pairs.push(i, dists[k].j);
+    }
+    const P = pairs.length / 2;
+
+    const nodeGeo = new THREE.BufferGeometry();
+    nodeGeo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    nodeGeo.setAttribute("color", new THREE.BufferAttribute(col, 3));
+    const nodeMat = new THREE.PointsMaterial({ size: 0.7, map: sprite, vertexColors: true, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, sizeAttenuation: true });
+    const points = new THREE.Points(nodeGeo, nodeMat);
+
+    const linePos = new Float32Array(P * 2 * 3);
+    const lineCol = new Float32Array(P * 2 * 3);
+    const lineGeo = new THREE.BufferGeometry();
+    lineGeo.setAttribute("position", new THREE.BufferAttribute(linePos, 3));
+    lineGeo.setAttribute("color", new THREE.BufferAttribute(lineCol, 3));
+    const lineMat = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.28, blending: THREE.AdditiveBlending, depthWrite: false });
+    const lines = new THREE.LineSegments(lineGeo, lineMat);
+
+    const group = new THREE.Group();
+    group.add(points, lines);
+    scene.add(group);
+
+    let pulseAt = -100;
+    const pulse = new THREE.Vector3();
+    const raycaster = new THREE.Raycaster();
+    const ndc = new THREE.Vector2();
+    const plane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
+    const onClick = (e: MouseEvent) => {
+      const r = canvas.getBoundingClientRect();
+      ndc.x = ((e.clientX - r.left) / r.width) * 2 - 1;
+      ndc.y = -((e.clientY - r.top) / r.height) * 2 + 1;
+      raycaster.setFromCamera(ndc, camera);
+      const hit = new THREE.Vector3();
+      if (raycaster.ray.intersectPlane(plane, hit)) { pulse.copy(hit).applyMatrix4(new THREE.Matrix4().copy(group.matrixWorld).invert()); pulseAt = clock.getElapsedTime(); }
+    };
+    canvas.addEventListener("click", onClick);
+
+    const resize = () => {
+      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+      if (w > 768) camera.setViewOffset(w, h, w * -0.5, 0, w, h); else camera.clearViewOffset();
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    const white = new THREE.Color(0xffffff);
+    let raf = 0;
+    const tick = () => {
+      const t = clock.getElapsedTime();
+      group.rotation.y = t * 0.06;
+      const p = nodeGeo.attributes.position.array as Float32Array;
+      const cc = nodeGeo.attributes.color.array as Float32Array;
+      const wave = (t - pulseAt) * 9;
+      const active = t - pulseAt < 3;
+      for (let i = 0; i < N; i++) {
+        const ix = i * 3;
+        const n = Math.sin(t * 0.8 + i) * 0.15;
+        p[ix] = base[ix] + n; p[ix + 1] = base[ix + 1] + Math.cos(t * 0.7 + i) * 0.15; p[ix + 2] = base[ix + 2] + n;
+        let heat = 0;
+        if (active) {
+          const dx = p[ix] - pulse.x, dy = p[ix + 1] - pulse.y, dz = p[ix + 2] - pulse.z;
+          const d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+          heat = Math.exp(-((d - wave) * (d - wave)) / 8) * Math.max(0, 1 - (t - pulseAt) / 3);
+        }
+        cc[ix] = baseCol[ix] + (white.r - baseCol[ix]) * heat;
+        cc[ix + 1] = baseCol[ix + 1] + (white.g - baseCol[ix + 1]) * heat;
+        cc[ix + 2] = baseCol[ix + 2] + (white.b - baseCol[ix + 2]) * heat;
+      }
+      nodeGeo.attributes.position.needsUpdate = true;
+      nodeGeo.attributes.color.needsUpdate = true;
+      const lp = lineGeo.attributes.position.array as Float32Array;
+      const lc = lineGeo.attributes.color.array as Float32Array;
+      for (let k = 0; k < P; k++) {
+        const a = pairs[k * 2] * 3, b = pairs[k * 2 + 1] * 3, o = k * 6;
+        lp[o] = p[a]; lp[o + 1] = p[a + 1]; lp[o + 2] = p[a + 2];
+        lp[o + 3] = p[b]; lp[o + 4] = p[b + 1]; lp[o + 5] = p[b + 2];
+        lc[o] = cc[a]; lc[o + 1] = cc[a + 1]; lc[o + 2] = cc[a + 2];
+        lc[o + 3] = cc[b]; lc[o + 4] = cc[b + 1]; lc[o + 5] = cc[b + 2];
+      }
+      lineGeo.attributes.position.needsUpdate = true;
+      lineGeo.attributes.color.needsUpdate = true;
+      group.updateMatrixWorld();
+      renderer.render(scene, camera);
+      raf = requestAnimationFrame(tick);
+    };
+    tick();
+
+    return () => {
+      cancelAnimationFrame(raf); ro.disconnect(); canvas.removeEventListener("click", onClick);
+      nodeGeo.dispose(); nodeMat.dispose(); lineGeo.dispose(); lineMat.dispose(); sprite.dispose(); renderer.dispose();
+    };
+  }, [accent1, accent2]);
+
+  const glass: React.CSSProperties = { background: "rgba(255,255,255,0.05)", backdropFilter: "blur(12px)", WebkitBackdropFilter: "blur(12px)", border: "1px solid rgba(255,255,255,0.1)" };
+
+  return (
+    <section className="relative flex h-screen min-h-[600px] w-full items-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={canvasRef} className="absolute inset-0 z-0 h-full w-full opacity-85" />
+      <div className="pointer-events-none absolute inset-0 z-0" style={{ background: \`linear-gradient(to right, \${bg}, \${bg}99 40%, transparent)\` }} />
+
+      <div className="absolute inset-x-0 top-0 z-50 px-6">
+        <div className={\`mx-auto flex max-w-7xl items-center justify-between rounded-2xl px-6 transition-all \${scrolled ? "py-3" : "py-4"}\`} style={{ ...glass, boxShadow: "0 8px 32px rgba(0,0,0,0.3)", marginTop: 16 }}>
+          <div className="flex items-center gap-2">
+            <span className="relative grid h-8 w-8 place-items-center rounded-full" style={{ background: \`linear-gradient(135deg, \${accent1}, \${accent2})\` }}>
+              <span className="h-3 w-3 animate-pulse rounded-full bg-white" />
+            </span>
+            <span className="text-lg font-semibold tracking-wide">{logo}</span>
+          </div>
+          <nav className="hidden items-center gap-7 md:flex">
+            {linkArr.map((l, i) => <a key={i} href="#" className="text-sm font-medium text-white/70 transition-colors hover:text-white">{l}</a>)}
+          </nav>
+          <button onClick={() => console.log("Button Clicked")} className="rounded-xl border border-white/20 bg-white/10 px-5 py-2 text-sm font-medium backdrop-blur-sm transition-all hover:bg-white/20">{navCta}</button>
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto flex w-full max-w-3xl flex-col items-center px-6 text-center md:mx-0 md:ml-[8%] md:items-start md:text-left">
+        <span className="mb-6 inline-block rounded-full px-4 py-1.5 text-xs font-semibold uppercase tracking-wider" style={{ background: \`\${accent1}1a\`, border: \`1px solid \${accent1}4d\`, color: "#a5b4fc" }}>{pill}</span>
+        <h1 className="mb-6 font-bold leading-tight tracking-tight drop-shadow-lg" style={{ fontSize: "clamp(2.75rem, 7vw, 4.5rem)", background: "linear-gradient(to bottom right, #ffffff, #ffffff, #a5b4fc)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{headline}</h1>
+        <p className="mb-10 max-w-2xl font-light leading-relaxed text-white/60 md:text-xl">{subheadline}</p>
+        <div className="flex w-full flex-col justify-center gap-4 sm:w-auto sm:flex-row md:justify-start">
+          <button onClick={() => console.log("Button Clicked")} className="rounded-full px-8 py-4 font-medium transition-all hover:-translate-y-0.5" style={{ background: \`linear-gradient(to right, \${accent1}, \${accent2})\`, boxShadow: \`0 10px 20px \${accent1}4d\` }}>{cta1}</button>
+          <button onClick={() => console.log("Button Clicked")} className="rounded-full border border-white/10 bg-white/5 px-8 py-4 font-medium backdrop-blur-md transition-all hover:border-white/30 hover:bg-white/10">{cta2}</button>
+        </div>
+      </div>
+    </section>
+  );
+}
+`;
+
+const fluxoHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+const CHEVRON = (
+  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ display: "inline", marginLeft: 4, opacity: 0.6 }}><path d="m6 9 6 6 6-6" /></svg>
+);
+const STAR = (
+  <svg width="16" height="16" viewBox="0 0 24 24" fill="#EAB308"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z" /></svg>
+);
+
+interface FluxoHeroProps {
+  logo?: string; links?: string; loginLabel?: string; navCta?: string;
+  badgeTag?: string; badgeText?: string; title?: string; gradientWord?: string;
+  subheadline?: string; cta1?: string; cta2?: string; trusted?: string;
+  logos?: string; reviewText?: string;
+  accent?: string; brand2?: string; bg?: string; fg?: string;
+}
+
+const TUBES_URL = "https://cdn.jsdelivr.net/npm/threejs-components@0.0.19/build/cursors/tubes1.min.js";
+
+/** Premium dark SaaS hero: liquid-glass navbar + TubesCursor 3D background. */
+export default function FluxoHero({
+  logo = "Fluxo",
+  links = "Features | Solutions | Pricing | Resources | Changelog",
+  loginLabel = "Log in",
+  navCta = "Start for free",
+  badgeTag = "New",
+  badgeText = "AI Assistant is now live →",
+  title = "The all-in-one platform to scale your",
+  gradientWord = "SaaS",
+  subheadline = "Build, launch, and grow your SaaS faster with powerful tools, beautiful analytics, and AI that works for you.",
+  cta1 = "Start for free →",
+  cta2 = "Book a demo",
+  trusted = "Trusted by 10,000+ teams worldwide",
+  logos = "Linear | loom | Remix | raycast | tailwindcss",
+  reviewText = "5.0/5 from 1,200+ reviews",
+  accent = "#8b5cf6",
+  brand2 = "#3b82f6",
+  bg = "#030303",
+  fg = "#ffffff",
+}: FluxoHeroProps) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [open, setOpen] = useState(false);
+  const linkArr = links.split("|").map((s) => s.trim()).filter(Boolean);
+  const logoArr = logos.split("|").map((s) => s.trim()).filter(Boolean);
+  const chevs = new Set(["Solutions", "Resources"]);
+  const glass: React.CSSProperties = { background: "rgba(255,255,255,0.02)", backdropFilter: "blur(16px) saturate(180%)", WebkitBackdropFilter: "blur(16px) saturate(180%)", border: "1px solid rgba(255,255,255,0.08)" };
+  const primaryBtn: React.CSSProperties = { background: \`linear-gradient(135deg, \${accent}, \${brand2})\`, color: "#fff" };
+  const glassBtn: React.CSSProperties = { background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)", color: fg };
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    let inst: any;
+    let alive = true;
+    import(/* webpackIgnore: true */ TUBES_URL)
+      .then((m: any) => {
+        if (!alive) return;
+        const T = m.TubesCursor || m.default;
+        if (!T) return;
+        inst = T(canvas, {
+          tubes: {
+            colors: ["#ff008a", "#8b5cf6", "#3b82f6", "#ffffff"],
+            lights: { intensity: 50, colors: ["#ff008a", "#8b5cf6", "#3b82f6", "#ffffff"] },
+          },
+        });
+      })
+      .catch(() => {});
+    return () => {
+      alive = false;
+      try { inst?.dispose?.(); inst?.destroy?.(); } catch (e) {}
+    };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full flex-col overflow-hidden px-4" style={{ background: bg, color: fg }}>
+      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+
+      <div className="relative z-20 mx-auto mt-6 flex h-16 w-full max-w-[1200px] items-center justify-between rounded-[100px] px-6 md:h-20" style={glass}>
+        <div className="flex items-center gap-2 font-bold text-lg">
+          <span className="grid h-7 w-7 place-items-center rounded-md" style={{ background: \`linear-gradient(135deg, \${accent}, \${brand2})\` }}>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="3" width="8" height="8" rx="2" /><rect x="13" y="3" width="8" height="8" rx="2" opacity="0.7" /><rect x="3" y="13" width="8" height="8" rx="2" opacity="0.7" /><rect x="13" y="13" width="8" height="8" rx="2" opacity="0.5" /></svg>
+          </span>
+          {logo}
+        </div>
+        <nav className="hidden items-center gap-7 text-sm lg:flex" style={{ color: "#a1a1aa" }}>
+          {linkArr.map((l, i) => <a key={i} href="#" className="transition-colors hover:text-white">{l}{chevs.has(l) && CHEVRON}</a>)}
+        </nav>
+        <div className="hidden items-center gap-4 lg:flex">
+          <a href="#" className="text-sm transition-colors hover:text-white" style={{ color: "#a1a1aa" }}>{loginLabel}</a>
+          <button onClick={() => console.log("Button Clicked")} className="rounded-full px-5 py-2.5 text-sm font-semibold transition-transform hover:scale-105" style={primaryBtn}>{navCta}</button>
+        </div>
+        <button onClick={() => setOpen((o) => !o)} className="grid h-10 w-10 place-items-center rounded-full lg:hidden" style={glassBtn} aria-label="Menu">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M3 12h18M3 6h18M3 18h18" /></svg>
+        </button>
+      </div>
+
+      {open && (
+        <div className="relative z-20 mx-auto mt-3 w-full max-w-[1200px] rounded-2xl p-4 lg:hidden" style={glass}>
+          <div className="flex flex-col gap-1">
+            {linkArr.map((l, i) => <a key={i} href="#" className="rounded-lg px-3 py-2.5 text-sm transition-colors hover:bg-white/5" style={{ color: "#a1a1aa" }}>{l}</a>)}
+          </div>
+          <button onClick={() => console.log("Button Clicked")} className="mt-3 w-full rounded-full px-5 py-3 text-sm font-semibold" style={primaryBtn}>{navCta}</button>
+        </div>
+      )}
+
+      <div className="relative z-10 flex flex-1 flex-col items-center justify-center px-2 pb-16 pt-20 text-center">
+        <div className="mb-8 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm" style={{ background: "rgba(255,255,255,0.03)", border: "1px solid rgba(255,255,255,0.1)" }}>
+          <span className="rounded-full px-2 py-0.5 text-xs font-semibold" style={{ background: accent, color: "#fff" }}>{badgeTag}</span>
+          <span style={{ color: "#a1a1aa" }}>{badgeText}</span>
+        </div>
+        <h1 className="mx-auto max-w-4xl font-bold leading-[1.1]" style={{ fontSize: "clamp(2.2rem, 6vw, 4.5rem)" }}>
+          {title}{" "}
+          <span style={{ background: "linear-gradient(135deg, #60a5fa, #c084fc, #f472b6)", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{gradientWord}</span>
+        </h1>
+        <p className="mx-auto mt-6 max-w-[600px] text-lg md:text-xl" style={{ color: "#a1a1aa" }}>{subheadline}</p>
+        <div className="mt-10 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row">
+          <button onClick={() => console.log("Button Clicked")} className="w-full max-w-[320px] rounded-full px-7 py-3.5 text-sm font-semibold transition-transform hover:scale-105 sm:w-auto" style={primaryBtn}>{cta1}</button>
+          <button onClick={() => console.log("Button Clicked")} className="w-full max-w-[320px] rounded-full px-7 py-3.5 text-sm font-semibold transition-colors hover:bg-white/5 sm:w-auto" style={glassBtn}>{cta2}</button>
+        </div>
+      </div>
+
+      <div className="relative z-10 mx-auto w-full max-w-[1200px] px-2 pb-20 pt-10 text-center" style={{ borderTop: "1px solid rgba(255,255,255,0.05)" }}>
+        <p className="text-sm" style={{ color: "#71717a" }}>{trusted}</p>
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-8 lg:gap-12">
+          {logoArr.map((l, i) => <span key={i} className="text-lg font-semibold opacity-60 transition-opacity hover:opacity-100" style={{ color: fg }}>{l}</span>)}
+        </div>
+        <div className="mt-8 flex flex-col items-center justify-center gap-2 sm:flex-row">
+          <span className="flex gap-1">{[0, 1, 2, 3, 4].map((i) => <span key={i}>{STAR}</span>)}</span>
+          <span className="text-sm" style={{ color: "#a1a1aa" }}>{reviewText}</span>
+        </div>
+      </div>
+    </section>
+  );
+}
+`;
+
 const flowLinesComponent = `"use client";
 import { useEffect, useRef } from "react";
 
@@ -2731,7 +6427,7 @@ export function generateProject(project: Project): FileMap {
 
   for (const page of project.pages) {
     const path = page.slug ? `app/${page.slug}/page.tsx` : "app/page.tsx";
-    files[path] = pageFile(page, names);
+    files[path] = pageFile(page, names, project.scrollStory);
   }
 
   /* section components (deduped by name) */
@@ -2751,6 +6447,7 @@ export function generateProject(project: Project): FileMap {
   if (project.effects.background !== "none") files["components/effects/AnimatedBackground.tsx"] = backgroundComponent;
   if (project.effects.scroll === "smooth-lenis") files["components/effects/SmoothScroll.tsx"] = smoothScrollComponent;
   if (project.themeToggle?.enabled) files["components/effects/ThemeToggle.tsx"] = themeToggleComponent;
+  if (project.scrollStory?.enabled) files["components/effects/ScrollStory.tsx"] = scrollStoryComponent;
 
   /* motion + fonts */
   if (usesMotion) files["components/effects/Motion.tsx"] = motionComponent();
@@ -2778,6 +6475,27 @@ export function generateProject(project: Project): FileMap {
   if (has("flow-hero")) files["components/effects/FlowLines.tsx"] = flowLinesComponent;
   if (has("glsl-hills-hero")) files["components/effects/GLSLHillsHero.tsx"] = glslHillsHeroComponent;
   if (has("particle-hero")) files["components/effects/ParticleCanvas.tsx"] = particleCanvasComponent;
+  if (has("zedian-hero")) files["components/effects/ZedianHero.tsx"] = zedianHeroComponent;
+  if (has("eathan-hero")) files["components/effects/EathanHero.tsx"] = eathanHeroComponent;
+  if (has("fluxo-hero")) files["components/effects/FluxoHero.tsx"] = fluxoHeroComponent;
+  if (has("quantum-hero")) files["components/effects/QuantumHero.tsx"] = quantumHeroComponent;
+  if (has("agency-hero")) files["components/effects/AgencyHero.tsx"] = agencyHeroComponent;
+  if (has("cripton-hero")) files["components/effects/CriptonHero.tsx"] = criptonHeroComponent;
+  if (has("matrix-hero")) files["components/effects/MatrixHero.tsx"] = matrixHeroComponent;
+  if (has("alto-hero")) files["components/effects/AltoHero.tsx"] = altoHeroComponent;
+  if (has("pine-hero")) files["components/effects/PineHero.tsx"] = pineHeroComponent;
+  if (has("storm-scene")) files["components/effects/StormScene.tsx"] = stormSceneComponent;
+  if (has("ocean-night")) files["components/effects/OceanNightHero.tsx"] = oceanNightHeroComponent;
+  if (has("snow-scene")) files["components/effects/SnowScene.tsx"] = snowSceneComponent;
+  if (has("under-ocean")) files["components/effects/UnderOcean.tsx"] = underOceanComponent;
+  if (has("beach-scene")) files["components/effects/BeachScene.tsx"] = beachSceneComponent;
+  if (has("leaf-drops")) files["components/effects/LeafDrops.tsx"] = leafDropsComponent;
+  if (has("leaf-drops-side")) files["components/effects/LeafDropsSide.tsx"] = leafDropsSideComponent;
+  if (has("campfire-scene")) files["components/effects/CampfireScene.tsx"] = campfireSceneComponent;
+  if (has("firewall-scene")) files["components/effects/FireWallScene.tsx"] = fireWallSceneComponent;
+  if (has("lava-scene")) files["components/effects/LavaScene.tsx"] = lavaSceneComponent;
+  if (has("waterfall-split")) files["components/effects/WaterfallSplit.tsx"] = waterfallSplitComponent;
+  if (has("pond-reflect")) files["components/effects/PondReflect.tsx"] = pondReflectComponent;
 
   /* 3D / shaders */
   if (usesMesh) files["components/three/MeshObject.tsx"] = meshObjectComponent;

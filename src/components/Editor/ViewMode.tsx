@@ -8,6 +8,7 @@ import StyleWrap from "./StyleWrap";
 import { BackgroundEffect } from "./CanvasEffects";
 import PageScene from "./PageScene";
 import LiveCursor from "./LiveCursor";
+import ScrollStory from "./ScrollStory";
 
 const WIDTHS: Record<string, number | null> = { desktop: null, tablet: 820, mobile: 414 };
 const TT_CORNER: Record<string, string> = { tl: "top-16 left-4", tr: "top-16 right-4", bl: "bottom-4 left-4", br: "bottom-4 right-4" };
@@ -90,6 +91,7 @@ export default function ViewMode() {
             <PageScene scene={project.scene} />
           </div>
           <div data-site className="relative z-10 @container">{/* @container -> real responsive preview at any device width */}
+            <ScrollStory enabled={project.scrollStory?.enabled === true} mode={project.scrollStory?.mode} progress={project.scrollStory?.progress !== false} accent={project.theme.primary}>
             {page.blocks.map((block) => {
               const navAll = buildNav(page.blocks);
               const navHide = ((block.props._navHide as string) || "").split("|").filter(Boolean);
@@ -161,6 +163,7 @@ export default function ViewMode() {
                 </div>
               );
             })}
+            </ScrollStory>
           </div>
         </div>
       </div>

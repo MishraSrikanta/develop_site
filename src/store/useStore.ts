@@ -67,6 +67,12 @@ export const defaultTheme = (style = "minimal"): ThemeTokens => ({
   style,
 });
 
+export const defaultScrollStory = () => ({
+  enabled: false,
+  mode: "vertical" as const,
+  progress: true,
+});
+
 export const defaultThemeToggle = () => ({
   enabled: true,
   position: "tr" as const,
@@ -108,6 +114,8 @@ interface Store {
   /* data */
   projects: Project[];
   currentProjectId: string | null;
+  /** Ids of projects that live only in memory — NOT written to localStorage until saved. */
+  unsavedIds: string[];
 
   /* editor UI */
   view: View;
@@ -133,6 +141,9 @@ interface Store {
   /* project lifecycle */
   createProject: (name: string, mode: SiteMode, withDemo?: boolean, meta?: { heading?: string; image?: string }) => void;
   createFromTemplate: (tpl: TemplateMeta) => void;
+  /** Persist an in-memory (unsaved) project to localStorage. */
+  saveProject: (id?: string) => void;
+  isUnsaved: (id: string) => boolean;
   openProject: (id: string) => void;
   deleteProject: (id: string) => void;
   deleteProjects: (ids: string[]) => void;
@@ -190,6 +201,8 @@ interface Store {
   updateEffects: (patch: Partial<Project["effects"]>) => void;
   updateThemeToggle: (patch: Partial<NonNullable<Project["themeToggle"]>>) => void;
   resetThemeToggle: () => void;
+  setSeamless: (on: boolean) => void;
+  updateScrollStory: (patch: Partial<NonNullable<Project["scrollStory"]>>) => void;
 }
 
 function touch(p: Project): Project {
@@ -197,7 +210,8 @@ function touch(p: Project): Project {
 }
 
 export const useStore = create<Store>((set, get) => {
-  const persist = () => save(get().projects);
+  // Only saved projects reach localStorage; unsaved (draft) projects stay in memory.
+  const persist = () => save(get().projects.filter((p) => !get().unsavedIds.includes(p.id)));
   const clone = (p: Project): Project => JSON.parse(JSON.stringify(p));
 
   // mutate the current project immutably + persist + record undo history
@@ -214,6 +228,7 @@ export const useStore = create<Store>((set, get) => {
   return {
     projects: load(),
     currentProjectId: null,
+    unsavedIds: [],
     past: [],
     future: [],
 
@@ -268,6 +283,7 @@ export const useStore = create<Store>((set, get) => {
         selectedBlockId: null,
         past: [],
         future: [],
+        unsavedIds: [...s.unsavedIds, project.id],
       }));
       persist();
     },
@@ -285,9 +301,21 @@ export const useStore = create<Store>((set, get) => {
         currentPageId: project.pages[0].id,
         view: "editor",
         selectedBlockId: null,
+        unsavedIds: [...s.unsavedIds, project.id],
       }));
       persist();
     },
+
+    saveProject: (id) => {
+      const pid = id ?? get().currentProjectId;
+      if (!pid) return;
+      set((s) => ({
+        unsavedIds: s.unsavedIds.filter((x) => x !== pid),
+        projects: s.projects.map((p) => (p.id === pid ? touch(p) : p)),
+      }));
+      persist();
+    },
+    isUnsaved: (id) => get().unsavedIds.includes(id),
 
     openProject: (id) => {
       const p = get().projects.find((x) => x.id === id);
@@ -308,16 +336,16 @@ export const useStore = create<Store>((set, get) => {
     },
 
     deleteProject: (id) => {
-      set((s) => ({ projects: s.projects.filter((p) => p.id !== id) }));
+      set((s) => ({ projects: s.projects.filter((p) => p.id !== id), unsavedIds: s.unsavedIds.filter((x) => x !== id) }));
       persist();
     },
     deleteProjects: (ids) => {
       const set2 = new Set(ids);
-      set((s) => ({ projects: s.projects.filter((p) => !set2.has(p.id)) }));
+      set((s) => ({ projects: s.projects.filter((p) => !set2.has(p.id)), unsavedIds: s.unsavedIds.filter((x) => !set2.has(x)) }));
       persist();
     },
     deleteAllProjects: () => {
-      set({ projects: [] });
+      set({ projects: [], unsavedIds: [] });
       persist();
     },
 
@@ -622,5 +650,7 @@ export const useStore = create<Store>((set, get) => {
     updateEffects: (patch) => mutate((p) => ({ ...p, effects: { ...p.effects, ...patch } })),
     updateThemeToggle: (patch) => mutate((p) => ({ ...p, themeToggle: { ...defaultThemeToggle(), ...p.themeToggle, ...patch } })),
     resetThemeToggle: () => mutate((p) => ({ ...p, themeToggle: defaultThemeToggle() })),
+    setSeamless: (on) => mutate((p) => ({ ...p, seamless: on })),
+    updateScrollStory: (patch) => mutate((p) => ({ ...p, scrollStory: { ...defaultScrollStory(), ...p.scrollStory, ...patch } })),
   };
 });

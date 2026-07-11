@@ -58,6 +58,13 @@ export interface SceneConfig {
   image?: string; // url when type = "image"
 }
 
+/** Scroll-storytelling engine applied to the whole page. */
+export interface ScrollStoryConfig {
+  enabled: boolean;
+  mode: "vertical" | "horizontal" | "snap"; // how the story unfolds
+  progress: boolean; // show a scroll progress bar
+}
+
 /** Site-wide dark/light toggle button rendered over the hero. */
 export interface ThemeToggleConfig {
   enabled: boolean;
@@ -86,6 +93,10 @@ export interface Project {
   scene?: SceneConfig;
   /** site-wide dark/light toggle button (over the hero) */
   themeToggle?: ThemeToggleConfig;
+  /** merge sections into one seamless page — hides per-section hover boundaries */
+  seamless?: boolean;
+  /** scroll-storytelling engine (mode + progress bar) */
+  scrollStory?: ScrollStoryConfig;
   /** project-wide asset library (images/videos) usable in any image field */
   assets?: ProjectAsset[];
   createdAt: number;
@@ -139,6 +150,8 @@ export interface SectionDef {
   type: string;
   name: string;
   category: string;
+  /** optional second-level grouping within a category (e.g. Hero → "3D", "Rain") */
+  subcategory?: string;
   /** short tag shown in the library card */
   blurb: string;
   mode?: SiteMode | "any";

@@ -21,7 +21,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import clsx from "clsx";
-import { useStore, defaultThemeToggle } from "@/store/useStore";
+import { useStore, defaultThemeToggle, defaultScrollStory } from "@/store/useStore";
 import { SECTIONS, CATEGORIES } from "@/data/sections";
 import { SITE_THEMES, SITE_THEME_GROUPS } from "@/data/siteThemes";
 import {
@@ -208,7 +208,16 @@ function PagesPanel() {
   const setCurrentPage = useStore((s) => s.setCurrentPage);
   const addPage = useStore((s) => s.addPage);
   const removePage = useStore((s) => s.removePage);
+  const setSeamless = useStore((s) => s.setSeamless);
+  const updateScrollStory = useStore((s) => s.updateScrollStory);
   if (!project) return null;
+  const seamless = project.seamless === true;
+  const story = { ...defaultScrollStory(), ...project.scrollStory };
+  const scrollModes: { id: "vertical" | "horizontal" | "snap"; label: string }[] = [
+    { id: "vertical", label: "Vertical" },
+    { id: "horizontal", label: "Horizontal" },
+    { id: "snap", label: "Snap" },
+  ];
 
   return (
     <div className="flex flex-col">
@@ -241,7 +250,7 @@ function PagesPanel() {
           </div>
         ))}
       </div>
-      <div className="border-t border-ink-700/70 p-2">
+      <div className="space-y-2 border-t border-ink-700/70 p-2">
         <button
           onClick={() => {
             const name = prompt("Page name", "New Page");
@@ -251,17 +260,89 @@ function PagesPanel() {
         >
           <Plus size={14} /> Add Page
         </button>
+        <div className="rounded-lg bg-ink-850 p-2.5">
+          <div className="flex items-center justify-between">
+            <div className="field-label">Merge sections</div>
+            <button
+              onClick={() => setSeamless(!seamless)}
+              className={clsx("h-5 w-9 rounded-full transition-colors", seamless ? "bg-brand" : "bg-ink-700")}
+              aria-label="Merge sections"
+            >
+              <span className={clsx("block h-4 w-4 rounded-full bg-white transition-transform", seamless ? "translate-x-4" : "translate-x-0.5")} />
+            </button>
+          </div>
+          <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">
+            Blends every section into one seamless page — the hover boundary outlines between sections stop appearing. Optional; the selected section still highlights so you can keep editing.
+          </p>
+        </div>
+
+        <div className="rounded-lg bg-ink-850 p-2.5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="field-label">Scroll Story</div>
+            <button
+              onClick={() => updateScrollStory({ enabled: !story.enabled })}
+              className={clsx("h-5 w-9 rounded-full transition-colors", story.enabled ? "bg-brand" : "bg-ink-700")}
+              aria-label="Scroll story"
+            >
+              <span className={clsx("block h-4 w-4 rounded-full bg-white transition-transform", story.enabled ? "translate-x-4" : "translate-x-0.5")} />
+            </button>
+          </div>
+          <p className="text-[10.5px] leading-relaxed text-slate-500">
+            Turns the whole page into a scroll-driven story. Baked into the export. Open <b>View</b> to experience it.
+          </p>
+          {story.enabled && (
+            <>
+              <div>
+                <div className="field-label mb-1.5">Scroll mode</div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  {scrollModes.map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => updateScrollStory({ mode: m.id })}
+                      className={clsx(
+                        "rounded-md py-1.5 text-[11px] transition-colors",
+                        story.mode === m.id ? "bg-brand text-slate-100" : "bg-ink-800 text-slate-300 hover:text-slate-100"
+                      )}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">
+                  {story.mode === "horizontal"
+                    ? "Sections become full-screen panels; scrolling glides sideways."
+                    : story.mode === "snap"
+                    ? "Each section snaps cleanly into view as you scroll."
+                    : "Classic top-to-bottom flow with scroll-linked motion."}
+                </p>
+              </div>
+              <div className="flex items-center justify-between">
+                <div className="field-label">Progress bar</div>
+                <button
+                  onClick={() => updateScrollStory({ progress: !story.progress })}
+                  className={clsx("h-5 w-9 rounded-full transition-colors", story.progress ? "bg-brand" : "bg-ink-700")}
+                  aria-label="Progress bar"
+                >
+                  <span className={clsx("block h-4 w-4 rounded-full bg-white transition-transform", story.progress ? "translate-x-4" : "translate-x-0.5")} />
+                </button>
+              </div>
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
+const SUBCAT_ORDER = ["2D", "3D", "Natural element", "Rain", "Other"];
+
 function SectionsPanel() {
   const addBlock = useStore((s) => s.addBlock);
   const [q, setQ] = useState("");
   const [open, setOpen] = useState<Record<string, boolean>>({ Hero: true });
+  const [subOpen, setSubOpen] = useState<Record<string, boolean>>({});
   const searching = q.trim() !== "";
-  const match = (s: (typeof SECTIONS)[number]) => (s.name + s.blurb + s.category).toLowerCase().includes(q.toLowerCase());
+  const match = (s: (typeof SECTIONS)[number]) => (s.name + s.blurb + s.category + (s.subcategory ?? "")).toLowerCase().includes(q.toLowerCase());
 
   // Group non-child sections by category, keeping only groups that have matches.
   const groups = CATEGORIES.map((c) => ({
@@ -285,6 +366,47 @@ function SectionsPanel() {
       <p className="mt-0.5 text-[11px] text-slate-500 line-clamp-1">{s.blurb}</p>
     </button>
   );
+
+  /** Render a category's items — flat, or split into collapsible sub-groups when
+   *  the category uses subcategories (e.g. Hero → 2D / 3D / Natural element / Rain). */
+  const renderGroupItems = (g: { cat: string; items: (typeof SECTIONS)[number][] }) => {
+    const hasSubs = g.items.some((s) => s.subcategory);
+    if (!hasSubs) return <div className="space-y-2">{g.items.map(Card)}</div>;
+
+    const bySub = new Map<string, (typeof SECTIONS)[number][]>();
+    for (const s of g.items) {
+      const key = s.subcategory || "Other";
+      (bySub.get(key) ?? bySub.set(key, []).get(key)!).push(s);
+    }
+    const orderedSubs = [
+      ...SUBCAT_ORDER.filter((k) => bySub.has(k)),
+      ...[...bySub.keys()].filter((k) => !SUBCAT_ORDER.includes(k)),
+    ];
+    return (
+      <div className="space-y-1.5">
+        {orderedSubs.map((sc) => {
+          const items = bySub.get(sc)!;
+          const skey = g.cat + "::" + sc;
+          const sOpen = searching || subOpen[skey] !== false; // sub-groups open by default
+          return (
+            <div key={skey} className="rounded-lg border border-ink-700/50 bg-ink-900/40">
+              <button
+                onClick={() => setSubOpen((o) => ({ ...o, [skey]: sOpen ? false : true }))}
+                className="flex w-full items-center justify-between px-2.5 py-1.5 text-left hover:bg-ink-800/50"
+              >
+                <span className="text-[10px] font-semibold uppercase tracking-wider text-brand-400/90">{sc}</span>
+                <span className="flex items-center gap-1 text-[10px] text-slate-500">
+                  {items.length}
+                  <ChevronDown size={12} className={clsx("transition-transform", sOpen && "rotate-180")} />
+                </span>
+              </button>
+              {sOpen && <div className="space-y-2 p-2 pt-0.5">{items.map(Card)}</div>}
+            </div>
+          );
+        })}
+      </div>
+    );
+  };
 
   return (
     <div className="flex flex-col min-h-0">
@@ -310,7 +432,7 @@ function SectionsPanel() {
                   <ChevronDown size={13} className={clsx("transition-transform", isOpen && "rotate-180")} />
                 </span>
               </button>
-              {isOpen && <div className="space-y-2 p-2">{g.items.map(Card)}</div>}
+              {isOpen && <div className="p-2">{renderGroupItems(g)}</div>}
             </div>
           );
         })}

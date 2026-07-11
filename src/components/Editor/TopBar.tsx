@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronLeft,
   Monitor,
@@ -9,12 +11,14 @@ import {
   ZoomIn,
   ZoomOut,
   Download,
-  Sparkles,
   Wand2,
   Eye,
   Undo2,
   Redo2,
   Settings,
+  Save,
+  Check,
+  Trash2,
 } from "lucide-react";
 import clsx from "clsx";
 import { useStore } from "@/store/useStore";
@@ -40,15 +44,30 @@ export default function TopBar() {
   const setShowAssistant = useStore((s) => s.setShowAssistant);
   const showAssistant = useStore((s) => s.showAssistant);
   const renameProject = useStore((s) => s.renameProject);
+  const saveProject = useStore((s) => s.saveProject);
+  const unsaved = useStore((s) => (s.currentProjectId ? s.unsavedIds.includes(s.currentProjectId) : false));
   const canUndo = useStore((s) => s.past.length > 0);
   const canRedo = useStore((s) => s.future.length > 0);
   const [editing, setEditing] = useState(false);
+  const [justSaved, setJustSaved] = useState(false);
+  const [askSave, setAskSave] = useState(false);
 
   if (!project) return null;
 
+  const doSave = () => {
+    saveProject();
+    setJustSaved(true);
+    setTimeout(() => setJustSaved(false), 1600);
+  };
+
+  const handleBack = () => {
+    if (unsaved) setAskSave(true);
+    else goDashboard();
+  };
+
   return (
     <header className="flex items-center gap-2 sm:gap-3 border-b border-ink-700/70 bg-ink-900 px-2 sm:px-3 py-2">
-      <button onClick={goDashboard} className="btn-ghost !px-2" title="Back to dashboard">
+      <button onClick={handleBack} className="btn-ghost !px-2" title="Back to dashboard">
         <ChevronLeft size={18} />
       </button>
 
@@ -160,10 +179,92 @@ export default function TopBar() {
         <Settings size={16} />
       </button>
 
+      <button
+        onClick={doSave}
+        disabled={!unsaved && !justSaved}
+        className={clsx(
+          "btn-outline !px-2.5 transition-colors",
+          unsaved ? "border-amber-500/60 text-amber-300 hover:border-amber-400" : "text-emerald-400 border-emerald-500/30",
+        )}
+        title={unsaved ? "Save project to your library" : "All changes saved"}
+      >
+        {unsaved ? <Save size={15} /> : <Check size={15} />}
+        <span className="hidden sm:inline">{unsaved ? "Save" : justSaved ? "Saved!" : "Saved"}</span>
+      </button>
+
       <button onClick={() => setShowExport(true)} className="btn-primary !px-3">
         <Download size={15} />
         <span className="hidden sm:inline">Export Project</span>
       </button>
+
+      {typeof document !== "undefined" &&
+        createPortal(
+          <AnimatePresence>
+            {askSave && (
+              <motion.div
+                className="fixed inset-0 z-[200] flex items-center justify-center p-4"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={() => setAskSave(false)} />
+                <motion.div
+                  role="alertdialog"
+                  aria-modal="true"
+                  initial={{ opacity: 0, scale: 0.94, y: 14 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.96, y: 8 }}
+                  transition={{ type: "spring", stiffness: 320, damping: 26 }}
+                  className="relative w-full max-w-md overflow-hidden rounded-2xl border border-ink-700 bg-ink-900 shadow-2xl"
+                >
+                  <div className="flex gap-4 p-5">
+                    <span className="mt-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-500/15 text-amber-400">
+                      <Save size={19} />
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-base font-semibold text-slate-100">Save “{project.name}”?</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-slate-400">
+                        This project isn’t in your library yet. Save it to keep it, or leave without saving — it won’t be stored.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex flex-wrap justify-end gap-2 border-t border-ink-700/70 bg-ink-850/60 px-5 py-3.5">
+                    <button
+                      onClick={() => {
+                        setAskSave(false);
+                        useStore.getState().deleteProject(project.id);
+                        goDashboard();
+                      }}
+                      className="mr-auto flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium text-red-400 hover:bg-red-500/10"
+                    >
+                      <Trash2 size={14} /> Discard
+                    </button>
+                    <button
+                      onClick={() => {
+                        setAskSave(false);
+                        goDashboard();
+                      }}
+                      className="rounded-lg px-4 py-2 text-sm font-medium text-slate-300 hover:bg-ink-800"
+                    >
+                      Don’t save
+                    </button>
+                    <button
+                      onClick={() => {
+                        saveProject();
+                        setAskSave(false);
+                        goDashboard();
+                      }}
+                      className="flex items-center gap-1.5 rounded-lg bg-brand px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-brand-600"
+                    >
+                      <Save size={14} /> Save & exit
+                    </button>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body,
+        )}
     </header>
   );
 }

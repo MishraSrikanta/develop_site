@@ -21,6 +21,7 @@ export default function SectionRenderer({
   navCandidates?: NavItem[];
 }) {
   const selectedBlockId = useStore((s) => s.selectedBlockId);
+  const seamless = useStore((s) => s.current()?.seamless === true);
   const selectBlock = useStore((s) => s.selectBlock);
   const removeBlock = useStore((s) => s.removeBlock);
   const duplicateBlock = useStore((s) => s.duplicateBlock);
@@ -107,7 +108,7 @@ export default function SectionRenderer({
       <div
         className={clsx(
           "pointer-events-none absolute inset-0 z-20 ring-inset transition",
-          selected ? "ring-2 ring-brand" : "ring-0 group-hover/section:ring-1 group-hover/section:ring-brand/40"
+          selected ? "ring-2 ring-brand" : seamless ? "ring-0" : "ring-0 group-hover/section:ring-1 group-hover/section:ring-brand/40"
         )}
       />
 

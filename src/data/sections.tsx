@@ -23,6 +23,27 @@ import AetherFlow from "@/components/Editor/AetherFlow";
 import FlowLines from "@/components/Editor/FlowLines";
 import GLSLHillsHero from "@/components/Editor/GLSLHillsHero";
 import ParticleCanvas from "@/components/Editor/ParticleCanvas";
+import ZedianHero from "@/components/Editor/ZedianHero";
+import EathanHero from "@/components/Editor/EathanHero";
+import FluxoHero from "@/components/Editor/FluxoHero";
+import QuantumHero from "@/components/Editor/QuantumHero";
+import AgencyHero from "@/components/Editor/AgencyHero";
+import CriptonHero from "@/components/Editor/CriptonHero";
+import MatrixHero from "@/components/Editor/MatrixHero";
+import AltoHero from "@/components/Editor/AltoHero";
+import PineHero from "@/components/Editor/PineHero";
+import StormScene from "@/components/Editor/StormScene";
+import WaterfallSplit from "@/components/Editor/WaterfallSplit";
+import PondReflect from "@/components/Editor/PondReflect";
+import OceanNightHero from "@/components/Editor/OceanNightHero";
+import SnowScene from "@/components/Editor/SnowScene";
+import UnderOcean from "@/components/Editor/UnderOcean";
+import BeachScene from "@/components/Editor/BeachScene";
+import LeafDrops from "@/components/Editor/LeafDrops";
+import LeafDropsSide from "@/components/Editor/LeafDropsSide";
+import CampfireScene from "@/components/Editor/CampfireScene";
+import FireWallScene from "@/components/Editor/FireWallScene";
+import LavaScene from "@/components/Editor/LavaScene";
 import { asset } from "@/data/assets";
 
 /* ============================================================================
@@ -307,6 +328,7 @@ const heroCenter: SectionDef = {
   type: "hero-center",
   name: "Hero — Spotlight",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Centered headline with a soft single-hue glow",
   defaults: {
     badge: "Now in public beta",
@@ -372,6 +394,7 @@ const heroSplit: SectionDef = {
   type: "hero-split",
   name: "Hero — Split",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Two-column hero with product image",
   defaults: {
     title: "The design tool that writes its own code",
@@ -413,6 +436,7 @@ const hero3d: SectionDef = {
   type: "hero-3d",
   name: "Hero — 3D Scene",
   category: "Hero",
+  subcategory: "3D",
   mode: "3d",
   slot: true,
   blurb: "Interactive R3F hero — add any overlay (heading, button…)",
@@ -495,6 +519,7 @@ const heroShader: SectionDef = {
   type: "hero-shader",
   name: "Hero — Shader",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Left headings over an animated shader (preset or custom GLSL)",
   defaults: {
     title: "Built on the bleeding edge",
@@ -639,6 +664,7 @@ const videoHero: SectionDef = {
   type: "video-hero",
   name: "Video Hero — Editorial",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Full-screen video with exclusion-blend overlays + pill CTA",
   defaults: {
     video: "https://d8j0ntlcm91z4.cloudfront.net/user_39ca84eAE1ODL9hbR5VhoEj8tBf/hf_20260625_154401_a664f076-b971-4557-8728-40ef9ea4c49b.mp4",
@@ -747,6 +773,7 @@ const spotlightHero: SectionDef = {
   type: "spotlight-hero",
   name: "Spotlight Hero",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Move the mouse to reveal a hidden image; word-reveal headline",
   defaults: {
     baseImg: "https://images.unsplash.com/photo-1490481651871-ab68de25d43d?auto=format&fit=crop&q=80&w=1600",
@@ -818,6 +845,7 @@ const bentoMosaic: SectionDef = {
   type: "bento-mosaic",
   name: "Bento Mosaic Hero",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Cards share one image as a seamless mosaic (masked cards)",
   defaults: {
     image: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260624_113640_ccf3cf97-d447-425b-a134-d7b09fc743fc.png&w=1280&q=85",
@@ -888,6 +916,7 @@ const toonhubHero: SectionDef = {
   type: "toonhub-hero",
   name: "Carousel Hero (Toon)",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Figurine carousel with crossfading background + ghost text",
   defaults: {
     brand: "TOONHUB",
@@ -923,6 +952,7 @@ const orbitHero: SectionDef = {
   type: "orbit-hero",
   name: "Orbit Hero (Talent)",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Rotating avatar orbits + count-up + typewriter headline",
   defaults: {
     bgImage: "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260624_111401_56af5012-2263-45d3-849a-8688084d7c2a.png&w=1280&q=85",
@@ -969,6 +999,7 @@ const shaderHero: SectionDef = {
   type: "shader-hero",
   name: "Shader Hero (WebGL)",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Animated RGB sine-wave shader background + glass button",
   defaults: {
     heading: "Design is Everything",
@@ -1007,6 +1038,7 @@ const heroParallax: SectionDef = {
   type: "hero-parallax",
   name: "Hero Parallax (3D)",
   category: "Hero",
+  subcategory: "2D",
   blurb: "3 rows of cards slide opposite ways with a 3D tilt as you scroll",
   defaults: {
     heading: "The Ultimate\ndevelopment studio",
@@ -1031,6 +1063,7 @@ const halideHero: SectionDef = {
   type: "halide-hero",
   name: "Halide Hero (3D Layers)",
   category: "Hero",
+  subcategory: "2D",
   blurb: "3D-tilted photo-layer stack, mouse parallax, film grain",
   defaults: {
     img1: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&q=80&w=1200",
@@ -1100,6 +1133,7 @@ const promoHero: SectionDef = {
   type: "promo-hero",
   name: "Promo Hero — Logo Marquee",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Nav + headline + CTAs + scrolling logo strip with blurred edges",
   defaults: {
     brand: "NS",
@@ -1200,6 +1234,7 @@ const glslHillsHero: SectionDef = {
   type: "glsl-hills-hero",
   name: "GLSL Hills Hero",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Animated flowing wireframe hills + light/dark/random mode",
   defaults: {
     mode: "random",
@@ -1228,6 +1263,7 @@ const particleHero: SectionDef = {
   type: "particle-hero",
   name: "Particle Fountain Hero",
   category: "Hero",
+  subcategory: "3D",
   blurb: "WebGL hue-cycling particle fountain that follows the cursor",
   defaults: {
     title: "MOVE YOUR MOUSE",
@@ -1268,12 +1304,2311 @@ const particleHero: SectionDef = {
 };
 
 /* ============================================================================
+ * ZEDIAN PORTFOLIO HERO — outline headline + draggable floating ID card.
+ * ========================================================================== */
+const zedianHero: SectionDef = {
+  type: "zedian-hero",
+  name: "Portfolio Hero — ID Card",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Dark portfolio hero with outline headline + draggable ID badge",
+  defaults: {
+    eyebrow: "UX/UI DESIGNER",
+    titleLine1: "DIGITAL",
+    titleLine2: "EXPERIENCES",
+    body: "I craft high-end digital experiences where bold design meets flawless engineering — turning ideas into interfaces people remember.",
+    cta1: "View My Work",
+    cta2: "Contact Me",
+    portrait: "https://images.unsplash.com/photo-1531123897727-8f129e1688ce?q=80&w=600&auto=format&fit=crop",
+    cardName: "Zedian.",
+    cardRole: "Lead UX/UI Designer",
+    bgWord: "DESIGN",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("titleLine1", "Title line 1 (solid)"),
+    f.text("titleLine2", "Title line 2 (outline)"),
+    f.area("body", "Body"),
+    f.text("cta1", "Primary CTA"),
+    f.text("cta2", "Secondary CTA"),
+    f.img("portrait", "Portrait image"),
+    f.text("cardName", "Card name"),
+    f.text("cardRole", "Card role"),
+    f.text("bgWord", "Background word"),
+  ],
+  Preview: ({ props, theme }) => (
+    <ZedianHero
+      eyebrow={p(props, "eyebrow")}
+      titleLine1={p(props, "titleLine1")}
+      titleLine2={p(props, "titleLine2")}
+      body={p(props, "body")}
+      cta1={p(props, "cta1")}
+      cta2={p(props, "cta2")}
+      portrait={p(props, "portrait")}
+      cardName={p(props, "cardName")}
+      cardRole={p(props, "cardRole")}
+      bgWord={p(props, "bgWord")}
+      accent={theme.primary}
+      bg={theme.background}
+      fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<ZedianHero eyebrow={${JSON.stringify(p(props, "eyebrow"))}} titleLine1={${JSON.stringify(p(props, "titleLine1"))}} titleLine2={${JSON.stringify(p(props, "titleLine2"))}} body={${JSON.stringify(p(props, "body"))}} cta1={${JSON.stringify(p(props, "cta1"))}} cta2={${JSON.stringify(p(props, "cta2"))}} portrait={${JSON.stringify(p(props, "portrait"))}} cardName={${JSON.stringify(p(props, "cardName"))}} cardRole={${JSON.stringify(p(props, "cardRole"))}} bgWord={${JSON.stringify(p(props, "bgWord"))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+/* ============================================================================
+ * EATHAN HERO — high-contrast creative-director portfolio (three.js particles).
+ * ========================================================================== */
+const eathanHero: SectionDef = {
+  type: "eathan-hero",
+  name: "Creative Director Hero",
+  category: "Hero",
+  subcategory: "3D",
+  blurb: "High-contrast portfolio: particle field, scramble headline, cut-out",
+  defaults: {
+    logo: "EATHAN",
+    links: "ARCHIVE | PROCESS | LABS",
+    action: "COMMISSION",
+    headTop: "DESIGN WITH",
+    words: "PURPOSE | IMPACT | INTENT",
+    bio: "I'm Eathan — a freelance UI/UX designer crafting bold, high-contrast digital experiences that are intuitive, impactful, and built to stand out.",
+    heroImage: "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/hero_main_1.png.png",
+    marquee: "EATHAN ROY // CREATIVE DIRECTOR //",
+    lineColor: "#88aaff",
+  },
+  fields: [
+    f.text("logo", "Logo text"),
+    f.list("links", "Nav links", [{ key: "label", label: "Link" }]),
+    f.text("action", "Action button"),
+    f.text("headTop", "Headline top (outline)"),
+    f.list("words", "Rotating words", [{ key: "word", label: "Word" }]),
+    f.area("bio", "Bio"),
+    f.img("heroImage", "Hero cut-out image"),
+    f.text("marquee", "Footer marquee"),
+    f.color("lineColor", "Energy line color", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <EathanHero
+      logo={p(props, "logo")}
+      links={p(props, "links")}
+      action={p(props, "action")}
+      headTop={p(props, "headTop")}
+      words={p(props, "words")}
+      bio={p(props, "bio")}
+      heroImage={p(props, "heroImage")}
+      marquee={p(props, "marquee")}
+      accent={theme.primary}
+      bg={theme.background}
+      fg={theme.foreground}
+      lineColor={p(props, "lineColor", "#88aaff")}
+    />
+  ),
+  emit: (props) => `<EathanHero logo={${JSON.stringify(p(props, "logo"))}} links={${JSON.stringify(p(props, "links"))}} action={${JSON.stringify(p(props, "action"))}} headTop={${JSON.stringify(p(props, "headTop"))}} words={${JSON.stringify(p(props, "words"))}} bio={${JSON.stringify(p(props, "bio"))}} heroImage={${JSON.stringify(p(props, "heroImage"))}} marquee={${JSON.stringify(p(props, "marquee"))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" lineColor={${JSON.stringify(p(props, "lineColor", "#88aaff"))}} />`,
+};
+
+/* ============================================================================
+ * ECONEXA HERO — light premium eco hero: floating video + trusted-by row.
+ * ========================================================================== */
+const ARROW_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
+const LEAF_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>';
+const econexaHero: SectionDef = {
+  type: "econexa-hero",
+  name: "Eco Hero — Floating Video",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Light sustainable hero with a floating video + trusted-by logos",
+  defaults: {
+    logo: "EcoNexa",
+    links: "Home | Services | Projects | About | Contact",
+    navCta: "Get Started",
+    overline: "Sustainable Solutions",
+    title: "Building a Greener Future Together",
+    body: "We empower communities and businesses with sustainable solutions that cut costs, reduce impact, and build a cleaner tomorrow.",
+    cta: "Get Started",
+    trustedLabel: "Trusted by industry leaders",
+    trusted: "GreenFuture | EcoBuild | SolarCity | PureGrid",
+    video: "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/floating_island_bg_hero.mp4",
+  },
+  fields: [
+    f.text("logo", "Logo text"),
+    f.list("links", "Nav links", [{ key: "label", label: "Link" }]),
+    f.text("navCta", "Nav button"),
+    f.text("overline", "Overline"),
+    f.area("title", "Headline"),
+    f.area("body", "Body"),
+    f.text("cta", "CTA button"),
+    f.text("trustedLabel", "Trusted-by label"),
+    f.list("trusted", "Trusted companies", [{ key: "name", label: "Name" }]),
+    f.text("video", "Hero video URL"),
+  ],
+  Preview: ({ props, theme }) => (
+    <section className="relative w-full overflow-hidden" style={{ background: theme.background, color: theme.foreground }}>
+      <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-5 @[900px]:px-8" style={{ background: mix(theme.background, 70), backdropFilter: "blur(12px)" }}>
+        <div className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+          <span className="grid h-7 w-7 place-items-center rounded-lg text-white" style={{ background: theme.primary }} dangerouslySetInnerHTML={{ __html: LEAF_SVG }} />
+          {p(props, "logo")}
+        </div>
+        <nav className="hidden items-center gap-7 text-sm font-medium @[768px]:flex" style={{ color: theme.muted }}>
+          {list(p(props, "links")).map((l, i) => <a key={i} href="#" className="transition-colors hover:opacity-70">{l}</a>)}
+        </nav>
+        <button className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: theme.primary }}>{p(props, "navCta")}</button>
+      </header>
+
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 py-16 @[900px]:grid-cols-[55fr_45fr] @[900px]:px-8 @[900px]:py-24">
+        <div>
+          <div className="mb-5 text-xs font-bold uppercase tracking-widest" style={{ color: theme.primary }}>{p(props, "overline")}</div>
+          <h1 className="font-extrabold leading-[1.1] tracking-tight" style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)" }}>{p(props, "title")}</h1>
+          <p className="mt-6 max-w-lg text-base leading-relaxed @[900px]:text-lg" style={{ color: theme.muted }}>{p(props, "body")}</p>
+          <button className="mt-8 inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: theme.primary, boxShadow: `0 14px 34px ${mix(theme.primary, 30)}` }}>
+            {p(props, "cta")}
+            <span dangerouslySetInnerHTML={{ __html: ARROW_SVG }} />
+          </button>
+          <div className="mt-14">
+            <div className="mb-4 text-xs font-semibold uppercase tracking-widest" style={{ color: theme.muted }}>{p(props, "trustedLabel")}</div>
+            <div className="flex flex-wrap items-center gap-6" style={{ color: theme.muted }}>
+              {list(p(props, "trusted")).map((n, i) => (
+                <div key={i} className="flex items-center gap-1.5 text-sm font-semibold opacity-60">
+                  <span dangerouslySetInnerHTML={{ __html: LEAF_SVG }} />{n}
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <div className="relative flex items-center justify-center">
+          <video src={p(props, "video")} autoPlay muted loop playsInline className="h-auto w-full object-contain opacity-40 @[900px]:opacity-100" style={{ mixBlendMode: "multiply" }} />
+        </div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="relative w-full overflow-hidden" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <header className="sticky top-0 z-30 flex items-center justify-between px-6 py-5 md:px-8" style={{ background: "color-mix(in srgb, var(--bg) 70%, transparent)", backdropFilter: "blur(12px)" }}>
+        <div className="flex items-center gap-2 text-lg font-extrabold tracking-tight">
+          <span className="grid h-7 w-7 place-items-center rounded-lg text-white" style={{ background: "var(--primary)" }} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(LEAF_SVG)} }} />
+          ${t(p(props, "logo"))}
+        </div>
+        <nav className="hidden items-center gap-7 text-sm font-medium md:flex ${MUTED}">
+          ${list(p(props, "links")).map((l) => `<a href="#" className="transition-colors hover:opacity-70">${t(l)}</a>`).join("")}
+        </nav>
+        <button onClick={() => console.log("Button Clicked")} className="rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: "var(--primary)" }}>${t(p(props, "navCta"))}</button>
+      </header>
+
+      <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-10 px-6 py-16 md:grid-cols-[55fr_45fr] md:px-8 md:py-24">
+        <div>
+          <div className="mb-5 text-xs font-bold uppercase tracking-widest" style={{ color: "var(--primary)" }}>${t(p(props, "overline"))}</div>
+          <h1 className="font-extrabold leading-[1.1] tracking-tight" style={{ fontSize: "clamp(2.5rem, 6vw, 4rem)" }}>${t(p(props, "title"))}</h1>
+          <p className="mt-6 max-w-lg text-base leading-relaxed md:text-lg ${MUTED}">${t(p(props, "body"))}</p>
+          <button onClick={() => console.log("Button Clicked")} className="mt-8 inline-flex items-center gap-2 rounded-xl px-8 py-4 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: "var(--primary)", boxShadow: "0 14px 34px color-mix(in srgb, var(--primary) 30%, transparent)" }}>
+            ${t(p(props, "cta"))}
+            <span dangerouslySetInnerHTML={{ __html: ${JSON.stringify(ARROW_SVG)} }} />
+          </button>
+          <div className="mt-14">
+            <div className="mb-4 text-xs font-semibold uppercase tracking-widest ${MUTED}">${t(p(props, "trustedLabel"))}</div>
+            <div className="flex flex-wrap items-center gap-6 ${MUTED}">
+              ${list(p(props, "trusted")).map((n) => `<div className="flex items-center gap-1.5 text-sm font-semibold opacity-60"><span dangerouslySetInnerHTML={{ __html: ${JSON.stringify(LEAF_SVG)} }} />${t(n)}</div>`).join("")}
+            </div>
+          </div>
+        </div>
+        <div className="relative flex items-center justify-center">
+          <video src=${JSON.stringify(p(props, "video"))} autoPlay muted loop playsInline className="h-auto w-full object-contain opacity-40 md:opacity-100" style={{ mixBlendMode: "multiply" }} />
+        </div>
+      </div>
+    </section>`,
+};
+
+/* ============================================================================
+ * STORM SCENE — dark rain + thunderstorm (wind-tilted rain, ground shatter,
+ * lightning that the raindrops reflect). Everything editable.
+ * ========================================================================== */
+const stormScene: SectionDef = {
+  type: "storm-scene",
+  name: "Storm Scene — Rain & Thunder",
+  category: "Hero",
+  subcategory: "Rain",
+  blurb: "Realistic rain tilted by wind, ground splash & reflecting lightning",
+  defaults: {
+    eyebrow: "Nocturne",
+    title: "The Storm Breaks",
+    subtitle: "Rain falls sideways in the wind while lightning splits the dark.",
+    rainCount: 600,
+    wind: 120,
+    fallSpeed: 900,
+    dropLength: 70,
+    interval: 2,
+    flashColor: "#dbe8ff",
+    rainColor: "#9db4d0",
+    clouds: 0.6,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("rainCount", "Rain quantity", 100, 1500, 50, "Storm"),
+    f.range("wind", "Air flow (wind)", -600, 600, 20, "Storm"),
+    f.range("fallSpeed", "Fall speed", 300, 1800, 50, "Storm"),
+    f.range("dropLength", "Drop length", 20, 160, 5, "Storm"),
+    f.range("interval", "Lightning interval (s)", 0.5, 8, 0.5, "Storm"),
+    f.color("flashColor", "Lightning color", "Storm"),
+    f.color("rainColor", "Rain color", "Storm"),
+    f.range("clouds", "Storm clouds", 0, 1, 0.05, "Clouds"),
+  ],
+  Preview: ({ props, theme }) => (
+    <StormScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      rainCount={pn(props, "rainCount", 600)} wind={pn(props, "wind", 120)} fallSpeed={pn(props, "fallSpeed", 900)}
+      dropLength={pn(props, "dropLength", 70)} interval={pn(props, "interval", 2)}
+      flashColor={p(props, "flashColor", "#dbe8ff")} rainColor={p(props, "rainColor", "#9db4d0")} clouds={pn(props, "clouds", 0.6)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<StormScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} rainCount={${pn(props, "rainCount", 600)}} wind={${pn(props, "wind", 120)}} fallSpeed={${pn(props, "fallSpeed", 900)}} dropLength={${pn(props, "dropLength", 70)}} interval={${pn(props, "interval", 2)}} flashColor={${JSON.stringify(p(props, "flashColor", "#dbe8ff"))}} rainColor={${JSON.stringify(p(props, "rainColor", "#9db4d0"))}} clouds={${pn(props, "clouds", 0.6)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const leafDrops: SectionDef = {
+  type: "leaf-drops",
+  name: "Leaf & Droplets — Macro",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Cordate leaf with refractive pendant droplets & blurred bokeh",
+  defaults: {
+    eyebrow: "Morning Dew",
+    title: "A Single Drop",
+    subtitle: "Caught at the tip of a leaf — swelling, glinting, letting go.",
+    interval: 1.6,
+    lightIntensity: 3, lightColor: "#fff4e0", reflectivity: 0.85,
+    leafColor: "#3c7d34", bgTop: "#cfe8d0", bgBottom: "#20402a", exposure: 1.05,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("interval", "Drop interval (s)", 0.3, 6, 0.1, "Drops"),
+    f.range("reflectivity", "Droplet reflectivity", 0, 1, 0.05, "Drops"),
+    f.range("lightIntensity", "Light intensity", 0, 8, 0.2, "Light"),
+    f.color("lightColor", "Light color", "Light"),
+    f.color("leafColor", "Leaf color", "Scene"),
+    f.color("bgTop", "Background (top)", "Scene"),
+    f.color("bgBottom", "Background (bottom)", "Scene"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Scene"),
+  ],
+  Preview: ({ props, theme }) => (
+    <LeafDrops
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      interval={pn(props, "interval", 1.6)} lightIntensity={pn(props, "lightIntensity", 3)} lightColor={p(props, "lightColor", "#fff4e0")} reflectivity={pn(props, "reflectivity", 0.85)}
+      leafColor={p(props, "leafColor", "#3c7d34")} bgTop={p(props, "bgTop", "#cfe8d0")} bgBottom={p(props, "bgBottom", "#20402a")} exposure={pn(props, "exposure", 1.05)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<LeafDrops eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} interval={${pn(props, "interval", 1.6)}} lightIntensity={${pn(props, "lightIntensity", 3)}} lightColor={${JSON.stringify(p(props, "lightColor", "#fff4e0"))}} reflectivity={${pn(props, "reflectivity", 0.85)}} leafColor={${JSON.stringify(p(props, "leafColor", "#3c7d34"))}} bgTop={${JSON.stringify(p(props, "bgTop", "#cfe8d0"))}} bgBottom={${JSON.stringify(p(props, "bgBottom", "#20402a"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const lavaScene: SectionDef = {
+  type: "lava-scene",
+  name: "Lava — Molten Floor",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Flowing emissive lava floor, popping fire bubbles & scattering sparks",
+  defaults: {
+    eyebrow: "The Deep Below",
+    title: "Rivers of Molten Rock",
+    subtitle: "The crust splits and glows as bubbles burst and sparks spiral up into the dark.",
+    lavaIntensity: 1.2, flow: 1, bubbleRate: 1, particles: 500, scatter: 0.6,
+    lavaColor: "#ff5510", crustColor: "#180b08", exposure: 1.05, bg: "#0a0503",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("lavaIntensity", "Lava glow", 0.2, 3, 0.1, "Lava"),
+    f.range("flow", "Flow speed", 0, 3, 0.1, "Lava"),
+    f.range("bubbleRate", "Bubble rate", 0.2, 3, 0.1, "Fire"),
+    f.range("particles", "Fire particles", 0, 900, 50, "Fire"),
+    f.range("scatter", "Particle scatter", 0, 1, 0.05, "Fire"),
+    f.color("lavaColor", "Lava color", "Lava"),
+    f.color("crustColor", "Crust color", "Lava"),
+    f.color("bg", "Background", "Scene"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Scene"),
+  ],
+  Preview: ({ props, theme }) => (
+    <LavaScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      lavaIntensity={pn(props, "lavaIntensity", 1.2)} flow={pn(props, "flow", 1)} bubbleRate={pn(props, "bubbleRate", 1)} particles={pn(props, "particles", 500)} scatter={pn(props, "scatter", 0.6)}
+      lavaColor={p(props, "lavaColor", "#ff5510")} crustColor={p(props, "crustColor", "#180b08")} exposure={pn(props, "exposure", 1.05)}
+      accent={theme.primary} bg={p(props, "bg", "#0a0503")} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<LavaScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} lavaIntensity={${pn(props, "lavaIntensity", 1.2)}} flow={${pn(props, "flow", 1)}} bubbleRate={${pn(props, "bubbleRate", 1)}} particles={${pn(props, "particles", 500)}} scatter={${pn(props, "scatter", 0.6)}} lavaColor={${JSON.stringify(p(props, "lavaColor", "#ff5510"))}} crustColor={${JSON.stringify(p(props, "crustColor", "#180b08"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg={${JSON.stringify(p(props, "bg", "#0a0503"))}} fg="var(--fg)" />`,
+};
+
+const campfireScene: SectionDef = {
+  type: "campfire-scene",
+  name: "Campfire — Night Fire",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Cinematic GLSL flames ringed by rocks, flickering light & embers",
+  defaults: {
+    eyebrow: "After Dark",
+    title: "Gather by the Fire",
+    subtitle: "Embers spiral into the night while the flames throw warm light across the stones.",
+    fireIntensity: 1.2, flameHeight: 1.6, emberAmount: 0.7, scatter: 0.3,
+    fireColor: "#ff7a1a", rockColor: "#3a3634", exposure: 1.05, bg: "#080606",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("fireIntensity", "Fire intensity", 0.2, 3, 0.1, "Fire"),
+    f.range("flameHeight", "Flame height", 0.5, 3, 0.1, "Fire"),
+    f.range("emberAmount", "Embers", 0, 1, 0.05, "Fire"),
+    f.range("scatter", "Ember scatter", 0, 1, 0.05, "Fire"),
+    f.color("fireColor", "Fire color", "Fire"),
+    f.color("rockColor", "Rock color", "Scene"),
+    f.color("bg", "Background", "Scene"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Scene"),
+  ],
+  Preview: ({ props, theme }) => (
+    <CampfireScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      fireIntensity={pn(props, "fireIntensity", 1.2)} flameHeight={pn(props, "flameHeight", 1.6)} emberAmount={pn(props, "emberAmount", 0.7)} scatter={pn(props, "scatter", 0.3)}
+      fireColor={p(props, "fireColor", "#ff7a1a")} rockColor={p(props, "rockColor", "#3a3634")} exposure={pn(props, "exposure", 1.05)}
+      accent={theme.primary} bg={p(props, "bg", "#080606")} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<CampfireScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} fireIntensity={${pn(props, "fireIntensity", 1.2)}} flameHeight={${pn(props, "flameHeight", 1.6)}} emberAmount={${pn(props, "emberAmount", 0.7)}} scatter={${pn(props, "scatter", 0.3)}} fireColor={${JSON.stringify(p(props, "fireColor", "#ff7a1a"))}} rockColor={${JSON.stringify(p(props, "rockColor", "#3a3634"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg={${JSON.stringify(p(props, "bg", "#080606"))}} fg="var(--fg)" />`,
+};
+
+const fireWallScene: SectionDef = {
+  type: "firewall-scene",
+  name: "Fire Wall — Lit Text",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Rock wall + ground campfire; text revealed by gusting fire light & shadows",
+  defaults: {
+    eyebrow: "Firelight",
+    title: "Written in the Stone",
+    subtitle: "Letters carved into the rock catch the firelight — deepening as the flames flare, softening as they settle.",
+    wallText: "STAY WILD | KEEP THE FIRE",
+    fireIntensity: 1.4, flicker: 1, scatter: 0.3, fireColor: "#ff7a1a", wallColor: "#6a5d4e", textColor: "#c9b48c", exposure: 1.05, bg: "#0b0806",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.list("wallText", "Wall text lines", [{ key: "line", label: "Line" }]),
+    f.range("fireIntensity", "Fire intensity", 0.3, 3, 0.1, "Fire"),
+    f.range("flicker", "Flicker / gusting", 0, 2, 0.1, "Fire"),
+    f.range("scatter", "Ember scatter", 0, 1, 0.05, "Fire"),
+    f.color("fireColor", "Fire color", "Fire"),
+    f.color("textColor", "Text color", "Wall"),
+    f.color("wallColor", "Wall color", "Wall"),
+    f.color("bg", "Background", "Wall"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Wall"),
+  ],
+  Preview: ({ props, theme }) => (
+    <FireWallScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      wallText={p(props, "wallText", "STAY WILD | KEEP THE FIRE")} fireIntensity={pn(props, "fireIntensity", 1.4)} flicker={pn(props, "flicker", 1)} scatter={pn(props, "scatter", 0.3)}
+      fireColor={p(props, "fireColor", "#ff7a1a")} wallColor={p(props, "wallColor", "#6a5d4e")} textColor={p(props, "textColor", "#c9b48c")} exposure={pn(props, "exposure", 1.05)}
+      accent={theme.primary} bg={p(props, "bg", "#0b0806")} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<FireWallScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} wallText={${JSON.stringify(p(props, "wallText", "STAY WILD | KEEP THE FIRE"))}} fireIntensity={${pn(props, "fireIntensity", 1.4)}} flicker={${pn(props, "flicker", 1)}} scatter={${pn(props, "scatter", 0.3)}} fireColor={${JSON.stringify(p(props, "fireColor", "#ff7a1a"))}} wallColor={${JSON.stringify(p(props, "wallColor", "#6a5d4e"))}} textColor={${JSON.stringify(p(props, "textColor", "#c9b48c"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg={${JSON.stringify(p(props, "bg", "#0b0806"))}} fg="var(--fg)" />`,
+};
+
+const leafDropsSide: SectionDef = {
+  type: "leaf-drops-side",
+  name: "Leaf & Droplets — Sideways",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Tilted sideways leaf with big refractive drops falling from the edge",
+  defaults: {
+    eyebrow: "Still Life",
+    title: "The Weight of a Drop",
+    subtitle: "Held at the leaf's edge until gravity wins — big enough to hold the whole sky.",
+    interval: 1.8, dropSize: 0.32,
+    lightIntensity: 3.2, lightColor: "#fff4e0", reflectivity: 0.9,
+    leafColor: "#3f8a3a", bgTop: "#d4ead2", bgBottom: "#1c3a26", exposure: 1.05,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("interval", "Drop interval (s)", 0.3, 6, 0.1, "Drops"),
+    f.range("dropSize", "Droplet size", 0.12, 0.7, 0.02, "Drops"),
+    f.range("reflectivity", "Droplet reflectivity", 0, 1, 0.05, "Drops"),
+    f.range("lightIntensity", "Light intensity", 0, 8, 0.2, "Light"),
+    f.color("lightColor", "Light color", "Light"),
+    f.color("leafColor", "Leaf color", "Scene"),
+    f.color("bgTop", "Background (top)", "Scene"),
+    f.color("bgBottom", "Background (bottom)", "Scene"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Scene"),
+  ],
+  Preview: ({ props, theme }) => (
+    <LeafDropsSide
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      interval={pn(props, "interval", 1.8)} dropSize={pn(props, "dropSize", 0.32)} lightIntensity={pn(props, "lightIntensity", 3.2)} lightColor={p(props, "lightColor", "#fff4e0")} reflectivity={pn(props, "reflectivity", 0.9)}
+      leafColor={p(props, "leafColor", "#3f8a3a")} bgTop={p(props, "bgTop", "#d4ead2")} bgBottom={p(props, "bgBottom", "#1c3a26")} exposure={pn(props, "exposure", 1.05)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<LeafDropsSide eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} interval={${pn(props, "interval", 1.8)}} dropSize={${pn(props, "dropSize", 0.32)}} lightIntensity={${pn(props, "lightIntensity", 3.2)}} lightColor={${JSON.stringify(p(props, "lightColor", "#fff4e0"))}} reflectivity={${pn(props, "reflectivity", 0.9)}} leafColor={${JSON.stringify(p(props, "leafColor", "#3f8a3a"))}} bgTop={${JSON.stringify(p(props, "bgTop", "#d4ead2"))}} bgBottom={${JSON.stringify(p(props, "bgBottom", "#1c3a26"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const beachScene: SectionDef = {
+  type: "beach-scene",
+  name: "Ocean — Sun Reflection",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Open Gerstner ocean with a shimmering sun-reflection path & whitecaps",
+  defaults: {
+    eyebrow: "Open Water",
+    title: "Where the Ocean Meets the Light",
+    subtitle: "Endless swells roll beneath a warm sky, the sun scattering in a long shimmer across the water.",
+    time: "golden", waveHeight: 3.4, windSpeed: 1, windDir: 20,
+    oceanDeep: "#08283a", oceanShallow: "#2f7fa0", foamAmount: 0.7,
+    sunIntensity: 1, envLight: 1, fog: 1, exposure: 1,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.select("time", "Time of day", ["morning", "noon", "golden", "sunset", "bluehour", "night"]),
+    f.range("waveHeight", "Wave height", 0.5, 8, 0.2, "Ocean"),
+    f.range("windSpeed", "Wind speed", 0, 3, 0.1, "Ocean"),
+    f.range("windDir", "Wind direction (°)", 0, 360, 5, "Ocean"),
+    f.range("foamAmount", "Whitecap foam", 0, 1.5, 0.05, "Ocean"),
+    f.color("oceanDeep", "Ocean deep color", "Ocean"),
+    f.color("oceanShallow", "Ocean shallow color", "Ocean"),
+    f.range("sunIntensity", "Sun intensity", 0, 3, 0.1, "Light"),
+    f.range("envLight", "Environment light", 0, 3, 0.1, "Light"),
+    f.range("fog", "Fog", 0, 3, 0.1, "Light"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Light"),
+  ],
+  Preview: ({ props, theme }) => (
+    <BeachScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      time={p(props, "time", "golden")} waveHeight={pn(props, "waveHeight", 3.4)} windSpeed={pn(props, "windSpeed", 1)} windDir={pn(props, "windDir", 20)}
+      oceanDeep={p(props, "oceanDeep", "#08283a")} oceanShallow={p(props, "oceanShallow", "#2f7fa0")} foamAmount={pn(props, "foamAmount", 0.7)}
+      sunIntensity={pn(props, "sunIntensity", 1)} envLight={pn(props, "envLight", 1)} fog={pn(props, "fog", 1)} exposure={pn(props, "exposure", 1)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<BeachScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} time={${JSON.stringify(p(props, "time", "golden"))}} waveHeight={${pn(props, "waveHeight", 3.4)}} windSpeed={${pn(props, "windSpeed", 1)}} windDir={${pn(props, "windDir", 20)}} oceanDeep={${JSON.stringify(p(props, "oceanDeep", "#08283a"))}} oceanShallow={${JSON.stringify(p(props, "oceanShallow", "#2f7fa0"))}} foamAmount={${pn(props, "foamAmount", 0.7)}} sunIntensity={${pn(props, "sunIntensity", 1)}} envLight={${pn(props, "envLight", 1)}} fog={${pn(props, "fog", 1)}} exposure={${pn(props, "exposure", 1)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const underOcean: SectionDef = {
+  type: "under-ocean",
+  name: "Under Ocean — Interactive Reef",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Wandering fish (scatter on click), swaying grass, god-rays & rocks",
+  defaults: {
+    eyebrow: "Beneath the Surface",
+    title: "The Quiet of the Deep",
+    subtitle: "Sunlight filters down in slow columns while the reef drifts and turns. Click to scatter the shoal.",
+    fishCount: 36, grass: 0.6, beams: 0.6, particles: 800, flow: 1.2,
+    waterTop: "#2f7fa8", waterDeep: "#04141f", sandColor: "#12374a", plantColor: "#2f7d5b", fishColor: "#e9d18a", fogDensity: 0.006, exposure: 1,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("fishCount", "Fish count", 0, 90, 2, "Life"),
+    f.color("fishColor", "Fish color", "Life"),
+    f.range("grass", "Sea grass", 0, 1, 0.05, "Life"),
+    f.color("plantColor", "Plant color", "Life"),
+    f.range("flow", "Current / sway", 0, 4, 0.1, "Water"),
+    f.range("beams", "Light beams", 0, 1, 0.05, "Water"),
+    f.range("particles", "Marine snow", 0, 2000, 100, "Water"),
+    f.color("waterTop", "Water (light)", "Water"),
+    f.color("waterDeep", "Water (deep)", "Water"),
+    f.color("sandColor", "Seabed color", "Water"),
+    f.range("fogDensity", "Fog density", 0, 0.02, 0.001, "Water"),
+    f.range("exposure", "Exposure", 0.4, 1.6, 0.05, "Water"),
+  ],
+  Preview: ({ props, theme }) => (
+    <UnderOcean
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      fishCount={pn(props, "fishCount", 36)} grass={pn(props, "grass", 0.6)} beams={pn(props, "beams", 0.6)} particles={pn(props, "particles", 800)} flow={pn(props, "flow", 1.2)}
+      waterTop={p(props, "waterTop", "#2f7fa8")} waterDeep={p(props, "waterDeep", "#04141f")} sandColor={p(props, "sandColor", "#12374a")} plantColor={p(props, "plantColor", "#2f7d5b")} fishColor={p(props, "fishColor", "#e9d18a")} fogDensity={pn(props, "fogDensity", 0.006)} exposure={pn(props, "exposure", 1)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<UnderOcean eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} fishCount={${pn(props, "fishCount", 36)}} grass={${pn(props, "grass", 0.6)}} beams={${pn(props, "beams", 0.6)}} particles={${pn(props, "particles", 800)}} flow={${pn(props, "flow", 1.2)}} waterTop={${JSON.stringify(p(props, "waterTop", "#2f7fa8"))}} waterDeep={${JSON.stringify(p(props, "waterDeep", "#04141f"))}} sandColor={${JSON.stringify(p(props, "sandColor", "#12374a"))}} plantColor={${JSON.stringify(p(props, "plantColor", "#2f7d5b"))}} fishColor={${JSON.stringify(p(props, "fishColor", "#e9d18a"))}} fogDensity={${pn(props, "fogDensity", 0.006)}} exposure={${pn(props, "exposure", 1)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const snowScene: SectionDef = {
+  type: "snow-scene",
+  name: "Snow Scene — Winter",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "GPU snowfall, wind turbulence, cold sky, mountains & fog",
+  defaults: {
+    eyebrow: "Deep Winter",
+    title: "Where the Snow Never Sleeps",
+    subtitle: "A hush of falling white drifts over frozen hills, carried sideways on a cold and patient wind.",
+    snowCount: 12000, snowSize: 2.2, snowSpeed: 60,
+    wind: 6, windDir: 30, turbulence: 3,
+    fogDensity: 0.0022, skyTop: "#5b7aa8", skyBottom: "#c9d8ea", groundColor: "#eef4fb", shadowColor: "#8fa9c9", relief: 26, snowColor: "#ffffff", exposure: 0.98,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("snowCount", "Snow amount", 0, 40000, 1000, "Snow"),
+    f.range("snowSize", "Flake size", 0.5, 6, 0.2, "Snow"),
+    f.range("snowSpeed", "Fall speed", 10, 200, 5, "Snow"),
+    f.range("turbulence", "Turbulence", 0, 12, 0.5, "Snow"),
+    f.color("snowColor", "Snow color", "Snow"),
+    f.range("wind", "Wind strength", 0, 30, 1, "Wind"),
+    f.range("windDir", "Wind direction (°)", 0, 360, 5, "Wind"),
+    f.range("relief", "Terrain unevenness", 0, 70, 2, "Terrain"),
+    f.color("groundColor", "Snow ground color", "Terrain"),
+    f.color("shadowColor", "Crease/shadow tint", "Terrain"),
+    f.color("skyTop", "Sky (top)", "Sky"),
+    f.color("skyBottom", "Sky (horizon)", "Sky"),
+    f.range("fogDensity", "Fog density", 0, 0.008, 0.0002, "Sky"),
+    f.range("exposure", "Exposure", 0.4, 1.6, 0.05, "Sky"),
+  ],
+  Preview: ({ props, theme }) => (
+    <SnowScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      snowCount={pn(props, "snowCount", 12000)} snowSize={pn(props, "snowSize", 2.2)} snowSpeed={pn(props, "snowSpeed", 60)}
+      wind={pn(props, "wind", 6)} windDir={pn(props, "windDir", 30)} turbulence={pn(props, "turbulence", 3)}
+      fogDensity={pn(props, "fogDensity", 0.0022)} skyTop={p(props, "skyTop", "#5b7aa8")} skyBottom={p(props, "skyBottom", "#c9d8ea")} groundColor={p(props, "groundColor", "#eef4fb")} shadowColor={p(props, "shadowColor", "#8fa9c9")} relief={pn(props, "relief", 26)} snowColor={p(props, "snowColor", "#ffffff")} exposure={pn(props, "exposure", 0.98)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<SnowScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} snowCount={${pn(props, "snowCount", 12000)}} snowSize={${pn(props, "snowSize", 2.2)}} snowSpeed={${pn(props, "snowSpeed", 60)}} wind={${pn(props, "wind", 6)}} windDir={${pn(props, "windDir", 30)}} turbulence={${pn(props, "turbulence", 3)}} fogDensity={${pn(props, "fogDensity", 0.0022)}} skyTop={${JSON.stringify(p(props, "skyTop", "#5b7aa8"))}} skyBottom={${JSON.stringify(p(props, "skyBottom", "#c9d8ea"))}} groundColor={${JSON.stringify(p(props, "groundColor", "#eef4fb"))}} shadowColor={${JSON.stringify(p(props, "shadowColor", "#8fa9c9"))}} relief={${pn(props, "relief", 26)}} snowColor={${JSON.stringify(p(props, "snowColor", "#ffffff"))}} exposure={${pn(props, "exposure", 0.98)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const oceanNightHero: SectionDef = {
+  type: "ocean-night",
+  name: "Ocean Night — Moon & Storm",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Gerstner ocean, PBR moon, GPU rain lit by lightning, wave ripples",
+  defaults: {
+    eyebrow: "Nightfall at sea",
+    title: "The Ocean Remembers the Light",
+    subtitle: "A calm, endless sea beneath a cold moon — until lightning wakes every falling drop.",
+    waveHeight: 2.2, windSpeed: 1, windDir: 35,
+    rainCount: 6000, rainFall: 120,
+    moonAzimuth: 20, moonElevation: 24, moonSize: 26, moonColor: "#bfd8ff",
+    lightMin: 8, lightMax: 20, flashColor: "#e8f0ff", clouds: 0.5,
+    deepColor: "#04121f", shallowColor: "#0d3550", fogColor: "#0a1622", fogDensity: 0.0016, exposure: 0.95,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("waveHeight", "Wave height", 0.2, 6, 0.1, "Ocean"),
+    f.range("windSpeed", "Wind speed", 0, 3, 0.1, "Ocean"),
+    f.range("windDir", "Wind direction (°)", 0, 360, 5, "Ocean"),
+    f.color("deepColor", "Deep water color", "Ocean"),
+    f.color("shallowColor", "Shallow water color", "Ocean"),
+    f.range("rainCount", "Rain amount", 0, 20000, 500, "Rain"),
+    f.range("rainFall", "Rain speed", 40, 300, 10, "Rain"),
+    f.range("moonAzimuth", "Moon azimuth (°)", -180, 180, 5, "Moon"),
+    f.range("moonElevation", "Moon elevation (°)", 3, 70, 1, "Moon"),
+    f.range("moonSize", "Moon size", 6, 80, 2, "Moon"),
+    f.color("moonColor", "Moon color", "Moon"),
+    f.range("lightMin", "Lightning min gap (s)", 2, 20, 1, "Lightning"),
+    f.range("lightMax", "Lightning max gap (s)", 4, 40, 1, "Lightning"),
+    f.color("flashColor", "Lightning color", "Lightning"),
+    f.range("clouds", "Clouds", 0, 1, 0.05, "Clouds"),
+    f.color("fogColor", "Fog color", "Atmosphere"),
+    f.range("fogDensity", "Fog density", 0, 0.006, 0.0002, "Atmosphere"),
+    f.range("exposure", "Exposure", 0.4, 1.6, 0.05, "Atmosphere"),
+  ],
+  Preview: ({ props, theme }) => (
+    <OceanNightHero
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      waveHeight={pn(props, "waveHeight", 2.2)} windSpeed={pn(props, "windSpeed", 1)} windDir={pn(props, "windDir", 35)}
+      rainCount={pn(props, "rainCount", 6000)} rainFall={pn(props, "rainFall", 120)}
+      moonAzimuth={pn(props, "moonAzimuth", 20)} moonElevation={pn(props, "moonElevation", 24)} moonSize={pn(props, "moonSize", 26)} moonColor={p(props, "moonColor", "#bfd8ff")}
+      lightMin={pn(props, "lightMin", 8)} lightMax={pn(props, "lightMax", 20)} flashColor={p(props, "flashColor", "#e8f0ff")} clouds={pn(props, "clouds", 0.5)}
+      deepColor={p(props, "deepColor", "#04121f")} shallowColor={p(props, "shallowColor", "#0d3550")} fogColor={p(props, "fogColor", "#0a1622")} fogDensity={pn(props, "fogDensity", 0.0016)} exposure={pn(props, "exposure", 0.95)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<OceanNightHero eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} waveHeight={${pn(props, "waveHeight", 2.2)}} windSpeed={${pn(props, "windSpeed", 1)}} windDir={${pn(props, "windDir", 35)}} rainCount={${pn(props, "rainCount", 6000)}} rainFall={${pn(props, "rainFall", 120)}} moonAzimuth={${pn(props, "moonAzimuth", 20)}} moonElevation={${pn(props, "moonElevation", 24)}} moonSize={${pn(props, "moonSize", 26)}} moonColor={${JSON.stringify(p(props, "moonColor", "#bfd8ff"))}} lightMin={${pn(props, "lightMin", 8)}} lightMax={${pn(props, "lightMax", 20)}} flashColor={${JSON.stringify(p(props, "flashColor", "#e8f0ff"))}} clouds={${pn(props, "clouds", 0.5)}} deepColor={${JSON.stringify(p(props, "deepColor", "#04121f"))}} shallowColor={${JSON.stringify(p(props, "shallowColor", "#0d3550"))}} fogColor={${JSON.stringify(p(props, "fogColor", "#0a1622"))}} fogDensity={${pn(props, "fogDensity", 0.0016)}} exposure={${pn(props, "exposure", 0.95)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const waterfallSplit: SectionDef = {
+  type: "waterfall-split",
+  name: "Waterfall Split — Flow",
+  category: "Hero",
+  subcategory: "Rain",
+  blurb: "Flowing waterfall canvas on one side, editable copy on the other",
+  defaults: {
+    side: "right",
+    eyebrow: "The descent",
+    title: "The water gathers and falls.",
+    subtitle: "Fed by the storm above, the current carves its way downward — patient, relentless, alive.",
+    cta: "Follow the flow",
+    stat: "1,200 L/min · fed by rainfall",
+    waterColor: "#8ec5e8",
+    speed: 1,
+    density: 220,
+  },
+  fields: [
+    f.select("side", "Waterfall side", ["right", "left"]),
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.text("cta", "CTA (blank to hide)"),
+    f.text("stat", "Stat line (blank to hide)"),
+    f.color("waterColor", "Water color", "Water"),
+    f.range("speed", "Flow speed", 0.3, 3, 0.1, "Water"),
+    f.range("density", "Water density", 60, 500, 20, "Water"),
+  ],
+  Preview: ({ props, theme }) => (
+    <WaterfallSplit
+      side={p(props, "side", "right") === "left" ? "left" : "right"}
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")} cta={p(props, "cta")} stat={p(props, "stat")}
+      waterColor={p(props, "waterColor", "#8ec5e8")} speed={pn(props, "speed", 1)} density={pn(props, "density", 220)}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<WaterfallSplit side={${JSON.stringify(p(props, "side", "right") === "left" ? "left" : "right")}} eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} cta={${JSON.stringify(p(props, "cta"))}} stat={${JSON.stringify(p(props, "stat"))}} waterColor={${JSON.stringify(p(props, "waterColor", "#8ec5e8"))}} speed={${pn(props, "speed", 1)}} density={${pn(props, "density", 220)}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const pondReflect: SectionDef = {
+  type: "pond-reflect",
+  name: "Pond Reflect — Lightning",
+  category: "Hero",
+  subcategory: "Rain",
+  blurb: "Still pond that mirrors lightning strikes with rippling reflections",
+  defaults: {
+    eyebrow: "Stillness",
+    title: "And the water rests.",
+    subtitle: "A mirror of black glass lit by the moon, dimpled by rain, woken by the storm.",
+    interval: 2,
+    waterColor: "#050c14",
+    flashColor: "#cfe0ff",
+    drizzle: 40,
+    rain: 160,
+    waves: 0.6,
+    clouds: 0.6,
+    moon: true,
+    moonSize: 90,
+    moonX: 72,
+    moonY: 30,
+    moonColor: "#eef2ff",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.range("interval", "Lightning interval (s)", 0.5, 8, 0.5, "Storm"),
+    f.color("flashColor", "Lightning color", "Storm"),
+    f.color("waterColor", "Pond color", "Water"),
+    f.range("rain", "Rain into pond", 0, 500, 20, "Water"),
+    f.range("waves", "Water movement", 0, 2, 0.1, "Water"),
+    f.range("drizzle", "Extra drizzle", 0, 200, 10, "Water"),
+    f.range("clouds", "Storm clouds", 0, 1, 0.05, "Clouds"),
+    f.bool("moon", "Show moon", "Moon"),
+    f.range("moonSize", "Moon size", 20, 220, 5, "Moon"),
+    f.range("moonX", "Moon X (%)", 0, 100, 1, "Moon"),
+    f.range("moonY", "Moon Y (%)", 0, 100, 1, "Moon"),
+    f.color("moonColor", "Moon color", "Moon"),
+  ],
+  Preview: ({ props, theme }) => (
+    <PondReflect
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      interval={pn(props, "interval", 2)} waterColor={p(props, "waterColor", "#0a1420")} flashColor={p(props, "flashColor", "#cfe0ff")} drizzle={pn(props, "drizzle", 40)}
+      rain={pn(props, "rain", 140)} waves={pn(props, "waves", 0.6)} clouds={pn(props, "clouds", 0.6)}
+      moon={props.moon !== false} moonSize={pn(props, "moonSize", 90)} moonX={pn(props, "moonX", 78)} moonY={pn(props, "moonY", 26)} moonColor={p(props, "moonColor", "#eef2ff")}
+      accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<PondReflect eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} interval={${pn(props, "interval", 2)}} waterColor={${JSON.stringify(p(props, "waterColor", "#0a1420"))}} flashColor={${JSON.stringify(p(props, "flashColor", "#cfe0ff"))}} drizzle={${pn(props, "drizzle", 40)}} rain={${pn(props, "rain", 140)}} waves={${pn(props, "waves", 0.6)}} clouds={${pn(props, "clouds", 0.6)}} moon={${props.moon !== false}} moonSize={${pn(props, "moonSize", 90)}} moonX={${pn(props, "moonX", 78)}} moonY={${pn(props, "moonY", 26)}} moonColor={${JSON.stringify(p(props, "moonColor", "#eef2ff"))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+/* ============================================================================
+ * PINEHAVEN — luxury eco-retreat family (cream, forest green, sage/olive).
+ * ========================================================================== */
+const PINE_ICONS = [
+  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6"/></svg>',
+  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h0a2 2 0 0 0 2-2V2"/><path d="M5 2v20"/><path d="M15 2v7l4-1V2"/><path d="M19 2v20"/></svg>',
+  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18"/><path d="M12 12a5 5 0 0 1 5-5 5 5 0 0 1-5 5Z"/><path d="M12 12a5 5 0 0 0-5-5 5 5 0 0 0 5 5Z"/></svg>',
+  '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+];
+const PINE_SOCIAL = [
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/></svg>',
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>',
+  '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/></svg>',
+];
+const parseCards = (raw: string) => list(raw).map((r) => { const [img, name, price, specs] = r.split("::"); return { img: (img || "").trim(), name: (name || "").trim(), price: (price || "").trim(), specs: (specs || "").trim() }; });
+
+const pineHero: SectionDef = {
+  type: "pine-hero",
+  name: "Eco Retreat Hero — Video",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Masked forest video, floating blobs, serif lockup & trust badge",
+  defaults: {
+    eyebrow: "Pinehaven Eco Retreats",
+    head1: "Escape.",
+    head2: "Recharge.",
+    head3: "Reconnect.",
+    sub: "Hidden among ancient pines, our carbon-neutral cabins pair barefoot luxury with the quiet of the forest.",
+    cta1: "Explore Retreats",
+    cta2: "View Experiences",
+    rating: "4.9",
+    ratingText: "from 2,400+ guest reviews",
+    video: "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionsite/forest_hero_bg_video.mp4",
+    sage: "#8B9B88",
+    olive: "#7B8266",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("head1", "Headline word 1"),
+    f.text("head2", "Headline word 2 (italic)"),
+    f.text("head3", "Headline word 3"),
+    f.area("sub", "Subheadline"),
+    f.text("cta1", "Primary CTA"),
+    f.text("cta2", "Secondary CTA"),
+    f.text("rating", "Rating value"),
+    f.text("ratingText", "Rating caption"),
+    f.text("video", "Hero video URL"),
+    f.color("sage", "Blob color 1", "Style"),
+    f.color("olive", "Blob color 2", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <PineHero eyebrow={p(props, "eyebrow")} head1={p(props, "head1")} head2={p(props, "head2")} head3={p(props, "head3")} sub={p(props, "sub")} cta1={p(props, "cta1")} cta2={p(props, "cta2")} rating={p(props, "rating")} ratingText={p(props, "ratingText")} video={p(props, "video")} accent={theme.primary} sage={p(props, "sage", "#8B9B88")} olive={p(props, "olive", "#7B8266")} bg={theme.background} fg={theme.foreground} muted={theme.muted} />
+  ),
+  emit: (props) => `<PineHero eyebrow={${JSON.stringify(p(props, "eyebrow"))}} head1={${JSON.stringify(p(props, "head1"))}} head2={${JSON.stringify(p(props, "head2"))}} head3={${JSON.stringify(p(props, "head3"))}} sub={${JSON.stringify(p(props, "sub"))}} cta1={${JSON.stringify(p(props, "cta1"))}} cta2={${JSON.stringify(p(props, "cta2"))}} rating={${JSON.stringify(p(props, "rating"))}} ratingText={${JSON.stringify(p(props, "ratingText"))}} video={${JSON.stringify(p(props, "video"))}} accent="var(--primary)" sage={${JSON.stringify(p(props, "sage", "#8B9B88"))}} olive={${JSON.stringify(p(props, "olive", "#7B8266"))}} bg="var(--bg)" fg="var(--fg)" muted="var(--muted)" />`,
+};
+
+const pineFeatures: SectionDef = {
+  type: "pine-features",
+  name: "Pine — Amenities Grid",
+  category: "Features",
+  blurb: "Circular soft-icon amenity cards (4 across)",
+  defaults: {
+    heading: "Everything you need to unwind",
+    items: "Sustainable Design::Solar-powered cabins built from reclaimed local timber. | Farm to Table::Seasonal menus grown in our own permaculture gardens. | Forest Spa::Wood-fired saunas and cold plunges beneath the canopy. | Guided Nature Walks::Dawn treks with resident naturalists and foragers.",
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.list("items", "Amenities", [{ key: "title", label: "Title" }, { key: "desc", label: "Description", multiline: true }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full px-6 py-24" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-7xl">
+          <h2 className="mb-14 max-w-xl" style={{ fontFamily: SERIF, fontSize: "clamp(28px,4vw,44px)", lineHeight: 1.1 }}>{p(props, "heading")}</h2>
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+            {items.map((it, i) => (
+              <div key={i}>
+                <div className="mb-5 grid h-14 w-14 place-items-center rounded-full" style={{ background: mix(theme.primary, 12), color: theme.primary }} dangerouslySetInnerHTML={{ __html: PINE_ICONS[i % PINE_ICONS.length] }} />
+                <h3 className="text-lg font-medium">{(it[0] || "").trim()}</h3>
+                <p className="mt-2 text-sm leading-relaxed" style={{ color: theme.muted }}>{(it[1] || "").trim()}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full px-6 py-24" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-7xl">
+        <h2 className="mb-14 max-w-xl" style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,4vw,44px)", lineHeight: 1.1 }}>${t(p(props, "heading"))}</h2>
+        <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
+          ${items.map((it, i) => `<div>
+            <div className="mb-5 grid h-14 w-14 place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--primary) 12%, transparent)", color: "var(--primary)" }} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(PINE_ICONS[i % PINE_ICONS.length])} }} />
+            <h3 className="text-lg font-medium">${t((it[0] || "").trim())}</h3>
+            <p className="mt-2 text-sm leading-relaxed ${MUTED}">${t((it[1] || "").trim())}</p>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const pineCards: SectionDef = {
+  type: "pine-cards",
+  name: "Pine — Retreat Cards",
+  category: "Gallery",
+  blurb: "Accommodation cards with image zoom, price & specs",
+  defaults: {
+    eyebrow: "Our cabins",
+    heading: "Choose your hideaway",
+    cards: "https://res.cloudinary.com/dprydfxok/image/upload/q_auto/f_auto/v1781620858/forest_cabin_wugege.jpg::Forest Cabin::$350::2 Beds · 1 Bath | https://res.cloudinary.com/dprydfxok/image/upload/q_auto/f_auto/v1781620858/lakeside_lodge_qr6syd.jpg::Lakeside Lodge::$520::3 Beds · 2 Baths | https://res.cloudinary.com/dprydfxok/image/upload/q_auto/f_auto/v1781620859/treehouse_o2o1nk.jpg::Treehouse::$650::1 Bed · 1 Bath",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("heading", "Heading"),
+    f.list("cards", "Cabins", [{ key: "img", label: "Image URL" }, { key: "name", label: "Name" }, { key: "price", label: "Price" }, { key: "specs", label: "Specs" }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const cards = parseCards(p(props, "cards"));
+    return (
+      <section className="w-full px-6 py-24" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-7xl">
+          <div className="mb-12">
+            <div className="mb-3 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.22em", color: mix(theme.primary, 80) }}>{p(props, "eyebrow")}</div>
+            <h2 style={{ fontFamily: SERIF, fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.1 }}>{p(props, "heading")}</h2>
+          </div>
+          <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+            {cards.map((c, i) => (
+              <div key={i} className={`group ${i % 2 === 1 ? "lg:mt-10" : ""}`}>
+                <div className="overflow-hidden rounded-[2rem]" style={{ aspectRatio: "4 / 5" }}>
+                  <img src={c.img} alt={c.name} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                </div>
+                <div className="mt-5 flex items-start justify-between">
+                  <div>
+                    <h3 style={{ fontFamily: SERIF, fontSize: 24 }}>{c.name}</h3>
+                    <div className="mt-1 text-sm" style={{ color: theme.muted }}>{c.specs}</div>
+                  </div>
+                  <div className="text-right"><span className="text-lg font-semibold">{c.price}</span><span className="text-sm" style={{ color: theme.muted }}>/night</span></div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const cards = parseCards(p(props, "cards"));
+    return `<section className="w-full px-6 py-24" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-12">
+          <div className="mb-3 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.22em", color: "color-mix(in srgb, var(--primary) 80%, transparent)" }}>${t(p(props, "eyebrow"))}</div>
+          <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.1 }}>${t(p(props, "heading"))}</h2>
+        </div>
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3">
+          ${cards.map((c, i) => `<div className="group ${i % 2 === 1 ? "lg:mt-10" : ""}">
+            <div className="overflow-hidden rounded-[2rem]" style={{ aspectRatio: "4 / 5" }}>
+              <img src=${JSON.stringify(c.img)} alt=${JSON.stringify(c.name)} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div className="mt-5 flex items-start justify-between">
+              <div>
+                <h3 style={{ fontFamily: "${SERIF}", fontSize: 24 }}>${t(c.name)}</h3>
+                <div className="mt-1 text-sm ${MUTED}">${t(c.specs)}</div>
+              </div>
+              <div className="text-right"><span className="text-lg font-semibold">${t(c.price)}</span><span className="text-sm ${MUTED}">/night</span></div>
+            </div>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const pineExperiences: SectionDef = {
+  type: "pine-experiences",
+  name: "Pine — Experiences",
+  category: "Features",
+  blurb: "Tall image left, staggered experience list right",
+  defaults: {
+    image: "https://res.cloudinary.com/dprydfxok/image/upload/q_auto/f_auto/v1781620859/story_interior_xccfu0.jpg",
+    eyebrow: "Curated experiences",
+    heading: "Days shaped by the forest",
+    items: "Sunrise Forest Bathing::A slow, guided immersion through the mist. | Wild Foraging Table::Gather and cook a feast with our chefs. | Canoe the Still Lake::Glide past herons at golden hour. | Stargazing Deck::Zero light pollution, endless sky.",
+  },
+  fields: [
+    f.img("image", "Image"),
+    f.text("eyebrow", "Eyebrow"),
+    f.text("heading", "Heading"),
+    f.list("items", "Experiences", [{ key: "title", label: "Title" }, { key: "desc", label: "Description", multiline: true }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full px-6 py-24" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+          <div className="overflow-hidden rounded-[2rem]" style={{ aspectRatio: "3 / 4" }}>
+            <img src={p(props, "image")} alt="" className="h-full w-full object-cover" />
+          </div>
+          <div>
+            <div className="mb-3 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.22em", color: mix(theme.primary, 80) }}>{p(props, "eyebrow")}</div>
+            <h2 className="mb-8" style={{ fontFamily: SERIF, fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.1 }}>{p(props, "heading")}</h2>
+            <div>
+              {items.map((it, i) => (
+                <div key={i} className="grid grid-cols-[auto_1fr] gap-5 border-t py-5" style={{ borderColor: mix(theme.foreground, 12) }}>
+                  <span className="text-sm" style={{ color: mix(theme.primary, 80) }}>{String(i + 1).padStart(2, "0")}</span>
+                  <div>
+                    <h3 className="text-lg font-medium">{(it[0] || "").trim()}</h3>
+                    <p className="mt-1 text-sm leading-relaxed" style={{ color: theme.muted }}>{(it[1] || "").trim()}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full px-6 py-24" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2">
+        <div className="overflow-hidden rounded-[2rem]" style={{ aspectRatio: "3 / 4" }}>
+          <img src=${JSON.stringify(p(props, "image"))} alt="" className="h-full w-full object-cover" />
+        </div>
+        <div>
+          <div className="mb-3 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.22em", color: "color-mix(in srgb, var(--primary) 80%, transparent)" }}>${t(p(props, "eyebrow"))}</div>
+          <h2 className="mb-8" style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.1 }}>${t(p(props, "heading"))}</h2>
+          <div>
+            ${items.map((it, i) => `<div className="grid grid-cols-[auto_1fr] gap-5 border-t py-5" style={{ borderColor: "color-mix(in srgb, var(--fg) 12%, transparent)" }}>
+              <span className="text-sm" style={{ color: "color-mix(in srgb, var(--primary) 80%, transparent)" }}>${t(String(i + 1).padStart(2, "0"))}</span>
+              <div>
+                <h3 className="text-lg font-medium">${t((it[0] || "").trim())}</h3>
+                <p className="mt-1 text-sm leading-relaxed ${MUTED}">${t((it[1] || "").trim())}</p>
+              </div>
+            </div>`).join("")}
+          </div>
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const pineStory: SectionDef = {
+  type: "pine-story",
+  name: "Pine — Story (Dark)",
+  category: "About",
+  blurb: "Deep-forest section with overlapping image and cream text",
+  defaults: {
+    eyebrow: "Our story",
+    heading: "Luxury that leaves no trace.",
+    body: "Pinehaven began as a single reclaimed cabin and a promise: to prove that indulgence and stewardship belong together. A decade on, we run entirely on renewables, rewild more land than we build on, and share every lesson openly.",
+    image: "https://res.cloudinary.com/dprydfxok/image/upload/q_auto/f_auto/v1781620859/story_interior_xccfu0.jpg",
+    cta: "Read our pledge",
+  },
+  fields: [f.text("eyebrow", "Eyebrow"), f.area("heading", "Heading"), f.area("body", "Body"), f.img("image", "Image"), f.text("cta", "CTA")],
+  Preview: ({ props, theme }) => (
+    <section className="w-full px-6 py-28" style={{ background: theme.foreground, color: theme.background }}>
+      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
+        <div>
+          <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.24em", color: mix(theme.background, 60) }}>{p(props, "eyebrow")}</div>
+          <h2 style={{ fontFamily: SERIF, fontSize: "clamp(30px,4.5vw,56px)", lineHeight: 1.08 }}>{p(props, "heading")}</h2>
+          <p className="mt-7 max-w-md leading-relaxed" style={{ color: mix(theme.background, 70) }}>{p(props, "body")}</p>
+          <button className="mt-9 rounded-full px-8 py-4 text-sm font-medium transition-transform hover:scale-[1.02]" style={{ background: theme.background, color: theme.foreground }}>{p(props, "cta")}</button>
+        </div>
+        <div className="overflow-hidden rounded-[2rem]" style={{ aspectRatio: "4 / 3" }}>
+          <img src={p(props, "image")} alt="" className="h-full w-full object-cover" />
+        </div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="w-full px-6 py-28" style={{ background: "var(--fg)", color: "var(--bg)" }}>
+      <div className="mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-2">
+        <div>
+          <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.24em", color: "color-mix(in srgb, var(--bg) 60%, transparent)" }}>${t(p(props, "eyebrow"))}</div>
+          <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(30px,4.5vw,56px)", lineHeight: 1.08 }}>${t(p(props, "heading"))}</h2>
+          <p className="mt-7 max-w-md leading-relaxed" style={{ color: "color-mix(in srgb, var(--bg) 70%, transparent)" }}>${t(p(props, "body"))}</p>
+          <button onClick={() => console.log("Button Clicked")} className="mt-9 rounded-full px-8 py-4 text-sm font-medium transition-transform hover:scale-[1.02]" style={{ background: "var(--bg)", color: "var(--fg)" }}>${t(p(props, "cta"))}</button>
+        </div>
+        <div className="overflow-hidden rounded-[2rem]" style={{ aspectRatio: "4 / 3" }}>
+          <img src=${JSON.stringify(p(props, "image"))} alt="" className="h-full w-full object-cover" />
+        </div>
+      </div>
+    </section>`,
+};
+
+const pineNewsletter: SectionDef = {
+  type: "pine-newsletter",
+  name: "Pine — Newsletter",
+  category: "Call To Action",
+  blurb: "Wide rounded forest card with email capture",
+  defaults: {
+    heading: "Get travel inspiration & exclusive offers.",
+    sub: "Join 20,000 slow travellers. One thoughtful email a month, never spam.",
+    placeholder: "you@email.com",
+    cta: "Subscribe",
+    image: "https://res.cloudinary.com/dprydfxok/image/upload/q_auto/f_auto/v1781620858/forest_cabin_wugege.jpg",
+  },
+  fields: [f.area("heading", "Heading"), f.area("sub", "Subheading"), f.text("placeholder", "Input placeholder"), f.text("cta", "Submit button"), f.img("image", "Background image")],
+  Preview: ({ props, theme }) => (
+    <section className="w-full px-6 py-24" style={{ background: theme.background }}>
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[3rem] px-8 py-20 text-center md:px-16" style={{ background: theme.foreground, color: theme.background }}>
+        <img src={p(props, "image")} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.18 }} />
+        <div className="relative mx-auto max-w-2xl">
+          <h2 style={{ fontFamily: SERIF, fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.1 }}>{p(props, "heading")}</h2>
+          <p className="mx-auto mt-4 max-w-md text-sm" style={{ color: mix(theme.background, 70) }}>{p(props, "sub")}</p>
+          <form className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row" onSubmit={(e) => e.preventDefault()}>
+            <input placeholder={p(props, "placeholder")} className="flex-1 rounded-full border bg-transparent px-5 py-3.5 text-sm outline-none" style={{ borderColor: mix(theme.background, 30), color: theme.background }} />
+            <button type="submit" className="rounded-full px-7 py-3.5 text-sm font-medium transition-transform hover:scale-[1.02]" style={{ background: theme.background, color: theme.foreground }}>{p(props, "cta")}</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="w-full px-6 py-24" style={{ background: "var(--bg)" }}>
+      <div className="relative mx-auto max-w-7xl overflow-hidden rounded-[3rem] px-8 py-20 text-center md:px-16" style={{ background: "var(--fg)", color: "var(--bg)" }}>
+        <img src=${JSON.stringify(p(props, "image"))} alt="" className="pointer-events-none absolute inset-0 h-full w-full object-cover" style={{ opacity: 0.18 }} />
+        <div className="relative mx-auto max-w-2xl">
+          <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,4vw,48px)", lineHeight: 1.1 }}>${t(p(props, "heading"))}</h2>
+          <p className="mx-auto mt-4 max-w-md text-sm" style={{ color: "color-mix(in srgb, var(--bg) 70%, transparent)" }}>${t(p(props, "sub"))}</p>
+          <form className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row">
+            <input placeholder=${JSON.stringify(p(props, "placeholder"))} className="flex-1 rounded-full border bg-transparent px-5 py-3.5 text-sm outline-none" style={{ borderColor: "color-mix(in srgb, var(--bg) 30%, transparent)", color: "var(--bg)" }} />
+            <button type="submit" className="rounded-full px-7 py-3.5 text-sm font-medium transition-transform hover:scale-[1.02]" style={{ background: "var(--bg)", color: "var(--fg)" }}>${t(p(props, "cta"))}</button>
+          </form>
+        </div>
+      </div>
+    </section>`,
+};
+
+const pineFooter: SectionDef = {
+  type: "pine-footer",
+  name: "Pine — Footer",
+  category: "Call To Action",
+  blurb: "Five-column eco footer with circular social icons",
+  defaults: {
+    brand: "Pinehaven",
+    tagline: "Carbon-neutral eco retreats hidden in the ancient pines.",
+    col1title: "Stays",
+    col1: "Forest Cabins | Lakeside Lodges | Treehouses | Group Retreats",
+    col2title: "Company",
+    col2: "About Us | Sustainability | Journal | Careers",
+    col3title: "Support",
+    col3: "Contact | FAQ | Booking Terms | Gift Cards",
+    copyright: "© 2026 Pinehaven Eco Retreats.",
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.area("tagline", "Tagline"),
+    f.text("col1title", "Column 1 title"),
+    f.list("col1", "Column 1 links", [{ key: "l", label: "Link" }]),
+    f.text("col2title", "Column 2 title"),
+    f.list("col2", "Column 2 links", [{ key: "l", label: "Link" }]),
+    f.text("col3title", "Column 3 title"),
+    f.list("col3", "Column 3 links", [{ key: "l", label: "Link" }]),
+    f.text("copyright", "Copyright"),
+  ],
+  Preview: ({ props, theme }) => {
+    const cols: [string, string][] = [[p(props, "col1title"), p(props, "col1")], [p(props, "col2title"), p(props, "col2")], [p(props, "col3title"), p(props, "col3")]];
+    return (
+      <footer className="w-full px-6 py-20" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2 lg:grid-cols-5">
+          <div className="lg:col-span-2">
+            <div className="flex items-center gap-2" style={{ fontFamily: SERIF, fontSize: 24 }}>
+              <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: mix(theme.primary, 14), color: theme.primary }} dangerouslySetInnerHTML={{ __html: PINE_ICONS[0] }} />{p(props, "brand")}
+            </div>
+            <p className="mt-4 max-w-xs text-sm leading-relaxed" style={{ color: theme.muted }}>{p(props, "tagline")}</p>
+            <div className="mt-6 flex gap-3">
+              {PINE_SOCIAL.map((s, i) => <a key={i} href="#" className="grid h-9 w-9 place-items-center rounded-full border transition-colors hover:bg-black/5" style={{ borderColor: mix(theme.foreground, 18), color: theme.foreground }} dangerouslySetInnerHTML={{ __html: s }} />)}
+            </div>
+          </div>
+          {cols.map(([title, links], i) => (
+            <div key={i}>
+              <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.18em", color: mix(theme.primary, 80) }}>{title}</div>
+              <div className="flex flex-col gap-2.5 text-sm">{list(links).map((l, j) => <a key={j} href="#" className="hover:opacity-70" style={{ color: theme.muted }}>{l}</a>)}</div>
+            </div>
+          ))}
+        </div>
+        <div className="mx-auto mt-14 max-w-7xl border-t pt-6 text-xs" style={{ borderColor: mix(theme.foreground, 12), color: theme.muted }}>{p(props, "copyright")}</div>
+      </footer>
+    );
+  },
+  emit: (props) => {
+    const cols: [string, string][] = [[p(props, "col1title"), p(props, "col1")], [p(props, "col2title"), p(props, "col2")], [p(props, "col3title"), p(props, "col3")]];
+    return `<footer className="w-full px-6 py-20" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto grid max-w-7xl gap-10 md:grid-cols-2 lg:grid-cols-5">
+        <div className="lg:col-span-2">
+          <div className="flex items-center gap-2" style={{ fontFamily: "${SERIF}", fontSize: 24 }}>
+            <span className="grid h-8 w-8 place-items-center rounded-full" style={{ background: "color-mix(in srgb, var(--primary) 14%, transparent)", color: "var(--primary)" }} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(PINE_ICONS[0])} }} />${t(p(props, "brand"))}
+          </div>
+          <p className="mt-4 max-w-xs text-sm leading-relaxed ${MUTED}">${t(p(props, "tagline"))}</p>
+          <div className="mt-6 flex gap-3">
+            ${PINE_SOCIAL.map((s) => `<a href="#" className="grid h-9 w-9 place-items-center rounded-full border transition-colors hover:bg-black/5 ${FG}" style={{ borderColor: "color-mix(in srgb, var(--fg) 18%, transparent)" }} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(s)} }} />`).join("")}
+          </div>
+        </div>
+        ${cols.map(([title, links]) => `<div>
+          <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.18em", color: "color-mix(in srgb, var(--primary) 80%, transparent)" }}>${t(title)}</div>
+          <div className="flex flex-col gap-2.5 text-sm">${list(links).map((l) => `<a href="#" className="hover:opacity-70 ${MUTED}">${t(l)}</a>`).join("")}</div>
+        </div>`).join("")}
+      </div>
+      <div className="mx-auto mt-14 max-w-7xl border-t pt-6 text-xs ${MUTED}" style={{ borderColor: "color-mix(in srgb, var(--fg) 12%, transparent)" }}>${t(p(props, "copyright"))}</div>
+    </footer>`;
+  },
+};
+
+/* ============================================================================
+ * ALTO STUDIO — luxury interior-design family (serif, cream, gold accents).
+ * ========================================================================== */
+const SERIF = "'Playfair Display', Georgia, serif";
+const altoHero: SectionDef = {
+  type: "alto-hero",
+  name: "Alto Hero — Luxury Interior",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Layered video→outline reveal, glass project card, serif headline & stats",
+  defaults: {
+    eyebrow: "Alto Studio — Interior Architecture",
+    head1: "Spaces that hold",
+    headItalic: "light, warmth",
+    head3: "and a quiet sense of luxury.",
+    primaryCta: "Explore Projects",
+    secondaryCta: "Book Consultation",
+    stats: "12::Years | 240::Projects | 18::Awards",
+    baseImg: "https://res.cloudinary.com/dprydfxok/image/upload/v1782973434/interior-desing-hero_pahfv0.png",
+    outlineImg: "https://res.cloudinary.com/dprydfxok/image/upload/v1782973999/interior-desing-hero-outline_bahcaa.png",
+    video: "https://res.cloudinary.com/dprydfxok/video/upload/v1782477674/hero-interior-design-video_uumnpx.webm",
+    cardTag: "Featured",
+    cardTitle: "Luxury Penthouse",
+    cardLocation: "Dubai Marina",
+    cardMeta: "Area::640 m² | Scope::Full Interior | Year::2026",
+    vertical: "Curated Spaces — 2026",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("head1", "Headline line 1"),
+    f.text("headItalic", "Headline line 2 (italic accent)"),
+    f.text("head3", "Headline line 3"),
+    f.text("primaryCta", "Primary CTA"),
+    f.text("secondaryCta", "Secondary CTA"),
+    f.list("stats", "Stats", [{ key: "value", label: "Value" }, { key: "label", label: "Label" }]),
+    f.img("baseImg", "Base image"),
+    f.img("outlineImg", "Outline image"),
+    f.text("video", "Hero video URL"),
+    f.text("cardTag", "Card tag"),
+    f.text("cardTitle", "Card title"),
+    f.text("cardLocation", "Card location"),
+    f.list("cardMeta", "Card meta", [{ key: "k", label: "Label" }, { key: "v", label: "Value" }]),
+    f.text("vertical", "Vertical right text"),
+  ],
+  Preview: ({ props, theme }) => (
+    <AltoHero
+      eyebrow={p(props, "eyebrow")} head1={p(props, "head1")} headItalic={p(props, "headItalic")} head3={p(props, "head3")}
+      primaryCta={p(props, "primaryCta")} secondaryCta={p(props, "secondaryCta")} stats={p(props, "stats")}
+      baseImg={p(props, "baseImg")} outlineImg={p(props, "outlineImg")} video={p(props, "video")}
+      cardTag={p(props, "cardTag")} cardTitle={p(props, "cardTitle")} cardLocation={p(props, "cardLocation")} cardMeta={p(props, "cardMeta")}
+      vertical={p(props, "vertical")} accent={theme.primary} bg={theme.background} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<AltoHero eyebrow={${JSON.stringify(p(props, "eyebrow"))}} head1={${JSON.stringify(p(props, "head1"))}} headItalic={${JSON.stringify(p(props, "headItalic"))}} head3={${JSON.stringify(p(props, "head3"))}} primaryCta={${JSON.stringify(p(props, "primaryCta"))}} secondaryCta={${JSON.stringify(p(props, "secondaryCta"))}} stats={${JSON.stringify(p(props, "stats"))}} baseImg={${JSON.stringify(p(props, "baseImg"))}} outlineImg={${JSON.stringify(p(props, "outlineImg"))}} video={${JSON.stringify(p(props, "video"))}} cardTag={${JSON.stringify(p(props, "cardTag"))}} cardTitle={${JSON.stringify(p(props, "cardTitle"))}} cardLocation={${JSON.stringify(p(props, "cardLocation"))}} cardMeta={${JSON.stringify(p(props, "cardMeta"))}} vertical={${JSON.stringify(p(props, "vertical"))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const altoServices: SectionDef = {
+  type: "alto-services",
+  name: "Alto — Services List",
+  category: "Features",
+  blurb: "Numbered serif service rows with hairline dividers",
+  defaults: {
+    eyebrow: "What we do",
+    heading: "A full-service studio for considered interiors.",
+    items: "01::Interior Architecture::Spatial planning, joinery and material palettes drawn to the millimetre. | 02::Turnkey Delivery::From concept to handover, managed end-to-end with trusted makers. | 03::Furniture & Styling::Bespoke pieces and curated collections that finish a room. | 04::Art & Advisory::Sourcing and placement that gives every space a point of view.",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("heading", "Heading"),
+    f.list("items", "Services", [{ key: "no", label: "Number" }, { key: "title", label: "Title" }, { key: "desc", label: "Description", multiline: true }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full px-6 py-28 md:px-16" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-[1440px]">
+          <div className="mb-16 max-w-2xl">
+            <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: theme.primary }}>{p(props, "eyebrow")}</div>
+            <h2 style={{ fontFamily: SERIF, fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, letterSpacing: "-0.02em" }}>{p(props, "heading")}</h2>
+          </div>
+          <div>
+            {items.map((it, i) => (
+              <div key={i} className="group grid grid-cols-1 gap-4 border-t py-8 transition-colors md:grid-cols-[80px_1fr_1.2fr]" style={{ borderColor: mix(theme.foreground, 12) }}>
+                <div className="text-sm" style={{ color: theme.primary }}>{(it[0] || "").trim()}</div>
+                <h3 style={{ fontFamily: SERIF, fontSize: 26, letterSpacing: "-0.01em" }}>{(it[1] || "").trim()}</h3>
+                <p className="text-sm leading-relaxed" style={{ color: theme.muted }}>{(it[2] || "").trim()}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full px-6 py-28 md:px-16" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-[1440px]">
+        <div className="mb-16 max-w-2xl">
+          <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: "var(--primary)" }}>${t(p(props, "eyebrow"))}</div>
+          <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,4vw,52px)", lineHeight: 1.1, letterSpacing: "-0.02em" }}>${t(p(props, "heading"))}</h2>
+        </div>
+        <div>
+          ${items.map((it) => `<div className="group grid grid-cols-1 gap-4 border-t py-8 transition-colors md:grid-cols-[80px_1fr_1.2fr]" style={{ borderColor: "color-mix(in srgb, var(--fg) 12%, transparent)" }}>
+            <div className="text-sm" style={{ color: "var(--primary)" }}>${t((it[0] || "").trim())}</div>
+            <h3 style={{ fontFamily: "${SERIF}", fontSize: 26, letterSpacing: "-0.01em" }}>${t((it[1] || "").trim())}</h3>
+            <p className="text-sm leading-relaxed ${MUTED}">${t((it[2] || "").trim())}</p>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const altoProjects: SectionDef = {
+  type: "alto-projects",
+  name: "Alto — Featured Projects",
+  category: "Gallery",
+  blurb: "Serif-titled project cards with slow hover zoom",
+  defaults: {
+    eyebrow: "Selected work",
+    heading: "Recent projects",
+    link: "View all",
+    projects: "https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?q=80&w=800&auto=format&fit=crop::Residential::Penthouse Marina | https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=800&auto=format&fit=crop::Hospitality::The Cedar Hotel | https://images.unsplash.com/photo-1615529182904-14819c35db37?q=80&w=800&auto=format&fit=crop::Residential::Villa Amara",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("heading", "Heading"),
+    f.text("link", "Link label"),
+    f.list("projects", "Projects", [{ key: "img", label: "Image URL" }, { key: "category", label: "Category" }, { key: "title", label: "Title" }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const projects = parseWork(p(props, "projects"));
+    return (
+      <section className="w-full px-6 py-28 md:px-16" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-[1440px]">
+          <div className="mb-14 flex items-end justify-between">
+            <div>
+              <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: theme.primary }}>{p(props, "eyebrow")}</div>
+              <h2 style={{ fontFamily: SERIF, fontSize: "clamp(28px,4vw,52px)", letterSpacing: "-0.02em" }}>{p(props, "heading")}</h2>
+            </div>
+            <a href="#" className="border-b pb-0.5 text-sm" style={{ borderColor: mix(theme.foreground, 25), color: theme.foreground }}>{p(props, "link")}</a>
+          </div>
+          <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+            {projects.map((pr, i) => (
+              <a key={i} href="#" className="group block">
+                <div className="overflow-hidden rounded-lg" style={{ aspectRatio: "4 / 5" }}>
+                  <img src={pr.img} alt={pr.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+                </div>
+                <div className="mt-4 text-[11px] uppercase" style={{ letterSpacing: "0.18em", color: theme.primary }}>{pr.category}</div>
+                <div className="mt-1" style={{ fontFamily: SERIF, fontSize: 22 }}>{pr.title}</div>
+              </a>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const projects = parseWork(p(props, "projects"));
+    return `<section className="w-full px-6 py-28 md:px-16" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-[1440px]">
+        <div className="mb-14 flex items-end justify-between">
+          <div>
+            <div className="mb-4 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: "var(--primary)" }}>${t(p(props, "eyebrow"))}</div>
+            <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,4vw,52px)", letterSpacing: "-0.02em" }}>${t(p(props, "heading"))}</h2>
+          </div>
+          <a href="#" className="border-b pb-0.5 text-sm ${FG}" style={{ borderColor: "color-mix(in srgb, var(--fg) 25%, transparent)" }}>${t(p(props, "link"))}</a>
+        </div>
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          ${projects.map((pr) => `<a href="#" className="group block">
+            <div className="overflow-hidden rounded-lg" style={{ aspectRatio: "4 / 5" }}>
+              <img src=${JSON.stringify(pr.img)} alt=${JSON.stringify(pr.title)} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
+            </div>
+            <div className="mt-4 text-[11px] uppercase" style={{ letterSpacing: "0.18em", color: "var(--primary)" }}>${t(pr.category)}</div>
+            <div className="mt-1" style={{ fontFamily: "${SERIF}", fontSize: 22 }}>${t(pr.title)}</div>
+          </a>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const altoAbout: SectionDef = {
+  type: "alto-about",
+  name: "Alto — Philosophy",
+  category: "About",
+  blurb: "Serif split statement with an image and signature",
+  defaults: {
+    eyebrow: "Our philosophy",
+    head1: "We design for how a room",
+    headItalic: "should feel",
+    head3: "long before how it looks.",
+    body: "Every project begins with light, proportion and the way people move. We compose materials that age beautifully and details that reward a second glance — restraint over noise, always.",
+    signature: "Alto Studio — Est. 2014",
+    image: "https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=80&w=900&auto=format&fit=crop",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("head1", "Headline line 1"),
+    f.text("headItalic", "Headline line 2 (italic accent)"),
+    f.text("head3", "Headline line 3"),
+    f.area("body", "Body"),
+    f.text("signature", "Signature"),
+    f.img("image", "Image"),
+  ],
+  Preview: ({ props, theme }) => (
+    <section className="w-full px-6 py-28 md:px-16" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto grid max-w-[1440px] items-center gap-14 md:grid-cols-2">
+        <div>
+          <div className="mb-5 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: theme.primary }}>{p(props, "eyebrow")}</div>
+          <h2 style={{ fontFamily: SERIF, fontSize: "clamp(28px,3.4vw,46px)", lineHeight: 1.12, letterSpacing: "-0.02em" }}>
+            <span className="block">{p(props, "head1")}</span>
+            <span className="block italic" style={{ color: theme.primary }}>{p(props, "headItalic")}</span>
+            <span className="block">{p(props, "head3")}</span>
+          </h2>
+          <p className="mt-8 max-w-md text-sm leading-relaxed" style={{ color: theme.muted }}>{p(props, "body")}</p>
+          <div className="mt-8 text-[11px] uppercase" style={{ letterSpacing: "0.2em", color: theme.muted }}>{p(props, "signature")}</div>
+        </div>
+        <div className="overflow-hidden rounded-lg" style={{ aspectRatio: "4 / 3" }}>
+          <img src={p(props, "image")} alt="" className="h-full w-full object-cover" />
+        </div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="w-full px-6 py-28 md:px-16" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto grid max-w-[1440px] items-center gap-14 md:grid-cols-2">
+        <div>
+          <div className="mb-5 text-[11px] font-medium uppercase" style={{ letterSpacing: "0.26em", color: "var(--primary)" }}>${t(p(props, "eyebrow"))}</div>
+          <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(28px,3.4vw,46px)", lineHeight: 1.12, letterSpacing: "-0.02em" }}>
+            <span className="block">${t(p(props, "head1"))}</span>
+            <span className="block italic" style={{ color: "var(--primary)" }}>${t(p(props, "headItalic"))}</span>
+            <span className="block">${t(p(props, "head3"))}</span>
+          </h2>
+          <p className="mt-8 max-w-md text-sm leading-relaxed ${MUTED}">${t(p(props, "body"))}</p>
+          <div className="mt-8 text-[11px] uppercase ${MUTED}" style={{ letterSpacing: "0.2em" }}>${t(p(props, "signature"))}</div>
+        </div>
+        <div className="overflow-hidden rounded-lg" style={{ aspectRatio: "4 / 3" }}>
+          <img src=${JSON.stringify(p(props, "image"))} alt="" className="h-full w-full object-cover" />
+        </div>
+      </div>
+    </section>`,
+};
+
+const altoFooter: SectionDef = {
+  type: "alto-footer",
+  name: "Alto — Footer CTA",
+  category: "Call To Action",
+  blurb: "Serif closing statement, email CTA & elegant columns",
+  defaults: {
+    head1: "Let's create something",
+    headItalic: "timeless",
+    email: "studio@alto.design",
+    nav: "Projects | Services | About | Journal | Contact",
+    socials: "Instagram | Pinterest | LinkedIn",
+    copyright: "© 2026 Alto Studio. All rights reserved.",
+  },
+  fields: [
+    f.text("head1", "Headline line 1"),
+    f.text("headItalic", "Headline line 2 (italic accent)"),
+    f.text("email", "Email"),
+    f.list("nav", "Nav links", [{ key: "label", label: "Link" }]),
+    f.list("socials", "Socials", [{ key: "label", label: "Network" }]),
+    f.text("copyright", "Copyright"),
+  ],
+  Preview: ({ props, theme }) => (
+    <footer className="w-full px-6 py-24 md:px-16" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto max-w-[1440px]">
+        <div className="border-b pb-16" style={{ borderColor: mix(theme.foreground, 12) }}>
+          <h2 style={{ fontFamily: SERIF, fontSize: "clamp(36px,6vw,84px)", lineHeight: 1.02, letterSpacing: "-0.025em" }}>
+            <span>{p(props, "head1")} </span><span className="italic" style={{ color: theme.primary }}>{p(props, "headItalic")}.</span>
+          </h2>
+          <a href="#" className="mt-8 inline-block border-b pb-1 text-lg" style={{ borderColor: theme.primary, color: theme.foreground }}>{p(props, "email")}</a>
+        </div>
+        <div className="flex flex-col gap-8 py-12 md:flex-row md:justify-between">
+          <div className="flex flex-wrap gap-6 text-sm" style={{ color: theme.muted }}>{list(p(props, "nav")).map((l, i) => <a key={i} href="#" className="hover:opacity-70">{l}</a>)}</div>
+          <div className="flex flex-wrap gap-6 text-sm" style={{ color: theme.muted }}>{list(p(props, "socials")).map((l, i) => <a key={i} href="#" className="hover:opacity-70">{l}</a>)}</div>
+        </div>
+        <div className="text-[11px] uppercase" style={{ letterSpacing: "0.18em", color: theme.muted }}>{p(props, "copyright")}</div>
+      </div>
+    </footer>
+  ),
+  emit: (props) => `<footer className="w-full px-6 py-24 md:px-16" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-[1440px]">
+        <div className="border-b pb-16" style={{ borderColor: "color-mix(in srgb, var(--fg) 12%, transparent)" }}>
+          <h2 style={{ fontFamily: "${SERIF}", fontSize: "clamp(36px,6vw,84px)", lineHeight: 1.02, letterSpacing: "-0.025em" }}>
+            <span>${t(p(props, "head1"))} </span><span className="italic" style={{ color: "var(--primary)" }}>${t(p(props, "headItalic"))}.</span>
+          </h2>
+          <a href="#" className="mt-8 inline-block border-b pb-1 text-lg ${FG}" style={{ borderColor: "var(--primary)" }}>${t(p(props, "email"))}</a>
+        </div>
+        <div className="flex flex-col gap-8 py-12 md:flex-row md:justify-between">
+          <div className="flex flex-wrap gap-6 text-sm ${MUTED}">${list(p(props, "nav")).map((l) => `<a href="#" className="hover:opacity-70">${t(l)}</a>`).join("")}</div>
+          <div className="flex flex-wrap gap-6 text-sm ${MUTED}">${list(p(props, "socials")).map((l) => `<a href="#" className="hover:opacity-70">${t(l)}</a>`).join("")}</div>
+        </div>
+        <div className="text-[11px] uppercase ${MUTED}" style={{ letterSpacing: "0.18em" }}>${t(p(props, "copyright"))}</div>
+      </div>
+    </footer>`,
+};
+
+/* ============================================================================
+ * MATRIX / NEXUS — cyberpunk section family (digital rain, neon green glass).
+ * ========================================================================== */
+const matrixHero: SectionDef = {
+  type: "matrix-hero",
+  name: "Matrix Hero — Digital Rain",
+  category: "Hero",
+  subcategory: "3D",
+  blurb: "Cyberpunk hero: canvas digital rain, glass navbar, neon headline",
+  defaults: {
+    logo: "NEXUS",
+    links: "About | Services | Solutions | AI Products | FAQ",
+    navCta: "Book Demo",
+    headline: "Awaken to the Real World",
+    sub: "Jack into the network. From automation to smart insights, our deep learning solutions rewrite what's possible.",
+    cta: "> Initialize System",
+    partners: "Visa | Square | Vercel | Google | Uber",
+    accent2: "#008f11",
+  },
+  fields: [
+    f.text("logo", "Logo text"),
+    f.list("links", "Nav links", [{ key: "label", label: "Link" }]),
+    f.text("navCta", "Nav button"),
+    f.text("headline", "Headline"),
+    f.area("sub", "Subheadline"),
+    f.text("cta", "CTA button"),
+    f.list("partners", "Partners", [{ key: "name", label: "Name" }]),
+    f.color("accent2", "Secondary green", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <MatrixHero logo={p(props, "logo")} links={p(props, "links")} navCta={p(props, "navCta")} headline={p(props, "headline")} sub={p(props, "sub")} cta={p(props, "cta")} partners={p(props, "partners")} accent={theme.primary} accent2={p(props, "accent2", "#008f11")} bg={theme.background} fg={theme.foreground} />
+  ),
+  emit: (props) => `<MatrixHero logo={${JSON.stringify(p(props, "logo"))}} links={${JSON.stringify(p(props, "links"))}} navCta={${JSON.stringify(p(props, "navCta"))}} headline={${JSON.stringify(p(props, "headline"))}} sub={${JSON.stringify(p(props, "sub"))}} cta={${JSON.stringify(p(props, "cta"))}} partners={${JSON.stringify(p(props, "partners"))}} accent="var(--primary)" accent2={${JSON.stringify(p(props, "accent2", "#008f11"))}} bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const matrixFeatures: SectionDef = {
+  type: "matrix-features",
+  name: "Matrix — Neon Feature Grid",
+  category: "Features",
+  blurb: "Glassmorphism cards with neon top-border and mono labels",
+  defaults: {
+    heading: "System Capabilities",
+    sub: "// modular protocols engineered for the network",
+    items: "01::Neural Automation::Self-optimizing pipelines that learn from every request. | 02::Deep Insights::Real-time analytics decoded straight from the data stream. | 03::Zero-Trust Security::End-to-end encryption with adaptive threat response. | 04::Edge Compute::Sub-millisecond inference deployed across the mesh.",
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.text("sub", "Subheading (mono)"),
+    f.list("items", "Features", [{ key: "no", label: "Number" }, { key: "title", label: "Title" }, { key: "desc", label: "Description", multiline: true }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14">
+            <h2 className="text-3xl font-semibold tracking-tight @[768px]:text-5xl" style={{ textShadow: `0 0 20px ${mix(theme.primary, 30)}` }}>{p(props, "heading")}</h2>
+            <p className="mt-3 font-mono text-sm" style={{ color: "#a0d2ab" }}>{p(props, "sub")}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 @[640px]:grid-cols-2 @[1024px]:grid-cols-4">
+            {items.map((it, i) => (
+              <div key={i} className="rounded-xl border p-6" style={{ background: "rgba(255,255,255,0.05)", borderColor: mix(theme.primary, 30), borderTop: `2px solid ${theme.primary}`, backdropFilter: "blur(12px)" }}>
+                <div className="font-mono text-xs" style={{ color: theme.primary }}>{(it[0] || "").trim()}</div>
+                <h3 className="mt-3 text-lg font-semibold">{(it[1] || "").trim()}</h3>
+                <p className="mt-2 text-sm leading-relaxed" style={{ color: "#a0d2ab" }}>{(it[2] || "").trim()}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-14">
+          <h2 className="text-3xl font-semibold tracking-tight md:text-5xl" style={{ textShadow: "0 0 20px color-mix(in srgb, var(--primary) 30%, transparent)" }}>${t(p(props, "heading"))}</h2>
+          <p className="mt-3 font-mono text-sm" style={{ color: "#a0d2ab" }}>${t(p(props, "sub"))}</p>
+        </div>
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          ${items.map((it) => `<div className="rounded-xl border p-6" style={{ background: "rgba(255,255,255,0.05)", borderColor: "color-mix(in srgb, var(--primary) 30%, transparent)", borderTop: "2px solid var(--primary)", backdropFilter: "blur(12px)" }}>
+            <div className="font-mono text-xs" style={{ color: "var(--primary)" }}>${t((it[0] || "").trim())}</div>
+            <h3 className="mt-3 text-lg font-semibold">${t((it[1] || "").trim())}</h3>
+            <p className="mt-2 text-sm leading-relaxed" style={{ color: "#a0d2ab" }}>${t((it[2] || "").trim())}</p>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const matrixTerminal: SectionDef = {
+  type: "matrix-terminal",
+  name: "Matrix — Terminal Window",
+  category: "Features",
+  blurb: "Faux terminal window printing mono command lines",
+  defaults: {
+    title: "nexus@core:~",
+    heading: "Deploy in three commands",
+    lines: "npm install @nexus/core | nexus init --network mainnet | nexus deploy --prod ✓ live in 1.2s",
+  },
+  fields: [
+    f.text("title", "Window title"),
+    f.text("heading", "Heading"),
+    f.list("lines", "Command lines", [{ key: "cmd", label: "Command" }]),
+  ],
+  Preview: ({ props, theme }) => (
+    <section className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto max-w-3xl">
+        <h2 className="mb-8 text-center text-3xl font-semibold tracking-tight @[768px]:text-4xl" style={{ textShadow: `0 0 20px ${mix(theme.primary, 30)}` }}>{p(props, "heading")}</h2>
+        <div className="overflow-hidden rounded-xl border" style={{ background: "rgba(255,255,255,0.03)", borderColor: mix(theme.primary, 30), backdropFilter: "blur(12px)" }}>
+          <div className="flex items-center gap-2 border-b px-4 py-3" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+            <span className="h-3 w-3 rounded-full" style={{ background: "#ff5f56" }} /><span className="h-3 w-3 rounded-full" style={{ background: "#ffbd2e" }} /><span className="h-3 w-3 rounded-full" style={{ background: "#27c93f" }} />
+            <span className="ml-3 font-mono text-xs" style={{ color: "#a0d2ab" }}>{p(props, "title")}</span>
+          </div>
+          <div className="space-y-2 p-6 font-mono text-sm">
+            {list(p(props, "lines")).map((l, i) => (
+              <div key={i} className="flex gap-2"><span style={{ color: theme.primary }}>$</span><span style={{ color: "#a0d2ab" }}>{l}</span></div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-3xl">
+        <h2 className="mb-8 text-center text-3xl font-semibold tracking-tight md:text-4xl" style={{ textShadow: "0 0 20px color-mix(in srgb, var(--primary) 30%, transparent)" }}>${t(p(props, "heading"))}</h2>
+        <div className="overflow-hidden rounded-xl border" style={{ background: "rgba(255,255,255,0.03)", borderColor: "color-mix(in srgb, var(--primary) 30%, transparent)", backdropFilter: "blur(12px)" }}>
+          <div className="flex items-center gap-2 border-b px-4 py-3" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+            <span className="h-3 w-3 rounded-full" style={{ background: "#ff5f56" }} /><span className="h-3 w-3 rounded-full" style={{ background: "#ffbd2e" }} /><span className="h-3 w-3 rounded-full" style={{ background: "#27c93f" }} />
+            <span className="ml-3 font-mono text-xs" style={{ color: "#a0d2ab" }}>${t(p(props, "title"))}</span>
+          </div>
+          <div className="space-y-2 p-6 font-mono text-sm">
+            ${list(p(props, "lines")).map((l) => `<div className="flex gap-2"><span style={{ color: "var(--primary)" }}>$</span><span style={{ color: "#a0d2ab" }}>${t(l)}</span></div>`).join("")}
+          </div>
+        </div>
+      </div>
+    </section>`,
+};
+
+const matrixCta: SectionDef = {
+  type: "matrix-cta",
+  name: "Matrix — Neon CTA",
+  category: "Call To Action",
+  blurb: "Glowing centered CTA band with a monospace button",
+  defaults: { heading: "Ready to jack in?", sub: "Deploy your first agent on the network in minutes.", cta: "> Initialize System" },
+  fields: [f.area("heading", "Heading"), f.area("sub", "Subheading"), f.text("cta", "Button")],
+  Preview: ({ props, theme }) => (
+    <section className="relative w-full overflow-hidden px-4 py-28 text-center sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: mix(theme.primary, 10), filter: "blur(120px)" }} />
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-3xl font-semibold tracking-tight @[768px]:text-5xl" style={{ textShadow: `0 0 20px ${mix(theme.primary, 30)}` }}>{p(props, "heading")}</h2>
+        <p className="mx-auto mt-4 max-w-xl font-mono text-sm" style={{ color: "#a0d2ab" }}>{p(props, "sub")}</p>
+        <button className="mt-8 rounded-full px-10 py-4 font-mono tracking-wide transition-all hover:bg-white/10" style={{ background: "rgba(255,255,255,0.05)", border: `1px solid ${mix(theme.primary, 40)}`, color: theme.primary, boxShadow: `0 0 30px ${mix(theme.primary, 20)}` }}>{p(props, "cta")}</button>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="relative w-full overflow-hidden px-4 py-28 text-center sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[300px] w-[500px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "color-mix(in srgb, var(--primary) 10%, transparent)", filter: "blur(120px)" }} />
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-3xl font-semibold tracking-tight md:text-5xl" style={{ textShadow: "0 0 20px color-mix(in srgb, var(--primary) 30%, transparent)" }}>${t(p(props, "heading"))}</h2>
+        <p className="mx-auto mt-4 max-w-xl font-mono text-sm" style={{ color: "#a0d2ab" }}>${t(p(props, "sub"))}</p>
+        <button onClick={() => console.log("Button Clicked")} className="mt-8 rounded-full px-10 py-4 font-mono tracking-wide transition-all hover:bg-white/10" style={{ background: "rgba(255,255,255,0.05)", border: "1px solid color-mix(in srgb, var(--primary) 40%, transparent)", color: "var(--primary)", boxShadow: "0 0 30px color-mix(in srgb, var(--primary) 20%, transparent)" }}>${t(p(props, "cta"))}</button>
+      </div>
+    </section>`,
+};
+
+const matrixFooter: SectionDef = {
+  type: "matrix-footer",
+  name: "Matrix — Terminal Footer",
+  category: "Call To Action",
+  blurb: "Monospace footer with neon divider and link columns",
+  defaults: {
+    brand: "NEXUS",
+    tagline: "// building the network layer for autonomous systems",
+    nav: "About | Services | Solutions | Docs",
+    socials: "GitHub | X | Discord | LinkedIn",
+    copyright: "© 2026 NEXUS Systems. All rights reserved.",
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.text("tagline", "Tagline (mono)"),
+    f.list("nav", "Nav links", [{ key: "label", label: "Link" }]),
+    f.list("socials", "Socials", [{ key: "label", label: "Network" }]),
+    f.text("copyright", "Copyright"),
+  ],
+  Preview: ({ props, theme }) => (
+    <footer className="w-full px-4 py-16 sm:px-6" style={{ background: theme.background, color: theme.foreground, borderTop: `1px solid ${mix(theme.primary, 25)}` }}>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 @[900px]:grid-cols-4">
+        <div className="col-span-2">
+          <div className="font-mono text-2xl font-bold tracking-widest">{p(props, "brand")}<span style={{ color: theme.primary }}>_</span></div>
+          <p className="mt-3 max-w-xs font-mono text-xs" style={{ color: "#a0d2ab" }}>{p(props, "tagline")}</p>
+        </div>
+        <div>
+          <div className="mb-3 font-mono text-xs uppercase tracking-widest" style={{ color: theme.primary }}>Nav</div>
+          <div className="flex flex-col gap-2 text-sm">{list(p(props, "nav")).map((l, i) => <a key={i} href="#" className="hover:opacity-70" style={{ color: "#a0d2ab" }}>{l}</a>)}</div>
+        </div>
+        <div>
+          <div className="mb-3 font-mono text-xs uppercase tracking-widest" style={{ color: theme.primary }}>Social</div>
+          <div className="flex flex-col gap-2 text-sm">{list(p(props, "socials")).map((l, i) => <a key={i} href="#" className="hover:opacity-70" style={{ color: "#a0d2ab" }}>{l}</a>)}</div>
+        </div>
+      </div>
+      <div className="mx-auto mt-12 max-w-6xl border-t pt-6 font-mono text-xs" style={{ borderColor: "rgba(255,255,255,0.1)", color: theme.muted }}>{p(props, "copyright")}</div>
+    </footer>
+  ),
+  emit: (props) => `<footer className="w-full px-4 py-16 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)", borderTop: "1px solid color-mix(in srgb, var(--primary) 25%, transparent)" }}>
+      <div className="mx-auto grid max-w-6xl grid-cols-2 gap-8 md:grid-cols-4">
+        <div className="col-span-2">
+          <div className="font-mono text-2xl font-bold tracking-widest">${t(p(props, "brand"))}<span style={{ color: "var(--primary)" }}>_</span></div>
+          <p className="mt-3 max-w-xs font-mono text-xs" style={{ color: "#a0d2ab" }}>${t(p(props, "tagline"))}</p>
+        </div>
+        <div>
+          <div className="mb-3 font-mono text-xs uppercase tracking-widest" style={{ color: "var(--primary)" }}>Nav</div>
+          <div className="flex flex-col gap-2 text-sm">${list(p(props, "nav")).map((l) => `<a href="#" className="hover:opacity-70" style={{ color: "#a0d2ab" }}>${t(l)}</a>`).join("")}</div>
+        </div>
+        <div>
+          <div className="mb-3 font-mono text-xs uppercase tracking-widest" style={{ color: "var(--primary)" }}>Social</div>
+          <div className="flex flex-col gap-2 text-sm">${list(p(props, "socials")).map((l) => `<a href="#" className="hover:opacity-70" style={{ color: "#a0d2ab" }}>${t(l)}</a>`).join("")}</div>
+        </div>
+      </div>
+      <div className="mx-auto mt-12 max-w-6xl border-t pt-6 font-mono text-xs ${MUTED}" style={{ borderColor: "rgba(255,255,255,0.1)" }}>${t(p(props, "copyright"))}</div>
+    </footer>`,
+};
+
+/* ============================================================================
+ * CRIPTON HERO — R3F DeFi hero: bitcoin coin, particles, wireframe terrain.
+ * ========================================================================== */
+const criptonHero: SectionDef = {
+  type: "cripton-hero",
+  name: "DeFi Hero — 3D Coin",
+  category: "Hero",
+  subcategory: "3D",
+  blurb: "R3F spinning coin, floating particles & wireframe terrain + glass nav",
+  defaults: {
+    logo: "Cripton",
+    links: "Home | Markets | Features | About | Docs",
+    navCta: "Get Started",
+    label: "Future of Finance",
+    headPre: "The Next Generation of",
+    gradientWord: "Crypto",
+    paragraph: "Cripton is a decentralized finance ecosystem built for speed, security, and scalability — trade, stake, and grow across chains.",
+    cta1: "Start Trading",
+    cta2: "Explore Features",
+    accent2: "#3b82f6",
+  },
+  fields: [
+    f.text("logo", "Logo text"),
+    f.list("links", "Nav links", [{ key: "label", label: "Link" }]),
+    f.text("navCta", "Nav button"),
+    f.text("label", "Eyebrow label"),
+    f.text("headPre", "Headline (before gradient word)"),
+    f.text("gradientWord", "Gradient word"),
+    f.area("paragraph", "Paragraph"),
+    f.text("cta1", "Primary CTA"),
+    f.text("cta2", "Secondary CTA"),
+    f.color("accent2", "Gradient 2nd color", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <CriptonHero
+      logo={p(props, "logo")}
+      links={p(props, "links")}
+      navCta={p(props, "navCta")}
+      label={p(props, "label")}
+      headPre={p(props, "headPre")}
+      gradientWord={p(props, "gradientWord")}
+      paragraph={p(props, "paragraph")}
+      cta1={p(props, "cta1")}
+      cta2={p(props, "cta2")}
+      accent={theme.primary}
+      accent2={p(props, "accent2", "#3b82f6")}
+      bg={theme.background}
+      fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<CriptonHero logo={${JSON.stringify(p(props, "logo"))}} links={${JSON.stringify(p(props, "links"))}} navCta={${JSON.stringify(p(props, "navCta"))}} label={${JSON.stringify(p(props, "label"))}} headPre={${JSON.stringify(p(props, "headPre"))}} gradientWord={${JSON.stringify(p(props, "gradientWord"))}} paragraph={${JSON.stringify(p(props, "paragraph"))}} cta1={${JSON.stringify(p(props, "cta1"))}} cta2={${JSON.stringify(p(props, "cta2"))}} accent="var(--primary)" accent2={${JSON.stringify(p(props, "accent2", "#3b82f6"))}} bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+/* ============================================================================
+ * AURORA AGENCY — a themed section family (hero, clients, services, work,
+ * about, pricing, contact, footer) for a premium dark digital-agency site.
+ * ========================================================================== */
+const AG_HEX = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>';
+const AG_ICONS = [
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><circle cx="11" cy="11" r="2"/></svg>',
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.09-3.09a2 2 0 0 0-2.82 0L6 21"/></svg>',
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>',
+  '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"/><polyline points="16 7 22 7 22 13"/></svg>',
+];
+const AG_TICKER_CSS = "@keyframes ag-ticker{from{transform:translateX(0)}to{transform:translateX(-50%)}}.ag-track{animation:ag-ticker 40s linear infinite}";
+const parseWork = (raw: string) => list(raw).map((r) => { const [img, category, title] = r.split("::"); return { img: (img || "").trim(), category: (category || "").trim(), title: (title || "").trim() }; });
+const parseTiers = (raw: string) => list(raw).map((r) => { const [name, price, period, feats, featured] = r.split("::"); return { name: (name || "").trim(), price: (price || "").trim(), period: (period || "").trim(), feats: (feats || "").split(";").map((s) => s.trim()).filter(Boolean), featured: (featured || "").trim() === "1" }; });
+
+const agencyHero: SectionDef = {
+  type: "agency-hero",
+  name: "Agency Hero — Scroll Mask",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Sketch→reality city reveal via an expanding scroll clip circle",
+  defaults: {
+    outlineImg: "https://res.cloudinary.com/dprydfxok/image/upload/v1782890197/hero_city_outline_fzg37d.jpg",
+    realImg: "https://res.cloudinary.com/dprydfxok/image/upload/v1782890197/hero_city_iglhwn.jpg",
+    headline1: "Imagine the Future",
+    headline2: "Build the Reality",
+    sub: "We design and build digital experiences that move brands forward.",
+    cta: "Start Project",
+    accent2: "#b026ff",
+  },
+  fields: [
+    f.img("outlineImg", "Outline (base) image"),
+    f.img("realImg", "Realistic (reveal) image"),
+    f.text("headline1", "Base headline"),
+    f.text("headline2", "Reveal headline"),
+    f.area("sub", "Subtitle"),
+    f.text("cta", "CTA button"),
+    f.color("accent2", "Gradient 2nd color", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <AgencyHero outlineImg={p(props, "outlineImg")} realImg={p(props, "realImg")} headline1={p(props, "headline1")} headline2={p(props, "headline2")} sub={p(props, "sub")} cta={p(props, "cta")} accent={theme.primary} accent2={p(props, "accent2", "#b026ff")} bg={theme.background} fg={theme.foreground} />
+  ),
+  emit: (props) => `<AgencyHero outlineImg={${JSON.stringify(p(props, "outlineImg"))}} realImg={${JSON.stringify(p(props, "realImg"))}} headline1={${JSON.stringify(p(props, "headline1"))}} headline2={${JSON.stringify(p(props, "headline2"))}} sub={${JSON.stringify(p(props, "sub"))}} cta={${JSON.stringify(p(props, "cta"))}} accent="var(--primary)" accent2={${JSON.stringify(p(props, "accent2", "#b026ff"))}} bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+const agencyClients: SectionDef = {
+  type: "agency-clients",
+  name: "Agency — Clients Ticker",
+  category: "Logos",
+  blurb: "Infinite logo ticker with fade edges + 'trusted by' header",
+  defaults: {
+    heading: "Trusted by 300+ businesses",
+    badge: "Interested",
+    clients: "Instagram | Shopify | HubSpot | CNBC | Business Insider | stripe",
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.text("badge", "Badge"),
+    f.list("clients", "Clients", [{ key: "name", label: "Name" }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const clients = list(p(props, "clients"));
+    const loop = [...clients, ...clients];
+    return (
+      <section className="w-full overflow-hidden py-20" style={{ background: theme.background, color: theme.foreground }}>
+        <style>{AG_TICKER_CSS}</style>
+        <div className="mx-auto mb-10 flex max-w-6xl flex-col items-center gap-3 px-4 text-center">
+          <span className="rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ borderColor: mix(theme.primary, 40), color: theme.primary }}>{p(props, "badge")}</span>
+          <div className="text-lg font-medium" style={{ color: theme.muted }}>{p(props, "heading")}</div>
+        </div>
+        <div className="relative">
+          <div className="flex w-max ag-track gap-16">
+            {loop.map((n, i) => (
+              <div key={i} className="flex items-center gap-2 text-lg font-semibold opacity-60" style={{ color: theme.foreground }}>
+                <span dangerouslySetInnerHTML={{ __html: AG_HEX }} />{n}
+              </div>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-32" style={{ background: `linear-gradient(to right, ${theme.background}, transparent)` }} />
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-32" style={{ background: `linear-gradient(to left, ${theme.background}, transparent)` }} />
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const clients = list(p(props, "clients"));
+    const loop = [...clients, ...clients];
+    return `<section className="w-full overflow-hidden py-20" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <style>{${JSON.stringify(AG_TICKER_CSS)}}</style>
+      <div className="mx-auto mb-10 flex max-w-6xl flex-col items-center gap-3 px-4 text-center">
+        <span className="rounded-full border px-3 py-1 text-xs font-bold uppercase tracking-widest" style={{ borderColor: "color-mix(in srgb, var(--primary) 40%, transparent)", color: "var(--primary)" }}>${t(p(props, "badge"))}</span>
+        <div className="text-lg font-medium ${MUTED}">${t(p(props, "heading"))}</div>
+      </div>
+      <div className="relative">
+        <div className="flex w-max ag-track gap-16">
+          ${loop.map((n) => `<div className="flex items-center gap-2 text-lg font-semibold opacity-60 ${FG}"><span dangerouslySetInnerHTML={{ __html: ${JSON.stringify(AG_HEX)} }} />${t(n)}</div>`).join("")}
+        </div>
+        <div className="pointer-events-none absolute inset-y-0 left-0 w-32" style={{ background: "linear-gradient(to right, var(--bg), transparent)" }} />
+        <div className="pointer-events-none absolute inset-y-0 right-0 w-32" style={{ background: "linear-gradient(to left, var(--bg), transparent)" }} />
+      </div>
+    </section>`;
+  },
+};
+
+const agencyServices: SectionDef = {
+  type: "agency-services",
+  name: "Agency — Services Grid",
+  category: "Features",
+  blurb: "2×2 glassmorphism cards with corner icons",
+  defaults: {
+    heading: "Services Built Specifically for your Business",
+    sub: "Everything you need to design, launch, and scale.",
+    items: "UI/UX Design::Human-centred interfaces that are a joy to use and easy to ship. | Visual Graphic::Bold brand systems, motion, and assets that command attention. | Strategy::Research-led roadmaps that turn ambition into measurable outcomes. | Business Growth::Conversion-focused funnels and experiments that compound.",
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.area("sub", "Subheading"),
+    f.list("items", "Services", [{ key: "title", label: "Title" }, { key: "desc", label: "Description", multiline: true }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14 max-w-2xl">
+            <h2 className="text-3xl font-black leading-tight tracking-tighter @[768px]:text-5xl">{p(props, "heading")}</h2>
+            <p className="mt-4 text-base" style={{ color: theme.muted }}>{p(props, "sub")}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 @[768px]:grid-cols-2">
+            {items.map((it, i) => (
+              <div key={i} className="relative overflow-hidden rounded-3xl border p-8 pt-14" style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)" }}>
+                <div className="absolute right-0 top-0 grid h-16 w-16 place-items-center rounded-bl-[2rem]" style={{ background: mix(theme.primary, 18), color: theme.primary }} dangerouslySetInnerHTML={{ __html: AG_ICONS[i % AG_ICONS.length] }} />
+                <h3 className="text-xl font-bold">{(it[0] || "").trim()}</h3>
+                <p className="mt-3 text-sm leading-relaxed" style={{ color: theme.muted }}>{(it[1] || "").trim()}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-14 max-w-2xl">
+          <h2 className="text-3xl font-black leading-tight tracking-tighter md:text-5xl">${t(p(props, "heading"))}</h2>
+          <p className="mt-4 text-base ${MUTED}">${t(p(props, "sub"))}</p>
+        </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+          ${items.map((it, i) => `<div className="relative overflow-hidden rounded-3xl border p-8 pt-14" style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)" }}>
+            <div className="absolute right-0 top-0 grid h-16 w-16 place-items-center rounded-bl-[2rem]" style={{ background: "color-mix(in srgb, var(--primary) 18%, transparent)", color: "var(--primary)" }} dangerouslySetInnerHTML={{ __html: ${JSON.stringify(AG_ICONS[i % AG_ICONS.length])} }} />
+            <h3 className="text-xl font-bold">${t((it[0] || "").trim())}</h3>
+            <p className="mt-3 text-sm leading-relaxed ${MUTED}">${t((it[1] || "").trim())}</p>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const agencyWork: SectionDef = {
+  type: "agency-work",
+  name: "Agency — Expanding Gallery",
+  category: "Gallery",
+  blurb: "Hover-to-expand horizontal project gallery",
+  defaults: {
+    heading: "Our Works",
+    link: "View All Projects",
+    projects: "https://strvid.nyc3.cdn.digitaloceanspaces.com/motionitems/1781522720269-Pixzen.webp::Branding::Pixzen | https://strvid.nyc3.cdn.digitaloceanspaces.com/motionitems/1781631791578-Wander_Hero.webp::Product::Wander | https://strvid.nyc3.cdn.digitaloceanspaces.com/motionitems/1781671943344-Agentify_Hero.webp::AI SaaS::Agentify | https://strvid.nyc3.cdn.digitaloceanspaces.com/motionitems/1781679053418-Future_Carousel.webp::Web::Future | https://strvid.nyc3.cdn.digitaloceanspaces.com/motionitems/1781670271708-Genova_Hero.webp::Identity::Genova",
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.text("link", "Link label"),
+    f.list("projects", "Projects", [{ key: "img", label: "Image URL" }, { key: "category", label: "Category" }, { key: "title", label: "Title" }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const projects = parseWork(p(props, "projects"));
+    return (
+      <section className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-[1400px]">
+          <div className="mb-10 flex items-end justify-between">
+            <h2 className="text-3xl font-black tracking-tighter @[768px]:text-5xl">{p(props, "heading")}</h2>
+            <a href="#" className="text-sm font-medium hover:opacity-70" style={{ color: theme.primary }}>{p(props, "link")} →</a>
+          </div>
+          <div className="flex h-[400px] flex-col gap-3 @[768px]:flex-row">
+            {projects.map((pr, i) => (
+              <div key={i} className="group relative flex-1 overflow-hidden rounded-2xl transition-all duration-500 ease-out @[768px]:hover:flex-[3]" style={{ minHeight: 0 }}>
+                <img src={pr.img} alt={pr.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+                <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.2), transparent)" }} />
+                <div className="absolute bottom-0 left-0 p-6">
+                  <div className="text-xs font-bold uppercase tracking-widest" style={{ color: theme.primary }}>{pr.category}</div>
+                  <div className="mt-1 text-2xl font-bold text-white">{pr.title}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const projects = parseWork(p(props, "projects"));
+    return `<section className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-[1400px]">
+        <div className="mb-10 flex items-end justify-between">
+          <h2 className="text-3xl font-black tracking-tighter md:text-5xl">${t(p(props, "heading"))}</h2>
+          <a href="#" className="text-sm font-medium hover:opacity-70" style={{ color: "var(--primary)" }}>${t(p(props, "link"))} →</a>
+        </div>
+        <div className="flex h-[400px] flex-col gap-3 md:flex-row">
+          ${projects.map((pr) => `<div className="group relative flex-1 overflow-hidden rounded-2xl transition-all duration-500 ease-out md:hover:flex-[3]" style={{ minHeight: 0 }}>
+            <img src=${JSON.stringify(pr.img)} alt=${JSON.stringify(pr.title)} loading="lazy" className="h-full w-full object-cover transition-transform duration-1000 group-hover:scale-105" />
+            <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(0,0,0,0.9), rgba(0,0,0,0.2), transparent)" }} />
+            <div className="absolute bottom-0 left-0 p-6">
+              <div className="text-xs font-bold uppercase tracking-widest" style={{ color: "var(--primary)" }}>${t(pr.category)}</div>
+              <div className="mt-1 text-2xl font-bold text-white">${t(pr.title)}</div>
+            </div>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const agencyAbout: SectionDef = {
+  type: "agency-about",
+  name: "Agency — About + Stats",
+  category: "About",
+  blurb: "Split headline / paragraph with stats and a blurred glow",
+  defaults: {
+    headline: "Design is not just what it looks like. It's how it feels.",
+    body: "We're a multidisciplinary studio pairing sharp strategy with meticulous craft. From first sketch to final ship, we obsess over the details that make products feel effortless.",
+    stats: "10+::Years Experience | 150+::Global Clients",
+  },
+  fields: [
+    f.area("headline", "Headline"),
+    f.area("body", "Body"),
+    f.list("stats", "Stats", [{ key: "value", label: "Value" }, { key: "label", label: "Label" }]),
+  ],
+  Preview: ({ props, theme }) => {
+    const stats = list(p(props, "stats")).map((r) => r.split("::"));
+    return (
+      <section className="relative w-full overflow-hidden px-4 py-28 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "rgba(176,38,255,0.06)", filter: "blur(120px)" }} />
+        <div className="relative mx-auto grid max-w-6xl gap-12 @[900px]:grid-cols-2">
+          <h2 className="text-3xl font-black leading-[1.1] tracking-tighter @[768px]:text-5xl">{p(props, "headline")}</h2>
+          <div>
+            <p className="text-base leading-relaxed" style={{ color: theme.muted }}>{p(props, "body")}</p>
+            <div className="mt-10 flex gap-12">
+              {stats.map((s, i) => (
+                <div key={i}>
+                  <div className="text-4xl font-black" style={{ color: theme.primary }}>{(s[0] || "").trim()}</div>
+                  <div className="mt-1 text-sm" style={{ color: theme.muted }}>{(s[1] || "").trim()}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const stats = list(p(props, "stats")).map((r) => r.split("::"));
+    return `<section className="relative w-full overflow-hidden px-4 py-28 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[400px] w-[400px] -translate-x-1/2 -translate-y-1/2 rounded-full" style={{ background: "rgba(176,38,255,0.06)", filter: "blur(120px)" }} />
+      <div className="relative mx-auto grid max-w-6xl gap-12 md:grid-cols-2">
+        <h2 className="text-3xl font-black leading-[1.1] tracking-tighter md:text-5xl">${t(p(props, "headline"))}</h2>
+        <div>
+          <p className="text-base leading-relaxed ${MUTED}">${t(p(props, "body"))}</p>
+          <div className="mt-10 flex gap-12">
+            ${stats.map((s) => `<div><div className="text-4xl font-black" style={{ color: "var(--primary)" }}>${t((s[0] || "").trim())}</div><div className="mt-1 text-sm ${MUTED}">${t((s[1] || "").trim())}</div></div>`).join("")}
+          </div>
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const agencyPricing: SectionDef = {
+  type: "agency-pricing",
+  name: "Agency — Glass Pricing",
+  category: "Pricing",
+  blurb: "Three glassmorphism tiers with a highlighted plan",
+  defaults: {
+    heading: "Simple, transparent pricing",
+    sub: "Pick a plan that scales with your ambition.",
+    tiers: "Starter::$2k::/project::Landing page;Basic brand kit;2 revisions::0 | Growth::$6k::/project::Full website;Design system;Motion;Priority support::1 | Scale::Custom::::Dedicated team;Unlimited scope;Quarterly strategy::0",
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.area("sub", "Subheading"),
+    f.list("tiers", "Tiers", [
+      { key: "name", label: "Name" },
+      { key: "price", label: "Price" },
+      { key: "period", label: "Period" },
+      { key: "feats", label: "Features (; separated)", multiline: true },
+      { key: "featured", label: "Featured? 1/0" },
+    ]),
+  ],
+  Preview: ({ props, theme }) => {
+    const tiers = parseTiers(p(props, "tiers"));
+    return (
+      <section className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-14 text-center">
+            <h2 className="text-3xl font-black tracking-tighter @[768px]:text-5xl">{p(props, "heading")}</h2>
+            <p className="mt-4 text-base" style={{ color: theme.muted }}>{p(props, "sub")}</p>
+          </div>
+          <div className="grid grid-cols-1 gap-5 @[900px]:grid-cols-3">
+            {tiers.map((tr, i) => (
+              <div key={i} className="rounded-3xl border p-8" style={tr.featured ? { background: mix(theme.primary, 12), borderColor: theme.primary, boxShadow: `0 0 40px ${mix(theme.primary, 25)}` } : { background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)" }}>
+                <div className="text-sm font-bold uppercase tracking-widest" style={{ color: theme.primary }}>{tr.name}</div>
+                <div className="mt-4 flex items-end gap-1"><span className="text-4xl font-black">{tr.price}</span><span className="text-sm" style={{ color: theme.muted }}>{tr.period}</span></div>
+                <ul className="mt-6 space-y-2 text-sm" style={{ color: theme.muted }}>
+                  {tr.feats.map((ft, j) => <li key={j} className="flex items-center gap-2"><span style={{ color: theme.primary }}>✓</span>{ft}</li>)}
+                </ul>
+                <button className="mt-8 w-full rounded-full py-3 text-sm font-semibold transition-transform hover:scale-105" style={tr.featured ? { background: theme.primary, color: "#fff" } : { background: "rgba(255,255,255,0.08)", color: theme.foreground }}>Get started</button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const tiers = parseTiers(p(props, "tiers"));
+    return `<section className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-14 text-center">
+          <h2 className="text-3xl font-black tracking-tighter md:text-5xl">${t(p(props, "heading"))}</h2>
+          <p className="mt-4 text-base ${MUTED}">${t(p(props, "sub"))}</p>
+        </div>
+        <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
+          ${tiers.map((tr) => `<div className="rounded-3xl border p-8" style={${tr.featured ? `{ background: "color-mix(in srgb, var(--primary) 12%, transparent)", borderColor: "var(--primary)", boxShadow: "0 0 40px color-mix(in srgb, var(--primary) 25%, transparent)" }` : `{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)" }`}}>
+            <div className="text-sm font-bold uppercase tracking-widest" style={{ color: "var(--primary)" }}>${t(tr.name)}</div>
+            <div className="mt-4 flex items-end gap-1"><span className="text-4xl font-black">${t(tr.price)}</span><span className="text-sm ${MUTED}">${t(tr.period)}</span></div>
+            <ul className="mt-6 space-y-2 text-sm ${MUTED}">
+              ${tr.feats.map((ft) => `<li className="flex items-center gap-2"><span style={{ color: "var(--primary)" }}>✓</span>${t(ft)}</li>`).join("")}
+            </ul>
+            <button onClick={() => console.log("Button Clicked")} className="mt-8 w-full rounded-full py-3 text-sm font-semibold transition-transform hover:scale-105" style={${tr.featured ? `{ background: "var(--primary)", color: "#fff" }` : `{ background: "rgba(255,255,255,0.08)", color: "var(--fg)" }`}}>Get started</button>
+          </div>`).join("")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const agencyContact: SectionDef = {
+  type: "agency-contact",
+  name: "Agency — Contact Form",
+  category: "Contact",
+  blurb: "Glassmorphism contact form with neon focus rings",
+  defaults: {
+    heading: "Let's talk about your project",
+    sub: "Tell us what you're building — we'll get back within 24 hours.",
+    cta: "Send message",
+  },
+  fields: [f.text("heading", "Heading"), f.area("sub", "Subheading"), f.text("cta", "Submit button")],
+  Preview: ({ props, theme }) => (
+    <section className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl font-black tracking-tighter @[768px]:text-5xl">{p(props, "heading")}</h2>
+          <p className="mt-4 text-base" style={{ color: theme.muted }}>{p(props, "sub")}</p>
+        </div>
+        <form className="rounded-3xl border p-8" style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)" }} onSubmit={(e) => e.preventDefault()}>
+          <div className="grid gap-4 @[640px]:grid-cols-2">
+            <input placeholder="Name" className="rounded-xl border bg-transparent px-4 py-3 text-sm outline-none" style={{ borderColor: "rgba(255,255,255,0.12)", color: theme.foreground }} />
+            <input placeholder="Email" className="rounded-xl border bg-transparent px-4 py-3 text-sm outline-none" style={{ borderColor: "rgba(255,255,255,0.12)", color: theme.foreground }} />
+          </div>
+          <textarea placeholder="Tell us about your project" rows={4} className="mt-4 w-full rounded-xl border bg-transparent px-4 py-3 text-sm outline-none" style={{ borderColor: "rgba(255,255,255,0.12)", color: theme.foreground }} />
+          <button type="submit" className="mt-6 w-full rounded-full py-3.5 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: theme.primary }}>{p(props, "cta")}</button>
+        </form>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-2xl">
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl font-black tracking-tighter md:text-5xl">${t(p(props, "heading"))}</h2>
+          <p className="mt-4 text-base ${MUTED}">${t(p(props, "sub"))}</p>
+        </div>
+        <form className="rounded-3xl border p-8" style={{ background: "rgba(255,255,255,0.05)", borderColor: "rgba(255,255,255,0.1)", backdropFilter: "blur(12px)" }}>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <input placeholder="Name" className="rounded-xl border bg-transparent px-4 py-3 text-sm outline-none ${FG}" style={{ borderColor: "rgba(255,255,255,0.12)" }} />
+            <input placeholder="Email" className="rounded-xl border bg-transparent px-4 py-3 text-sm outline-none ${FG}" style={{ borderColor: "rgba(255,255,255,0.12)" }} />
+          </div>
+          <textarea placeholder="Tell us about your project" rows={4} className="mt-4 w-full rounded-xl border bg-transparent px-4 py-3 text-sm outline-none ${FG}" style={{ borderColor: "rgba(255,255,255,0.12)" }} />
+          <button type="submit" className="mt-6 w-full rounded-full py-3.5 text-sm font-semibold text-white transition-transform hover:scale-105" style={{ background: "var(--primary)" }}>${t(p(props, "cta"))}</button>
+        </form>
+      </div>
+    </section>`,
+};
+
+const agencyFooter: SectionDef = {
+  type: "agency-footer",
+  name: "Agency — CTA Footer",
+  category: "Call To Action",
+  blurb: "Massive CTA headline + link columns + bottom bar",
+  defaults: {
+    headline: "Let's create something epic.",
+    cta: "Start a Project",
+    brand: "Aurora",
+    tagline: "A digital studio building brands and products people love.",
+    nav: "Services | Work | Agency | Contact",
+    socials: "Twitter | Instagram | LinkedIn | Dribbble",
+    copyright: "© 2026 Aurora Studio. All rights reserved.",
+  },
+  fields: [
+    f.area("headline", "CTA headline"),
+    f.text("cta", "CTA button"),
+    f.text("brand", "Brand"),
+    f.area("tagline", "Tagline"),
+    f.list("nav", "Nav links", [{ key: "label", label: "Link" }]),
+    f.list("socials", "Socials", [{ key: "label", label: "Network" }]),
+    f.text("copyright", "Copyright"),
+  ],
+  Preview: ({ props, theme }) => (
+    <footer className="w-full px-4 py-24 sm:px-6" style={{ background: theme.background, color: theme.foreground }}>
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col items-start gap-8 border-b pb-16 @[768px]:flex-row @[768px]:items-center @[768px]:justify-between" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+          <h2 className="text-4xl font-black leading-[1.05] tracking-tighter @[768px]:text-7xl">{p(props, "headline")}</h2>
+          <button className="shrink-0 rounded-full bg-white px-8 py-4 text-sm font-semibold text-black transition-transform hover:scale-105 active:scale-95" style={{ boxShadow: "0 0 20px rgba(255,255,255,0.2)" }}>{p(props, "cta")}</button>
+        </div>
+        <div className="grid grid-cols-2 gap-8 py-14 @[900px]:grid-cols-4">
+          <div className="col-span-2 @[900px]:col-span-2">
+            <div className="text-xl font-black">{p(props, "brand")}</div>
+            <p className="mt-3 max-w-xs text-sm" style={{ color: theme.muted }}>{p(props, "tagline")}</p>
+          </div>
+          <div>
+            <div className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: theme.muted }}>Navigation</div>
+            <div className="flex flex-col gap-2 text-sm">{list(p(props, "nav")).map((l, i) => <a key={i} href="#" className="hover:opacity-70" style={{ color: theme.foreground }}>{l}</a>)}</div>
+          </div>
+          <div>
+            <div className="mb-3 text-xs font-bold uppercase tracking-widest" style={{ color: theme.muted }}>Social</div>
+            <div className="flex flex-col gap-2 text-sm">{list(p(props, "socials")).map((l, i) => <a key={i} href="#" className="hover:opacity-70" style={{ color: theme.foreground }}>{l}</a>)}</div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 border-t pt-8 text-xs @[640px]:flex-row @[640px]:justify-between" style={{ borderColor: "rgba(255,255,255,0.1)", color: theme.muted }}>
+          <span>{p(props, "copyright")}</span>
+          <span className="flex gap-4"><a href="#" className="hover:opacity-70">Privacy Policy</a><a href="#" className="hover:opacity-70">Terms of Service</a></span>
+        </div>
+      </div>
+    </footer>
+  ),
+  emit: (props) => `<footer className="w-full px-4 py-24 sm:px-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto max-w-7xl">
+        <div className="flex flex-col items-start gap-8 border-b pb-16 md:flex-row md:items-center md:justify-between" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+          <h2 className="text-4xl font-black leading-[1.05] tracking-tighter md:text-7xl">${t(p(props, "headline"))}</h2>
+          <button onClick={() => console.log("Button Clicked")} className="shrink-0 rounded-full bg-white px-8 py-4 text-sm font-semibold text-black transition-transform hover:scale-105 active:scale-95" style={{ boxShadow: "0 0 20px rgba(255,255,255,0.2)" }}>${t(p(props, "cta"))}</button>
+        </div>
+        <div className="grid grid-cols-2 gap-8 py-14 md:grid-cols-4">
+          <div className="col-span-2 md:col-span-2">
+            <div className="text-xl font-black">${t(p(props, "brand"))}</div>
+            <p className="mt-3 max-w-xs text-sm ${MUTED}">${t(p(props, "tagline"))}</p>
+          </div>
+          <div>
+            <div className="mb-3 text-xs font-bold uppercase tracking-widest ${MUTED}">Navigation</div>
+            <div className="flex flex-col gap-2 text-sm">${list(p(props, "nav")).map((l) => `<a href="#" className="hover:opacity-70 ${FG}">${t(l)}</a>`).join("")}</div>
+          </div>
+          <div>
+            <div className="mb-3 text-xs font-bold uppercase tracking-widest ${MUTED}">Social</div>
+            <div className="flex flex-col gap-2 text-sm">${list(p(props, "socials")).map((l) => `<a href="#" className="hover:opacity-70 ${FG}">${t(l)}</a>`).join("")}</div>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2 border-t pt-8 text-xs sm:flex-row sm:justify-between ${MUTED}" style={{ borderColor: "rgba(255,255,255,0.1)" }}>
+          <span>${t(p(props, "copyright"))}</span>
+          <span className="flex gap-4"><a href="#" className="hover:opacity-70">Privacy Policy</a><a href="#" className="hover:opacity-70">Terms of Service</a></span>
+        </div>
+      </div>
+    </footer>`,
+};
+
+/* ============================================================================
+ * QUANTUM HERO — interactive 3D neural-network background + glass nav.
+ * ========================================================================== */
+const quantumHero: SectionDef = {
+  type: "quantum-hero",
+  name: "Neural Network Hero",
+  category: "Hero",
+  subcategory: "3D",
+  blurb: "3D node-network background (click ripples) + glass nav, centered copy",
+  defaults: {
+    logo: "Quantum",
+    links: "Platform | Solutions | Resources | Pricing",
+    navCta: "Sign In",
+    pill: "Version 3.0",
+    headline: "Worldwide Experts",
+    subheadline: "Simplify and automate your IT environment by working with Quantum's worldwide experts and service offerings.",
+    cta1: "Get Started",
+    cta2: "Our Products",
+    accent1: "#667eea",
+    accent2: "#764ba2",
+  },
+  fields: [
+    f.text("logo", "Logo text"),
+    f.list("links", "Nav links", [{ key: "label", label: "Link" }]),
+    f.text("navCta", "Nav button"),
+    f.text("pill", "Version pill"),
+    f.area("headline", "Headline"),
+    f.area("subheadline", "Subheadline"),
+    f.text("cta1", "Primary CTA"),
+    f.text("cta2", "Secondary CTA"),
+    f.color("accent1", "Gradient color 1", "Style"),
+    f.color("accent2", "Gradient color 2", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <QuantumHero
+      logo={p(props, "logo")}
+      links={p(props, "links")}
+      navCta={p(props, "navCta")}
+      pill={p(props, "pill")}
+      headline={p(props, "headline")}
+      subheadline={p(props, "subheadline")}
+      cta1={p(props, "cta1")}
+      cta2={p(props, "cta2")}
+      accent1={p(props, "accent1", "#667eea")}
+      accent2={p(props, "accent2", "#764ba2")}
+      bg={theme.background}
+      fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<QuantumHero logo={${JSON.stringify(p(props, "logo"))}} links={${JSON.stringify(p(props, "links"))}} navCta={${JSON.stringify(p(props, "navCta"))}} pill={${JSON.stringify(p(props, "pill"))}} headline={${JSON.stringify(p(props, "headline"))}} subheadline={${JSON.stringify(p(props, "subheadline"))}} cta1={${JSON.stringify(p(props, "cta1"))}} cta2={${JSON.stringify(p(props, "cta2"))}} accent1={${JSON.stringify(p(props, "accent1", "#667eea"))}} accent2={${JSON.stringify(p(props, "accent2", "#764ba2"))}} bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+/* ============================================================================
+ * FLUXO SAAS HERO — liquid-glass navbar + TubesCursor 3D background (CDN).
+ * ========================================================================== */
+const fluxoHero: SectionDef = {
+  type: "fluxo-hero",
+  name: "SaaS Hero — Liquid Glass",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Glass navbar + 3D tubes background, badge, gradient headline, logos",
+  defaults: {
+    logo: "Fluxo",
+    links: "Features | Solutions | Pricing | Resources | Changelog",
+    loginLabel: "Log in",
+    navCta: "Start for free",
+    badgeTag: "New",
+    badgeText: "AI Assistant is now live →",
+    title: "The all-in-one platform to scale your",
+    gradientWord: "SaaS",
+    subheadline: "Build, launch, and grow your SaaS faster with powerful tools, beautiful analytics, and AI that works for you.",
+    cta1: "Start for free →",
+    cta2: "Book a demo",
+    trusted: "Trusted by 10,000+ teams worldwide",
+    logos: "Linear | loom | Remix | raycast | tailwindcss",
+    reviewText: "5.0/5 from 1,200+ reviews",
+    brand2: "#3b82f6",
+  },
+  fields: [
+    f.text("logo", "Logo text"),
+    f.list("links", "Nav links", [{ key: "label", label: "Link" }]),
+    f.text("loginLabel", "Log-in label"),
+    f.text("navCta", "Nav button"),
+    f.text("badgeTag", "Badge tag"),
+    f.text("badgeText", "Badge text"),
+    f.area("title", "Headline (before gradient word)"),
+    f.text("gradientWord", "Gradient word"),
+    f.area("subheadline", "Subheadline"),
+    f.text("cta1", "Primary CTA"),
+    f.text("cta2", "Secondary CTA"),
+    f.text("trusted", "Trusted-by text"),
+    f.list("logos", "Company logos", [{ key: "name", label: "Name" }]),
+    f.text("reviewText", "Review text"),
+    f.color("brand2", "Gradient second color", "Style"),
+  ],
+  Preview: ({ props, theme }) => (
+    <FluxoHero
+      logo={p(props, "logo")}
+      links={p(props, "links")}
+      loginLabel={p(props, "loginLabel")}
+      navCta={p(props, "navCta")}
+      badgeTag={p(props, "badgeTag")}
+      badgeText={p(props, "badgeText")}
+      title={p(props, "title")}
+      gradientWord={p(props, "gradientWord")}
+      subheadline={p(props, "subheadline")}
+      cta1={p(props, "cta1")}
+      cta2={p(props, "cta2")}
+      trusted={p(props, "trusted")}
+      logos={p(props, "logos")}
+      reviewText={p(props, "reviewText")}
+      accent={theme.primary}
+      brand2={p(props, "brand2", "#3b82f6")}
+      bg={theme.background}
+      fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<FluxoHero logo={${JSON.stringify(p(props, "logo"))}} links={${JSON.stringify(p(props, "links"))}} loginLabel={${JSON.stringify(p(props, "loginLabel"))}} navCta={${JSON.stringify(p(props, "navCta"))}} badgeTag={${JSON.stringify(p(props, "badgeTag"))}} badgeText={${JSON.stringify(p(props, "badgeText"))}} title={${JSON.stringify(p(props, "title"))}} gradientWord={${JSON.stringify(p(props, "gradientWord"))}} subheadline={${JSON.stringify(p(props, "subheadline"))}} cta1={${JSON.stringify(p(props, "cta1"))}} cta2={${JSON.stringify(p(props, "cta2"))}} trusted={${JSON.stringify(p(props, "trusted"))}} logos={${JSON.stringify(p(props, "logos"))}} reviewText={${JSON.stringify(p(props, "reviewText"))}} accent="var(--primary)" brand2={${JSON.stringify(p(props, "brand2", "#3b82f6"))}} bg="var(--bg)" fg="var(--fg)" />`,
+};
+
+/* ============================================================================
  * FLOW LINES HERO — cursor-following spring-trail canvas (editable color/pattern).
  * ========================================================================== */
 const flowHero: SectionDef = {
   type: "flow-hero",
   name: "Flow Lines Hero (Trails)",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Neon spring-trails that follow the cursor — pick color & pattern",
   defaults: {
     eyebrow: "Introducing Designali",
@@ -1342,6 +3677,7 @@ const aetherHero: SectionDef = {
   type: "aether-hero",
   name: "Aether Flow Hero (Particles)",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Cursor-reactive particle network behind a centered hero",
   defaults: {
     badge: "Dynamic Rendering Engine",
@@ -1397,6 +3733,7 @@ const ballpitHero: SectionDef = {
   type: "ballpit-hero",
   name: "Ballpit Hero (Physics)",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Physics spheres that collide & follow the cursor, behind a hero",
   defaults: {
     brand: "NEXUS",
@@ -1473,6 +3810,7 @@ const themeToggleHero: SectionDef = {
   type: "theme-toggle-hero",
   name: "Theme Toggle Hero (Mask)",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Navbar + hero with a GIF-mask view-transition dark/light toggle",
   defaults: {
     brand: "UI Labs",
@@ -1510,6 +3848,7 @@ const lunarHero: SectionDef = {
   type: "lunar-hero",
   name: "Lunar Hero (3D Moon)",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Textured 3D moon with a glowing particle ring + asteroid belt",
   defaults: { title: "Lunar", titleAccent: "Gravity.", description: "Embed highly realistic astrophysics directly into your project. Zero configuration, fully interactive, and flawlessly smooth.", texture: MOON_TEX },
   fields: [
@@ -1563,6 +3902,7 @@ const marqueeHero: SectionDef = {
   type: "marquee-hero",
   name: "Marquee Hero — Cards",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Staggered word title over a scrolling rotated image marquee",
   defaults: {
     tagline: "Join over 100,000 happy creators",
@@ -1593,6 +3933,7 @@ const progressiveHero: SectionDef = {
   type: "progressive-hero",
   name: "Video Hero — Cycling Word",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Video background with a cycling animated headline word",
   defaults: {
     video: "https://videos.pexels.com/video-files/18526841/uhd_30fps.mp4",
@@ -1628,6 +3969,7 @@ const heroOdyssey: SectionDef = {
   type: "hero-odyssey",
   name: "Hero — Odyssey (Lightning)",
   category: "Hero",
+  subcategory: "3D",
   blurb: "WebGL lightning shader, planet glow, live hue slider",
   defaults: {
     eyebrow: "Join us for free world",
@@ -1660,6 +4002,7 @@ const splineHero: SectionDef = {
   type: "spline-hero",
   name: "3D Spline Hero",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Interactive 3D Spline scene with an overlay title",
   defaults: {
     scene: "https://prod.spline.design/PyzDhpQ9E5f1E3MT/scene.splinecode",
@@ -1684,6 +4027,7 @@ const futuristicHero: SectionDef = {
   type: "futuristic-hero",
   name: "Shader Hero — Depth Scan",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Depth-parallax image, red scan-flow shader, glitchy word reveal",
   defaults: {
     colorImg: "https://i.postimg.cc/XYwvXN8D/img-4.png",
@@ -1712,6 +4056,7 @@ const shaderLinesHero: SectionDef = {
   type: "shader-lines-hero",
   name: "Shader Hero — Lines",
   category: "Hero",
+  subcategory: "3D",
   blurb: "Animated radial mosaic-lines shader background + title",
   defaults: { heading: "Shader Lines", subtitle: "", cta: "" },
   fields: [f.area("heading", "Heading"), f.area("subtitle", "Subtitle (optional)"), f.text("cta", "CTA (optional)")],
@@ -1754,6 +4099,7 @@ const heroGlowSplit: SectionDef = {
   type: "hero-glow-split",
   name: "Hero — Glow Split",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Two columns, blurred glow blobs, social proof",
   defaults: { badge: "NEW RELEASE", title: "Transform your workflow with intelligent automation", subtitle: "Streamline operations, boost productivity, and scale your business with a platform built for modern teams.", cta1: "Start Free Trial", cta2: "Schedule Demo", socialCount: "10,000+ teams", socialLabel: "already using our platform", glyph: "🚀" },
   fields: [f.text("badge", "Badge"), f.area("title", "Title"), f.area("subtitle", "Subtitle"), f.text("cta1", "Primary CTA"), f.text("cta2", "Secondary CTA"), f.text("socialCount", "Social count"), f.text("socialLabel", "Social label"), f.text("glyph", "Panel glyph/emoji")],
@@ -1817,6 +4163,7 @@ const heroStatsSplit: SectionDef = {
   type: "hero-stats-split",
   name: "Hero — Stats Split",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Copy on the left, 2×2 metric cards on the right",
   defaults: { badge: "Launch Week Special", title: "Ship products\nyour customers love", subtitle: "Build, iterate, and scale with confidence. The tools and insights to create exceptional user experiences.", cta1: "Start Building", cta2: "View Pricing", stats: "25K+::Active Users | 50K+::Projects | 75K+::Deploys | 100K+::API Calls" },
   fields: [f.text("badge", "Badge"), f.area("title", "Title (line breaks)"), f.area("subtitle", "Subtitle"), f.text("cta1", "Primary CTA"), f.text("cta2", "Secondary CTA"), f.list("stats", "Stat cards", [{ key: "value", label: "Value" }, { key: "label", label: "Label" }])],
@@ -1871,6 +4218,7 @@ const heroBold: SectionDef = {
   type: "hero-bold",
   name: "Hero — Bold Statement",
   category: "Hero",
+  subcategory: "2D",
   blurb: "Huge centered wordmark, floating dots, stat bar",
   defaults: { line1: "NEXT-GEN", line2: "PLATFORM", subtitle: "Experience the future of productivity with a revolutionary platform built for ambitious teams.", cta1: "Join Waitlist", cta2: "Watch Video", stats: "500K+::Users | 99.9%::Uptime | 24/7::Support" },
   fields: [f.text("line1", "Line 1"), f.text("line2", "Line 2 (accent)"), f.area("subtitle", "Subtitle"), f.text("cta1", "Primary CTA"), f.text("cta2", "Secondary CTA"), f.list("stats", "Stat bar", [{ key: "value", label: "Value" }, { key: "label", label: "Label" }])],
@@ -3621,6 +5969,49 @@ export const SECTIONS: SectionDef[] = [
   flowHero,
   glslHillsHero,
   particleHero,
+  zedianHero,
+  eathanHero,
+  fluxoHero,
+  econexaHero,
+  quantumHero,
+  criptonHero,
+  matrixHero,
+  matrixFeatures,
+  matrixTerminal,
+  matrixCta,
+  matrixFooter,
+  altoHero,
+  altoServices,
+  altoProjects,
+  altoAbout,
+  altoFooter,
+  pineHero,
+  pineFeatures,
+  pineCards,
+  pineExperiences,
+  pineStory,
+  pineNewsletter,
+  pineFooter,
+  stormScene,
+  snowScene,
+  underOcean,
+  beachScene,
+  leafDrops,
+  leafDropsSide,
+  lavaScene,
+  campfireScene,
+  fireWallScene,
+  oceanNightHero,
+  waterfallSplit,
+  pondReflect,
+  agencyHero,
+  agencyClients,
+  agencyServices,
+  agencyWork,
+  agencyAbout,
+  agencyPricing,
+  agencyContact,
+  agencyFooter,
   promoHero,
   footerMega,
   footerStacked,
