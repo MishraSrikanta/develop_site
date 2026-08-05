@@ -44,6 +44,8 @@ export default function TopBar() {
   const setShowAssistant = useStore((s) => s.setShowAssistant);
   const showAssistant = useStore((s) => s.showAssistant);
   const renameProject = useStore((s) => s.renameProject);
+  const currentPageId = useStore((s) => s.currentPageId);
+  const setCurrentPage = useStore((s) => s.setCurrentPage);
   const saveProject = useStore((s) => s.saveProject);
   const unsaved = useStore((s) => (s.currentProjectId ? s.unsavedIds.includes(s.currentProjectId) : false));
   const canUndo = useStore((s) => s.past.length > 0);
@@ -114,6 +116,24 @@ export default function TopBar() {
           </button>
         )}
       </div>
+
+      {/* SaaS Login ⇄ Dashboard page switcher */}
+      {project.kind === "saas" && project.pages.length > 1 && (
+        <div className="hidden sm:flex items-center rounded-lg bg-ink-800 p-1" title="Switch between the login and after-login pages">
+          {project.pages.map((pg) => (
+            <button
+              key={pg.id}
+              onClick={() => setCurrentPage(pg.id)}
+              className={clsx(
+                "rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
+                currentPageId === pg.id ? "bg-brand text-white" : "text-slate-400 hover:text-slate-100",
+              )}
+            >
+              {pg.name}
+            </button>
+          ))}
+        </div>
+      )}
 
       {/* Device switcher */}
       <div className="ml-auto hidden md:flex items-center rounded-lg bg-ink-800 p-1">

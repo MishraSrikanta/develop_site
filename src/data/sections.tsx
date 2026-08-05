@@ -44,7 +44,33 @@ import LeafDropsSide from "@/components/Editor/LeafDropsSide";
 import CampfireScene from "@/components/Editor/CampfireScene";
 import FireWallScene from "@/components/Editor/FireWallScene";
 import LavaScene from "@/components/Editor/LavaScene";
+import MeasuredHero from "@/components/Editor/MeasuredHero";
+import AsmeHero from "@/components/Editor/AsmeHero";
+import AsmeAbout from "@/components/Editor/AsmeAbout";
+import AsmeFeatured from "@/components/Editor/AsmeFeatured";
+import AsmePhilosophy from "@/components/Editor/AsmePhilosophy";
+import AsmeServices from "@/components/Editor/AsmeServices";
+import KineticGridHero from "@/components/Editor/KineticGridHero";
+import OrbitingGlobeHero from "@/components/Editor/OrbitingGlobeHero";
+import BoomerangHero from "@/components/Editor/BoomerangHero";
+import JarvisHero from "@/components/Editor/JarvisHero";
+import JarvisDashboard from "@/components/Editor/JarvisDashboard";
+import JarvisTech from "@/components/Editor/JarvisTech";
+import JarvisFooter from "@/components/Editor/JarvisFooter";
+import WaterfallScene from "@/components/Editor/WaterfallScene";
+import SharinganHero from "@/components/Editor/SharinganHero";
+import SignInFlow from "@/components/Editor/SignInFlow";
+import SaasApp from "@/components/Editor/SaasApp";
+import AuthForm from "@/components/Editor/AuthForm";
+import SaasDataTable from "@/components/Editor/SaasDataTable";
+import SaasDashboard from "@/components/Editor/SaasDashboard";
+import SaasChart from "@/components/Editor/SaasChart";
+import DashboardCollapsible from "@/components/Editor/DashboardCollapsible";
+import DashboardAnalytics from "@/components/Editor/DashboardAnalytics";
+import DashboardKanban from "@/components/Editor/DashboardKanban";
+import DashboardFinance from "@/components/Editor/DashboardFinance";
 import { asset } from "@/data/assets";
+import { previewNav } from "@/lib/previewNav";
 
 /* ============================================================================
  * Section registry
@@ -843,6 +869,7 @@ const spotlightHero: SectionDef = {
  * ========================================================================== */
 const bentoMosaic: SectionDef = {
   type: "bento-mosaic",
+  saas: true,
   name: "Bento Mosaic Hero",
   category: "Hero",
   subcategory: "2D",
@@ -1637,6 +1664,1498 @@ const lavaScene: SectionDef = {
     />
   ),
   emit: (props) => `<LavaScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} lavaIntensity={${pn(props, "lavaIntensity", 1.2)}} flow={${pn(props, "flow", 1)}} bubbleRate={${pn(props, "bubbleRate", 1)}} particles={${pn(props, "particles", 500)}} scatter={${pn(props, "scatter", 0.6)}} lavaColor={${JSON.stringify(p(props, "lavaColor", "#ff5510"))}} crustColor={${JSON.stringify(p(props, "crustColor", "#180b08"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg={${JSON.stringify(p(props, "bg", "#0a0503"))}} fg="var(--fg)" />`,
+};
+
+/* ============================================================================
+ * MEASURED — wearable landing hero + matching dark/frosted-glass sections.
+ * ========================================================================== */
+const MEASURED_BG = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260713_140344_79e1296a-86d7-43fd-9b5f-63ffe560f291.png&w=1280&q=85";
+const MEASURED_OVERLAY = "https://soft-zoom-63098134.figma.site/_assets/v11/3f10f1876e118f72a396e05a6c2d099569478272.png";
+const MEASURED_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260713_162101_0d7498c5-29bb-47bf-a99f-2773c0a880a9.mp4";
+// Tailwind class recipe reproducing the frosted "liquid glass" look without external CSS.
+const GLASS = "backdrop-blur-md bg-white/[0.03] border border-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.1)]";
+// subtle 48px grid backdrop shared by the supporting sections
+const gridBgStyle = { backgroundImage: "linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px)", backgroundSize: "48px 48px" } as const;
+
+const measuredHero: SectionDef = {
+  type: "measured-hero",
+  name: "Measured — Spotlight Reveal",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Dark wearable hero: cursor spotlight reveals a video, parallax grid, glass nav",
+  defaults: {
+    heading: "Measured",
+    nav: ["Device", "Real Stories", "Science", "Plans", "Reach Us"].join(" | "),
+    cta: "Reserve Yours",
+    bgImage: MEASURED_BG,
+    overlayImage: MEASURED_OVERLAY,
+    video: MEASURED_VIDEO,
+    radius: 260,
+    accent: "#4ade80",
+  },
+  fields: [
+    f.text("heading", "Hero heading"),
+    f.list("nav", "Nav items", [{ key: "label", label: "Label" }]),
+    f.text("cta", "Reserve button label"),
+    f.img("bgImage", "Background image"),
+    f.img("overlayImage", "Overlay image"),
+    f.url("video", "Reveal video (mp4)"),
+    f.range("radius", "Spotlight radius", 120, 500, 10, "Style"),
+    f.color("accent", "Accent dot", "Style"),
+  ],
+  Preview: ({ props }) => (
+    <MeasuredHero
+      heading={p(props, "heading", "Measured")}
+      nav={list(p(props, "nav"))}
+      cta={p(props, "cta", "Reserve Yours")}
+      bgImage={p(props, "bgImage", MEASURED_BG)}
+      overlayImage={p(props, "overlayImage", MEASURED_OVERLAY)}
+      video={p(props, "video", MEASURED_VIDEO)}
+      radius={pn(props, "radius", 260)}
+      accent={p(props, "accent", "#4ade80")}
+    />
+  ),
+  emit: (props) => `<MeasuredHero heading={${JSON.stringify(p(props, "heading", "Measured"))}} nav={${JSON.stringify(list(p(props, "nav")))}} cta={${JSON.stringify(p(props, "cta", "Reserve Yours"))}} bgImage={${JSON.stringify(p(props, "bgImage", MEASURED_BG))}} overlayImage={${JSON.stringify(p(props, "overlayImage", MEASURED_OVERLAY))}} video={${JSON.stringify(p(props, "video", MEASURED_VIDEO))}} radius={${pn(props, "radius", 260)}} accent={${JSON.stringify(p(props, "accent", "#4ade80"))}} />`,
+};
+
+const measuredMetrics: SectionDef = {
+  type: "measured-metrics",
+  name: "Measured — Metrics Band",
+  category: "Statistics",
+  blurb: "Dark frosted-glass stat cards over a subtle grid",
+  defaults: {
+    eyebrow: "The Science",
+    title: "Health, measured to the decimal.",
+    stats: ["0.1°C::skin temperature resolution", "24/7::continuous vitals", "14 days::single-charge battery", "98.6%::clinical-grade SpO₂"].join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("stats", "Stats", [{ key: "value", label: "Value" }, { key: "label", label: "Label" }]),
+  ],
+  Preview: ({ props }) => {
+    const stats = list(p(props, "stats")).map((r) => r.split("::"));
+    return (
+      <section className="relative w-full overflow-hidden px-6 py-24" style={{ background: "#0a0a0a", color: "#fff" }}>
+        <div className="pointer-events-none absolute inset-0 opacity-60" style={gridBgStyle} />
+        <div className="relative mx-auto max-w-5xl text-center">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-green-400">{p(props, "eyebrow")}</div>
+          <h2 className="mx-auto max-w-2xl text-3xl font-medium tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-12 grid grid-cols-2 gap-4 @[768px]:grid-cols-4">
+            {stats.map(([v, l], i) => (
+              <div key={i} className={`rounded-2xl p-6 text-left ${GLASS}`}>
+                <div className="text-3xl font-semibold @[768px]:text-4xl">{v}</div>
+                <div className="mt-2 text-sm text-white/60">{l}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const stats = list(p(props, "stats")).map((r) => r.split("::"));
+    return `<section className="relative w-full overflow-hidden px-6 py-24" style={{ background: "#0a0a0a", color: "#fff" }}>
+      <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
+      <div className="relative mx-auto max-w-5xl text-center">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-green-400">${t(p(props, "eyebrow"))}</div>
+        <h2 className="mx-auto max-w-2xl text-3xl font-medium tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-12 grid grid-cols-2 gap-4 md:grid-cols-4">
+          ${stats.map(([v, l]) => `<div className="rounded-2xl p-6 text-left ${GLASS}">
+            <div className="text-3xl font-semibold md:text-4xl">${t(v || "")}</div>
+            <div className="mt-2 text-sm text-white/60">${t(l || "")}</div>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const measuredFeatures: SectionDef = {
+  type: "measured-features",
+  name: "Measured — Device Features",
+  category: "Features",
+  blurb: "Three frosted-glass feature cards on a dark grid",
+  defaults: {
+    eyebrow: "The Device",
+    title: "Engineered to disappear on your wrist.",
+    items: [
+      "Titanium shell::A 6-gram aerospace-grade case you forget you're wearing — water-safe to 100m.",
+      "Always-on sensing::A 9-channel optical array reads heart, oxygen and temperature every second.",
+      "Private by design::Your data is encrypted on-device. Nothing leaves without your say-so.",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Feature cards", [{ key: "title", label: "Title" }, { key: "body", label: "Body", multiline: true }]),
+  ],
+  Preview: ({ props }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="relative w-full overflow-hidden px-6 py-24" style={{ background: "#0a0a0a", color: "#fff" }}>
+        <div className="pointer-events-none absolute inset-0 opacity-60" style={gridBgStyle} />
+        <div className="relative mx-auto max-w-6xl">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-green-400">{p(props, "eyebrow")}</div>
+          <h2 className="max-w-2xl text-3xl font-medium tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-12 grid gap-4 @[768px]:grid-cols-3">
+            {items.map(([tt, body], i) => (
+              <div key={i} className={`rounded-2xl p-7 ${GLASS}`}>
+                <span className="mb-5 inline-block h-2.5 w-2.5 rounded-full bg-green-400" />
+                <div className="text-lg font-semibold">{tt}</div>
+                <p className="mt-2 text-sm leading-relaxed text-white/60">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="relative w-full overflow-hidden px-6 py-24" style={{ background: "#0a0a0a", color: "#fff" }}>
+      <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
+      <div className="relative mx-auto max-w-6xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-green-400">${t(p(props, "eyebrow"))}</div>
+        <h2 className="max-w-2xl text-3xl font-medium tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          ${items.map(([tt, body]) => `<div className="rounded-2xl p-7 ${GLASS}">
+            <span className="mb-5 inline-block h-2.5 w-2.5 rounded-full bg-green-400" />
+            <div className="text-lg font-semibold">${t(tt || "")}</div>
+            <p className="mt-2 text-sm leading-relaxed text-white/60">${t(body || "")}</p>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const measuredTestimonials: SectionDef = {
+  type: "measured-testimonials",
+  name: "Measured — Real Stories",
+  category: "Testimonials",
+  blurb: "Frosted-glass quote cards on a dark grid",
+  defaults: {
+    eyebrow: "Real Stories",
+    title: "The people who wear it, swear by it.",
+    items: [
+      "It caught a fever six hours before I felt a thing. Genuinely uncanny.::Dr. Lena Ortiz::Sports physician::https://i.pravatar.cc/96?img=47",
+      "First wearable I haven't taken off in three months. The battery just doesn't quit.::Marcus Webb::Ultramarathoner::https://i.pravatar.cc/96?img=12",
+      "The sleep data changed how I coach my whole team. Precise, and beautifully quiet about it.::Aisha Rahman::Performance lead::https://i.pravatar.cc/96?img=32",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Testimonials", [
+      { key: "quote", label: "Quote", multiline: true },
+      { key: "name", label: "Name" },
+      { key: "role", label: "Role" },
+      { key: "avatar", label: "Avatar URL" },
+    ]),
+  ],
+  Preview: ({ props }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="relative w-full overflow-hidden px-6 py-24" style={{ background: "#0a0a0a", color: "#fff" }}>
+        <div className="pointer-events-none absolute inset-0 opacity-60" style={gridBgStyle} />
+        <div className="relative mx-auto max-w-6xl">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-green-400">{p(props, "eyebrow")}</div>
+          <h2 className="max-w-2xl text-3xl font-medium tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-12 grid gap-4 @[768px]:grid-cols-3">
+            {items.map(([quote, name, role, avatar], i) => (
+              <figure key={i} className={`flex flex-col rounded-2xl p-7 ${GLASS}`}>
+                <blockquote className="flex-1 text-base leading-relaxed text-white/90">“{quote}”</blockquote>
+                <figcaption className="mt-6 flex items-center gap-3">
+                  <img src={avatar} alt="" className="h-10 w-10 rounded-full object-cover" />
+                  <div>
+                    <div className="text-sm font-semibold">{name}</div>
+                    <div className="text-xs text-white/50">{role}</div>
+                  </div>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="relative w-full overflow-hidden px-6 py-24" style={{ background: "#0a0a0a", color: "#fff" }}>
+      <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
+      <div className="relative mx-auto max-w-6xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-green-400">${t(p(props, "eyebrow"))}</div>
+        <h2 className="max-w-2xl text-3xl font-medium tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          ${items.map(([quote, name, role, avatar]) => `<figure className="flex flex-col rounded-2xl p-7 ${GLASS}">
+            <blockquote className="flex-1 text-base leading-relaxed text-white/90">${t("“" + (quote || "") + "”")}</blockquote>
+            <figcaption className="mt-6 flex items-center gap-3">
+              <img src=${JSON.stringify(avatar || "")} alt="" className="h-10 w-10 rounded-full object-cover" />
+              <div>
+                <div className="text-sm font-semibold">${t(name || "")}</div>
+                <div className="text-xs text-white/50">${t(role || "")}</div>
+              </div>
+            </figcaption>
+          </figure>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const measuredCta: SectionDef = {
+  type: "measured-cta",
+  name: "Measured — Reserve CTA",
+  category: "Call To Action",
+  blurb: "Dark reserve band with a glass button + green status dot",
+  defaults: {
+    title: "Be among the first to feel it.",
+    subtitle: "Reserve your Measured today. Fully refundable, ships spring 2026.",
+    button: "Reserve Yours",
+    accent: "#4ade80",
+  },
+  fields: [
+    f.area("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.text("button", "Button label"),
+    f.color("accent", "Accent dot", "Style"),
+  ],
+  Preview: ({ props }) => (
+    <section className="relative w-full overflow-hidden px-6 py-28 text-center" style={{ background: "#0a0a0a", color: "#fff" }}>
+      <div className="pointer-events-none absolute inset-0 opacity-60" style={gridBgStyle} />
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-4xl font-medium tracking-tight @[768px]:text-5xl">{p(props, "title")}</h2>
+        <p className="mx-auto mt-5 max-w-lg text-white/60">{p(props, "subtitle")}</p>
+        <button className={`mt-9 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium text-white ${GLASS}`}>
+          <span className="h-2 w-2 rounded-full" style={{ background: p(props, "accent", "#4ade80") }} />
+          {p(props, "button")}
+        </button>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="relative w-full overflow-hidden px-6 py-28 text-center" style={{ background: "#0a0a0a", color: "#fff" }}>
+      <div className="pointer-events-none absolute inset-0 opacity-60" style={{ backgroundImage: "linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px)", backgroundSize: "48px 48px" }} />
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-4xl font-medium tracking-tight md:text-5xl">${t(p(props, "title"))}</h2>
+        <p className="mx-auto mt-5 max-w-lg text-white/60">${t(p(props, "subtitle"))}</p>
+        <button className="mt-9 inline-flex items-center gap-2 rounded-full px-7 py-3.5 text-sm font-medium text-white ${GLASS}">
+          <span className="h-2 w-2 rounded-full" style={{ background: ${JSON.stringify(p(props, "accent", "#4ade80"))} }} />
+          ${t(p(props, "button"))}
+        </button>
+      </div>
+    </section>`,
+};
+
+/* ============================================================================
+ * ASME — dark video landing hero + matching scroll-reveal sections (framer-motion).
+ * ========================================================================== */
+const ASME_HERO_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_074625_a81f018a-956b-43fb-9aee-4d1508e30e6a.mp4";
+const ASME_FEAT_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260402_054547_9875cfc5-155a-4229-8ec8-b7ba7125cbf8.mp4";
+const ASME_PHIL_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260307_083826_e938b29f-a43a-41ec-a153-3d4730578ab8.mp4";
+const ASME_SVC1_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4";
+const ASME_SVC2_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260324_151826_c7218672-6e92-402c-9e45-f1e0f454bdc4.mp4";
+const parseAsmeCards = (raw: string) =>
+  list(raw).map((r) => {
+    const [tag, title, desc, video] = r.split("::");
+    return { tag: (tag || "").trim(), title: (title || "").trim(), desc: (desc || "").trim(), video: (video || "").trim() };
+  });
+
+const asmeHero: SectionDef = {
+  type: "asme-hero",
+  name: "Asme — Crossfade Video",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Full-screen looping video that crossfades to black, glass nav + email capture",
+  defaults: {
+    brand: "Asme",
+    navLinks: ["Features", "Pricing", "About"].join(" | "),
+    heading: "Know it",
+    headingAccent: "all",
+    emailPlaceholder: "Enter your email",
+    subtitle: "Stay updated with the latest news and insights. Subscribe to our newsletter today and never miss out on exciting updates.",
+    manifesto: "Manifesto",
+    signup: "Sign Up",
+    login: "Login",
+    video: ASME_HERO_VIDEO,
+  },
+  fields: [
+    f.text("brand", "Brand name"),
+    f.list("navLinks", "Nav links", [{ key: "label", label: "Label" }]),
+    f.text("heading", "Heading"),
+    f.text("headingAccent", "Heading italic word"),
+    f.text("emailPlaceholder", "Email placeholder"),
+    f.area("subtitle", "Subtitle"),
+    f.text("manifesto", "Manifesto button"),
+    f.text("signup", "Sign-up label"),
+    f.text("login", "Login label"),
+    f.url("video", "Background video (mp4)"),
+  ],
+  Preview: ({ props }) => (
+    <AsmeHero
+      brand={p(props, "brand", "Asme")}
+      navLinks={list(p(props, "navLinks"))}
+      heading={p(props, "heading", "Know it")}
+      headingAccent={p(props, "headingAccent", "all")}
+      emailPlaceholder={p(props, "emailPlaceholder", "Enter your email")}
+      subtitle={p(props, "subtitle")}
+      manifesto={p(props, "manifesto", "Manifesto")}
+      signup={p(props, "signup", "Sign Up")}
+      login={p(props, "login", "Login")}
+      video={p(props, "video", ASME_HERO_VIDEO)}
+    />
+  ),
+  emit: (props) => `<AsmeHero brand={${JSON.stringify(p(props, "brand", "Asme"))}} navLinks={${JSON.stringify(list(p(props, "navLinks")))}} heading={${JSON.stringify(p(props, "heading", "Know it"))}} headingAccent={${JSON.stringify(p(props, "headingAccent", "all"))}} emailPlaceholder={${JSON.stringify(p(props, "emailPlaceholder", "Enter your email"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} manifesto={${JSON.stringify(p(props, "manifesto", "Manifesto"))}} signup={${JSON.stringify(p(props, "signup", "Sign Up"))}} login={${JSON.stringify(p(props, "login", "Login"))}} video={${JSON.stringify(p(props, "video", ASME_HERO_VIDEO))}} />`,
+};
+
+const asmeAbout: SectionDef = {
+  type: "asme-about",
+  name: "Asme — About Statement",
+  category: "Features",
+  blurb: "Scroll-revealed serif statement with italic emphasis on black",
+  defaults: {
+    label: "About Us",
+    lead: "Pioneering",
+    emphasis: "ideas",
+    mid: "for",
+    tail: "minds that create, build, and inspire.",
+  },
+  fields: [
+    f.text("label", "Eyebrow label"),
+    f.text("lead", "Lead word"),
+    f.text("emphasis", "Italic emphasis"),
+    f.text("mid", "Connector word"),
+    f.area("tail", "Italic tail"),
+  ],
+  Preview: ({ props }) => (
+    <AsmeAbout label={p(props, "label", "About Us")} lead={p(props, "lead", "Pioneering")} emphasis={p(props, "emphasis", "ideas")} mid={p(props, "mid", "for")} tail={p(props, "tail")} />
+  ),
+  emit: (props) => `<AsmeAbout label={${JSON.stringify(p(props, "label", "About Us"))}} lead={${JSON.stringify(p(props, "lead", "Pioneering"))}} emphasis={${JSON.stringify(p(props, "emphasis", "ideas"))}} mid={${JSON.stringify(p(props, "mid", "for"))}} tail={${JSON.stringify(p(props, "tail"))}} />`,
+};
+
+const asmeFeatured: SectionDef = {
+  type: "asme-featured",
+  name: "Asme — Featured Video",
+  category: "Gallery",
+  blurb: "Large rounded video with a frosted 'Our Approach' card",
+  defaults: {
+    video: ASME_FEAT_VIDEO,
+    label: "Our Approach",
+    body: "We believe in the power of curiosity-driven exploration. Every project starts with a question, and every answer opens a new door to innovation.",
+    button: "Explore more",
+  },
+  fields: [
+    f.url("video", "Video (mp4)"),
+    f.text("label", "Card label"),
+    f.area("body", "Card body"),
+    f.text("button", "Button label"),
+  ],
+  Preview: ({ props }) => (
+    <AsmeFeatured video={p(props, "video", ASME_FEAT_VIDEO)} label={p(props, "label", "Our Approach")} body={p(props, "body")} button={p(props, "button", "Explore more")} />
+  ),
+  emit: (props) => `<AsmeFeatured video={${JSON.stringify(p(props, "video", ASME_FEAT_VIDEO))}} label={${JSON.stringify(p(props, "label", "Our Approach"))}} body={${JSON.stringify(p(props, "body"))}} button={${JSON.stringify(p(props, "button", "Explore more"))}} />`,
+};
+
+const asmePhilosophy: SectionDef = {
+  type: "asme-philosophy",
+  name: "Asme — Innovation × Vision",
+  category: "Features",
+  blurb: "Video beside two scroll-revealed text blocks on black",
+  defaults: {
+    headingLead: "Innovation",
+    headingEm: "x",
+    headingTail: "Vision",
+    video: ASME_PHIL_VIDEO,
+    label1: "Choose your space",
+    body1: "Every meaningful breakthrough begins at the intersection of disciplined strategy and remarkable creative vision. We operate at that crossroads, turning bold thinking into tangible outcomes that move people and reshape industries.",
+    label2: "Shape the future",
+    body2: "We believe that the best work emerges when curiosity meets conviction. Our process is designed to uncover hidden opportunities and translate them into experiences that resonate long after the first impression.",
+  },
+  fields: [
+    f.text("headingLead", "Heading lead"),
+    f.text("headingEm", "Heading italic word"),
+    f.text("headingTail", "Heading tail"),
+    f.url("video", "Video (mp4)"),
+    f.text("label1", "Block 1 label"),
+    f.area("body1", "Block 1 body"),
+    f.text("label2", "Block 2 label"),
+    f.area("body2", "Block 2 body"),
+  ],
+  Preview: ({ props }) => (
+    <AsmePhilosophy headingLead={p(props, "headingLead", "Innovation")} headingEm={p(props, "headingEm", "x")} headingTail={p(props, "headingTail", "Vision")} video={p(props, "video", ASME_PHIL_VIDEO)} label1={p(props, "label1")} body1={p(props, "body1")} label2={p(props, "label2")} body2={p(props, "body2")} />
+  ),
+  emit: (props) => `<AsmePhilosophy headingLead={${JSON.stringify(p(props, "headingLead", "Innovation"))}} headingEm={${JSON.stringify(p(props, "headingEm", "x"))}} headingTail={${JSON.stringify(p(props, "headingTail", "Vision"))}} video={${JSON.stringify(p(props, "video", ASME_PHIL_VIDEO))}} label1={${JSON.stringify(p(props, "label1"))}} body1={${JSON.stringify(p(props, "body1"))}} label2={${JSON.stringify(p(props, "label2"))}} body2={${JSON.stringify(p(props, "body2"))}} />`,
+};
+
+const asmeServices: SectionDef = {
+  type: "asme-services",
+  name: "Asme — Services Cards",
+  category: "Features",
+  blurb: "Two frosted service cards with hover-zoom video",
+  defaults: {
+    title: "What we do",
+    servicesLabel: "Our services",
+    cards: [
+      "Strategy::Research & Insight::We dig deep into data, culture, and human behavior to surface the insights that drive meaningful, lasting change.::" + ASME_SVC1_VIDEO,
+      "Craft::Design & Execution::From concept to launch, we obsess over every detail to deliver experiences that feel effortless and look extraordinary.::" + ASME_SVC2_VIDEO,
+    ].join(" | "),
+  },
+  fields: [
+    f.text("title", "Section title"),
+    f.text("servicesLabel", "Right-side label"),
+    f.list("cards", "Service cards", [
+      { key: "tag", label: "Tag" },
+      { key: "title", label: "Title" },
+      { key: "desc", label: "Description", multiline: true },
+      { key: "video", label: "Video URL" },
+    ]),
+  ],
+  Preview: ({ props }) => (
+    <AsmeServices title={p(props, "title", "What we do")} servicesLabel={p(props, "servicesLabel", "Our services")} cards={parseAsmeCards(p(props, "cards"))} />
+  ),
+  emit: (props) => `<AsmeServices title={${JSON.stringify(p(props, "title", "What we do"))}} servicesLabel={${JSON.stringify(p(props, "servicesLabel", "Our services"))}} cards={${JSON.stringify(parseAsmeCards(p(props, "cards")))}} />`,
+};
+
+/* ============================================================================
+ * KINETIC GRID — interactive canvas hero + matching dark tech sections.
+ * ========================================================================== */
+// dark dot-grid backdrop echoing the hero's 28px dot texture
+const kineticDotBg = { backgroundColor: "#161618", backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)", backgroundSize: "28px 28px" } as const;
+const KIN_ACCENT = "#4a9eff";
+
+const kineticGridHero: SectionDef = {
+  type: "kinetic-grid-hero",
+  name: "Kinetic Grid — Interactive",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Canvas grid that warps toward the cursor & ripples on click",
+  defaults: {
+    badge: "Interactive Background",
+    heading: "Move your cursor. Click anywhere.",
+    subtitle: "A kinetic grid that warps toward the pointer and ripples on every click.",
+    cta: "Get Started",
+    colorMode: "default",
+  },
+  fields: [
+    f.text("badge", "Badge"),
+    f.text("heading", "Heading"),
+    f.area("subtitle", "Subtitle"),
+    f.text("cta", "CTA label"),
+    f.select("colorMode", "Color mode", ["default", "monochrome"]),
+  ],
+  Preview: ({ props }) => (
+    <KineticGridHero
+      badge={p(props, "badge", "Interactive Background")}
+      heading={p(props, "heading", "Move your cursor. Click anywhere.")}
+      subtitle={p(props, "subtitle")}
+      cta={p(props, "cta", "Get Started")}
+      colorMode={(p(props, "colorMode", "default") === "monochrome" ? "monochrome" : "default")}
+    />
+  ),
+  emit: (props) => `<KineticGridHero badge={${JSON.stringify(p(props, "badge", "Interactive Background"))}} heading={${JSON.stringify(p(props, "heading", "Move your cursor. Click anywhere."))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} cta={${JSON.stringify(p(props, "cta", "Get Started"))}} colorMode={${JSON.stringify(p(props, "colorMode", "default") === "monochrome" ? "monochrome" : "default")}} />`,
+};
+
+const kineticFeatures: SectionDef = {
+  type: "kinetic-features",
+  name: "Kinetic — Feature Grid",
+  category: "Features",
+  blurb: "Dark node-grid feature cards with a blue accent",
+  defaults: {
+    eyebrow: "Built for motion",
+    title: "Every pixel reacts.",
+    items: [
+      "Cursor-reactive::The grid bends toward the pointer with a smooth, physical falloff.",
+      "Click ripples::Every click sends an expanding wave rolling across the field.",
+      "GPU-light::Pure canvas 2D — no WebGL, no heavy deps, runs anywhere.",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Feature cards", [{ key: "title", label: "Title" }, { key: "body", label: "Body", multiline: true }]),
+  ],
+  Preview: ({ props }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="relative w-full overflow-hidden px-6 py-24 text-white" style={kineticDotBg}>
+        <div className="relative mx-auto max-w-6xl">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: KIN_ACCENT }}>{p(props, "eyebrow")}</div>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-12 grid gap-4 @[768px]:grid-cols-3">
+            {items.map(([tt, body], i) => (
+              <div key={i} className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm">
+                <span className="mb-5 inline-block h-2.5 w-2.5 rounded-full" style={{ background: KIN_ACCENT, boxShadow: "0 0 12px " + KIN_ACCENT }} />
+                <div className="text-lg font-semibold">{tt}</div>
+                <p className="mt-2 text-sm leading-relaxed text-white/50">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="relative w-full overflow-hidden px-6 py-24 text-white" style={{ backgroundColor: "#161618", backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)", backgroundSize: "28px 28px" }}>
+      <div className="relative mx-auto max-w-6xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: "${KIN_ACCENT}" }}>${t(p(props, "eyebrow"))}</div>
+        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-12 grid gap-4 md:grid-cols-3">
+          ${items.map(([tt, body]) => `<div className="rounded-2xl border border-white/10 bg-white/[0.03] p-7 backdrop-blur-sm">
+            <span className="mb-5 inline-block h-2.5 w-2.5 rounded-full" style={{ background: "${KIN_ACCENT}", boxShadow: "0 0 12px ${KIN_ACCENT}" }} />
+            <div className="text-lg font-semibold">${t(tt || "")}</div>
+            <p className="mt-2 text-sm leading-relaxed text-white/50">${t(body || "")}</p>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const kineticCta: SectionDef = {
+  type: "kinetic-cta",
+  name: "Kinetic — CTA Band",
+  category: "Call To Action",
+  blurb: "Dark grid CTA band with a glowing blue button",
+  defaults: {
+    title: "Ready to build something alive?",
+    subtitle: "Drop the kinetic grid behind your next launch and watch it move.",
+    button: "Get Started",
+  },
+  fields: [
+    f.area("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.text("button", "Button label"),
+  ],
+  Preview: ({ props }) => (
+    <section className="relative w-full overflow-hidden px-6 py-28 text-center text-white" style={kineticDotBg}>
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-4xl font-semibold tracking-tight @[768px]:text-5xl">{p(props, "title")}</h2>
+        <p className="mx-auto mt-5 max-w-lg text-white/50">{p(props, "subtitle")}</p>
+        <button className="mt-9 rounded-full px-8 py-3.5 text-sm font-medium text-white" style={{ background: KIN_ACCENT, boxShadow: "0 0 24px rgba(74,158,255,0.5)" }}>{p(props, "button")}</button>
+      </div>
+    </section>
+  ),
+  emit: (props) => `<section className="relative w-full overflow-hidden px-6 py-28 text-center text-white" style={{ backgroundColor: "#161618", backgroundImage: "radial-gradient(rgba(255,255,255,0.06) 1px, transparent 1px)", backgroundSize: "28px 28px" }}>
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-4xl font-semibold tracking-tight md:text-5xl">${t(p(props, "title"))}</h2>
+        <p className="mx-auto mt-5 max-w-lg text-white/50">${t(p(props, "subtitle"))}</p>
+        <button className="mt-9 rounded-full px-8 py-3.5 text-sm font-medium text-white" style={{ background: "${KIN_ACCENT}", boxShadow: "0 0 24px rgba(74,158,255,0.5)" }}>${t(p(props, "button"))}</button>
+      </div>
+    </section>`,
+};
+
+/* ============================================================================
+ * ORBITING GLOBE — particle-sphere hero ringed by integration logos + logos band.
+ * ========================================================================== */
+const ORBIT_ICONS = [
+  "https://images.shadcnspace.com/assets/svgs/supabase.svg::Supabase",
+  "https://images.shadcnspace.com/assets/svgs/gemini.svg::Gemini",
+  "https://images.shadcnspace.com/assets/svgs/make.svg::Make",
+  "https://images.shadcnspace.com/assets/svgs/figma.svg::Figma",
+  "https://images.shadcnspace.com/assets/svgs/slack.svg::Slack",
+  "https://images.shadcnspace.com/assets/svgs/clude.svg::Claude",
+  "https://images.shadcnspace.com/assets/svgs/react.svg::React",
+  "https://images.shadcnspace.com/assets/svgs/python.svg::Python",
+];
+const parseIcons = (raw: string) =>
+  list(raw).map((r) => {
+    const [src, alt] = r.split("::");
+    return { src: (src || "").trim(), alt: (alt || "").trim() };
+  });
+
+const orbitingGlobeHero: SectionDef = {
+  type: "orbiting-globe-hero",
+  name: "Orbiting Globe — Integrations",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Rotating particle globe ringed by counter-orbiting integration logos",
+  defaults: {
+    eyebrow: "Integrations",
+    heading: "Connect your entire stack.",
+    subtitle: "One hub that orbits around the tools your team already loves — synced, automated, always in motion.",
+    cta: "Explore integrations",
+    accent: "#6366f1",
+    bg: "#08080b",
+    icons: ORBIT_ICONS.join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("heading", "Heading"),
+    f.area("subtitle", "Subtitle"),
+    f.text("cta", "CTA label"),
+    f.color("accent", "Accent / globe", "Style"),
+    f.color("bg", "Background", "Style"),
+    f.list("icons", "Orbit logos", [{ key: "src", label: "Logo URL" }, { key: "alt", label: "Alt" }]),
+  ],
+  Preview: ({ props }) => (
+    <OrbitingGlobeHero
+      eyebrow={p(props, "eyebrow", "Integrations")}
+      heading={p(props, "heading", "Connect your entire stack.")}
+      subtitle={p(props, "subtitle")}
+      cta={p(props, "cta", "Explore integrations")}
+      accent={p(props, "accent", "#6366f1")}
+      bg={p(props, "bg", "#08080b")}
+      icons={parseIcons(p(props, "icons"))}
+    />
+  ),
+  emit: (props) => `<OrbitingGlobeHero eyebrow={${JSON.stringify(p(props, "eyebrow", "Integrations"))}} heading={${JSON.stringify(p(props, "heading", "Connect your entire stack."))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} cta={${JSON.stringify(p(props, "cta", "Explore integrations"))}} accent={${JSON.stringify(p(props, "accent", "#6366f1"))}} bg={${JSON.stringify(p(props, "bg", "#08080b"))}} icons={${JSON.stringify(parseIcons(p(props, "icons")))}} />`,
+};
+
+const orbitingIntegrations: SectionDef = {
+  type: "orbiting-integrations",
+  name: "Orbiting — Integration Logos",
+  category: "Social Proof",
+  blurb: "Dark logo grid of integrations in glass tiles",
+  defaults: {
+    eyebrow: "Works with your stack",
+    title: "50+ native integrations.",
+    icons: ORBIT_ICONS.join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("icons", "Logos", [{ key: "src", label: "Logo URL" }, { key: "alt", label: "Alt" }]),
+  ],
+  Preview: ({ props }) => {
+    const icons = parseIcons(p(props, "icons"));
+    return (
+      <section className="relative w-full overflow-hidden px-6 py-24 text-white" style={{ background: "#08080b" }}>
+        <div className="relative mx-auto max-w-5xl text-center">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-white/40">{p(props, "eyebrow")}</div>
+          <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-12 grid grid-cols-2 gap-4 @[640px]:grid-cols-4">
+            {icons.map((ic, i) => (
+              <div key={i} className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
+                <img src={ic.src} alt={ic.alt} width={28} height={28} className="h-7 w-7" />
+                <span className="text-sm text-white/70">{ic.alt}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const icons = parseIcons(p(props, "icons"));
+    return `<section className="relative w-full overflow-hidden px-6 py-24 text-white" style={{ background: "#08080b" }}>
+      <div className="relative mx-auto max-w-5xl text-center">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em] text-white/40">${t(p(props, "eyebrow"))}</div>
+        <h2 className="mx-auto max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-12 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          ${icons.map((ic) => `<div className="flex items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm">
+            <img src=${JSON.stringify(ic.src)} alt=${JSON.stringify(ic.alt)} width={28} height={28} className="h-7 w-7" />
+            <span className="text-sm text-white/70">${t(ic.alt)}</span>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+/* ============================================================================
+ * BOOMERANG — light editorial hero (ping-pong video) + capabilities panel.
+ * ========================================================================== */
+const BOOM_VIDEO = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260715_090628_7052d8a6-a094-4341-a4a2-ad58493a67a9.mp4";
+const parseRows = (raw: string) =>
+  list(raw).map((r) => {
+    const [num, label] = r.split("::");
+    return { num: (num || "").trim(), label: (label || "").trim() };
+  });
+
+const boomerangHero: SectionDef = {
+  type: "boomerang-hero",
+  name: "Boomerang — Ping-Pong Video",
+  category: "Hero",
+  subcategory: "2D",
+  blurb: "Light editorial hero; video captured & played forward↔reverse behind serif copy",
+  defaults: {
+    brand: "Boomerang",
+    navLinks: ["Product", "Solutions", "Pricing", "Company"].join(" | "),
+    navCta: "Book A Demo",
+    heading1: "Build lasting",
+    heading2: "relationships.",
+    subtitle: "Conversational AI platform for modern financial institutions — agents that handle the full borrower lifecycle across email, SMS, and voice.",
+    heroCta: "Book A Demo",
+    video: BOOM_VIDEO,
+    panelLabel: "WHAT DO WE DO?",
+    panelHeadingA: "Conversations that",
+    panelHeadingB: "build momentum",
+    panelBody: "Conversational AI built for regulated financial institutions. Agents that hold a real conversation, plug into the systems you run, and show their work.",
+    rows: ["01::Conversational", "02::Connected", "03::Compliant"].join(" | "),
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.list("navLinks", "Nav links", [{ key: "label", label: "Label" }]),
+    f.text("navCta", "Nav CTA"),
+    f.text("heading1", "Heading line 1"),
+    f.text("heading2", "Heading line 2"),
+    f.area("subtitle", "Subtitle"),
+    f.text("heroCta", "Hero CTA"),
+    f.url("video", "Background video (mp4)"),
+    f.text("panelLabel", "Panel label"),
+    f.text("panelHeadingA", "Panel heading line 1"),
+    f.text("panelHeadingB", "Panel heading line 2"),
+    f.area("panelBody", "Panel body"),
+    f.list("rows", "Feature rows", [{ key: "num", label: "No." }, { key: "label", label: "Label" }]),
+  ],
+  Preview: ({ props }) => (
+    <BoomerangHero
+      brand={p(props, "brand", "Boomerang")}
+      navLinks={list(p(props, "navLinks"))}
+      navCta={p(props, "navCta", "Book A Demo")}
+      heading1={p(props, "heading1", "Build lasting")}
+      heading2={p(props, "heading2", "relationships.")}
+      subtitle={p(props, "subtitle")}
+      heroCta={p(props, "heroCta", "Book A Demo")}
+      video={p(props, "video", BOOM_VIDEO)}
+      panelLabel={p(props, "panelLabel", "WHAT DO WE DO?")}
+      panelHeadingA={p(props, "panelHeadingA", "Conversations that")}
+      panelHeadingB={p(props, "panelHeadingB", "build momentum")}
+      panelBody={p(props, "panelBody")}
+      rows={parseRows(p(props, "rows"))}
+    />
+  ),
+  emit: (props) => `<BoomerangHero brand={${JSON.stringify(p(props, "brand", "Boomerang"))}} navLinks={${JSON.stringify(list(p(props, "navLinks")))}} navCta={${JSON.stringify(p(props, "navCta", "Book A Demo"))}} heading1={${JSON.stringify(p(props, "heading1", "Build lasting"))}} heading2={${JSON.stringify(p(props, "heading2", "relationships."))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} heroCta={${JSON.stringify(p(props, "heroCta", "Book A Demo"))}} video={${JSON.stringify(p(props, "video", BOOM_VIDEO))}} panelLabel={${JSON.stringify(p(props, "panelLabel", "WHAT DO WE DO?"))}} panelHeadingA={${JSON.stringify(p(props, "panelHeadingA", "Conversations that"))}} panelHeadingB={${JSON.stringify(p(props, "panelHeadingB", "build momentum"))}} panelBody={${JSON.stringify(p(props, "panelBody"))}} rows={${JSON.stringify(parseRows(p(props, "rows")))}} />`,
+};
+
+const boomerangCapabilities: SectionDef = {
+  type: "boomerang-capabilities",
+  name: "Boomerang — Capabilities",
+  category: "Features",
+  blurb: "Light editorial capability rows with serif heading",
+  defaults: {
+    label: "CAPABILITIES",
+    title: "Everything a borrower conversation needs.",
+    items: [
+      "Full lifecycle::From first inquiry to closed loan — one agent across email, SMS, and voice.",
+      "System-native::Plugs into your LOS, CRM, and core so every reply reflects live data.",
+      "Audit-ready::Every decision is logged, explainable, and compliant by construction.",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("label", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Capabilities", [{ key: "title", label: "Title" }, { key: "body", label: "Body", multiline: true }]),
+  ],
+  Preview: ({ props }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full px-6 py-24 sm:px-10" style={{ background: "#fff", color: "#191919", fontFamily: "'Inter', sans-serif" }}>
+        <div className="mx-auto max-w-5xl">
+          <div className="text-[11px] font-medium uppercase tracking-[0.2em]" style={{ color: "rgba(25,25,25,0.5)" }}>{p(props, "label")}</div>
+          <h2 className="mt-3 max-w-2xl text-3xl font-normal leading-tight tracking-tight @[768px]:text-4xl" style={{ fontFamily: "'P22 Mackinac W01 Book', Georgia, serif" }}>{p(props, "title")}</h2>
+          <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-gray-200 bg-gray-200 @[768px]:grid-cols-3">
+            {items.map(([tt, body], i) => (
+              <div key={i} className="bg-white p-6 transition-colors duration-200 hover:bg-[#F4F3F3] @[768px]:p-8">
+                <div className="text-[13px] font-medium tracking-widest" style={{ color: "rgba(25,25,25,0.4)" }}>{String(i + 1).padStart(2, "0")}</div>
+                <div className="mt-4 text-lg font-medium">{tt}</div>
+                <p className="mt-2 text-sm leading-relaxed" style={{ color: "rgba(25,25,25,0.7)" }}>{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full px-6 py-24 sm:px-10" style={{ background: "#fff", color: "#191919", fontFamily: "'Inter', sans-serif" }}>
+      <div className="mx-auto max-w-5xl">
+        <div className="text-[11px] font-medium uppercase tracking-[0.2em]" style={{ color: "rgba(25,25,25,0.5)" }}>${t(p(props, "label"))}</div>
+        <h2 className="mt-3 max-w-2xl text-3xl font-normal leading-tight tracking-tight md:text-4xl" style={{ fontFamily: "'P22 Mackinac W01 Book', Georgia, serif" }}>${t(p(props, "title"))}</h2>
+        <div className="mt-10 grid gap-px overflow-hidden rounded-xl border border-gray-200 bg-gray-200 md:grid-cols-3">
+          ${items.map(([tt, body], i) => `<div className="bg-white p-6 transition-colors duration-200 hover:bg-[#F4F3F3] md:p-8">
+            <div className="text-[13px] font-medium tracking-widest" style={{ color: "rgba(25,25,25,0.4)" }}>${t(String(i + 1).padStart(2, "0"))}</div>
+            <div className="mt-4 text-lg font-medium">${t(tt || "")}</div>
+            <p className="mt-2 text-sm leading-relaxed" style={{ color: "rgba(25,25,25,0.7)" }}>${t(body || "")}</p>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+/* ============================================================================
+ * JARVIS — cinematic futuristic AI interface (dark HUD, neon cyan).
+ * ========================================================================== */
+const JV_ACCENT = "#9bd6ff";
+const JV_ALERT = "#ff3b30";
+const JV_BG = "#050608";
+const parseTitleBody = (raw: string) => list(raw).map((r) => { const [a, b] = r.split("::"); return [(a || "").trim(), (b || "").trim()]; });
+
+const jarvisHero: SectionDef = {
+  type: "jarvis-hero",
+  name: "JARVIS — AI Eye Hero",
+  category: "Hero",
+  subcategory: "3D",
+  blurb: "Rotating holographic AI eye that follows the cursor, over drifting HUD panels",
+  defaults: {
+    heading: "JARVIS",
+    subheading: "An Advanced Artificial Intelligence Interface",
+    description: "Experience the future of intelligent computing through a cinematic AI operating system that analyzes, learns, visualizes, and responds in real time.",
+    cta1: "Launch System",
+    cta2: "Explore Interface",
+    accent: JV_ACCENT,
+    alert: JV_ALERT,
+    bg: JV_BG,
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.text("subheading", "Subheading"),
+    f.area("description", "Description"),
+    f.text("cta1", "Primary button"),
+    f.text("cta2", "Secondary button"),
+    f.color("accent", "Arc-reactor accent", "Style"),
+    f.color("alert", "Alert / error red", "Style"),
+    f.color("bg", "Background", "Style"),
+  ],
+  Preview: ({ props }) => (
+    <JarvisHero heading={p(props, "heading", "JARVIS")} subheading={p(props, "subheading")} description={p(props, "description")} cta1={p(props, "cta1", "Launch System")} cta2={p(props, "cta2", "Explore Interface")} accent={p(props, "accent", JV_ACCENT)} alert={p(props, "alert", JV_ALERT)} bg={p(props, "bg", JV_BG)} />
+  ),
+  emit: (props) => `<JarvisHero heading={${JSON.stringify(p(props, "heading", "JARVIS"))}} subheading={${JSON.stringify(p(props, "subheading"))}} description={${JSON.stringify(p(props, "description"))}} cta1={${JSON.stringify(p(props, "cta1", "Launch System"))}} cta2={${JSON.stringify(p(props, "cta2", "Explore Interface"))}} accent={${JSON.stringify(p(props, "accent", JV_ACCENT))}} alert={${JSON.stringify(p(props, "alert", JV_ALERT))}} bg={${JSON.stringify(p(props, "bg", JV_BG))}} />`,
+};
+
+const jarvisCards: SectionDef = {
+  type: "jarvis-cards",
+  name: "JARVIS — Capability Cards",
+  category: "Features",
+  blurb: "Six neon glass cards on deep black",
+  defaults: {
+    eyebrow: "Core Systems",
+    title: "Intelligence, distributed.",
+    items: [
+      "Neural Intelligence::Real-time adaptive learning algorithms capable of processing millions of decisions every second.",
+      "Tactical Analysis::Processes environmental data and predicts possible outcomes instantly.",
+      "Autonomous Assistance::Voice-controlled AI capable of assisting users through intelligent automation.",
+      "Energy Management::Monitors and distributes system resources efficiently.",
+      "Threat Detection::Scans surroundings and detects anomalies using predictive intelligence.",
+      "Global Connectivity::Synchronizes information across multiple systems in real time.",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Cards", [{ key: "title", label: "Title" }, { key: "body", label: "Body", multiline: true }]),
+  ],
+  Preview: ({ props }) => {
+    const items = parseTitleBody(p(props, "items"));
+    return (
+      <section className="w-full px-6 py-24" style={{ background: JV_BG, color: "#eaf6ff" }}>
+        <div className="mx-auto max-w-6xl">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: JV_ACCENT }}>{p(props, "eyebrow")}</div>
+          <h2 className="max-w-2xl text-3xl font-semibold tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-10 grid gap-4 @[640px]:grid-cols-2 @[1024px]:grid-cols-3">
+            {items.map(([tt, body], i) => (
+              <div key={i} className="rounded-2xl border border-cyan-400/15 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors hover:border-cyan-400/40">
+                <span className="mb-4 inline-block h-2.5 w-2.5 rounded-full" style={{ background: JV_ACCENT, boxShadow: "0 0 12px " + JV_ACCENT }} />
+                <div className="text-lg font-semibold">{tt}</div>
+                <p className="mt-2 text-sm leading-relaxed text-white/55">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = parseTitleBody(p(props, "items"));
+    return `<section className="w-full px-6 py-24" style={{ background: "${JV_BG}", color: "#eaf6ff" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: "${JV_ACCENT}" }}>${t(p(props, "eyebrow"))}</div>
+        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          ${items.map(([tt, body]) => `<div className="rounded-2xl border border-cyan-400/15 bg-white/[0.03] p-6 backdrop-blur-sm transition-colors hover:border-cyan-400/40">
+            <span className="mb-4 inline-block h-2.5 w-2.5 rounded-full" style={{ background: "${JV_ACCENT}", boxShadow: "0 0 12px ${JV_ACCENT}" }} />
+            <div className="text-lg font-semibold">${t(tt || "")}</div>
+            <p className="mt-2 text-sm leading-relaxed text-white/55">${t(body || "")}</p>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const jarvisDashboard: SectionDef = {
+  type: "jarvis-dashboard",
+  name: "JARVIS — Telemetry Dashboard",
+  category: "Statistics",
+  blurb: "Animated canvas gauges, live graph & resource meters",
+  defaults: { title: "System Telemetry", subtitle: "Real-time diagnostics across every subsystem.", accent: JV_ACCENT, bg: JV_BG },
+  fields: [f.text("title", "Title"), f.area("subtitle", "Subtitle"), f.color("accent", "Neon accent", "Style"), f.color("bg", "Background", "Style")],
+  Preview: ({ props }) => <JarvisDashboard title={p(props, "title", "System Telemetry")} subtitle={p(props, "subtitle")} accent={p(props, "accent", JV_ACCENT)} bg={p(props, "bg", JV_BG)} />,
+  emit: (props) => `<JarvisDashboard title={${JSON.stringify(p(props, "title", "System Telemetry"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} accent={${JSON.stringify(p(props, "accent", JV_ACCENT))}} bg={${JSON.stringify(p(props, "bg", JV_BG))}} />`,
+};
+
+const jarvisTimeline: SectionDef = {
+  type: "jarvis-timeline",
+  name: "JARVIS — Evolution Timeline",
+  category: "Features",
+  blurb: "Vertical neon timeline of AI milestones",
+  defaults: {
+    eyebrow: "Evolution",
+    title: "From core to consciousness.",
+    items: [
+      "AI Core Initialization::The first spark — a self-contained reasoning kernel comes online.",
+      "Machine Learning Integration::Continuous learning pipelines wire into every data stream.",
+      "Neural Processing Upgrade::A deep multi-modal cortex for perception and language.",
+      "Autonomous Decision Engine::Goal-driven action within strict, auditable guardrails.",
+      "Quantum Computing Module::Parallel evaluation of vast decision spaces in real time.",
+      "Global Defense Network::Federated intelligence synchronized across the grid.",
+    ].join(" | "),
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Milestones", [{ key: "title", label: "Title" }, { key: "body", label: "Body", multiline: true }]),
+  ],
+  Preview: ({ props }) => {
+    const items = parseTitleBody(p(props, "items"));
+    return (
+      <section className="w-full px-6 py-24" style={{ background: JV_BG, color: "#eaf6ff" }}>
+        <div className="mx-auto max-w-3xl">
+          <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: JV_ACCENT }}>{p(props, "eyebrow")}</div>
+          <h2 className="text-3xl font-semibold tracking-tight @[768px]:text-4xl">{p(props, "title")}</h2>
+          <div className="mt-10 border-l border-cyan-400/25 pl-8">
+            {items.map(([tt, body], i) => (
+              <div key={i} className="relative pb-9 last:pb-0">
+                <span className="absolute -left-[38px] top-1 grid h-4 w-4 place-items-center rounded-full" style={{ background: JV_BG, boxShadow: "0 0 0 2px " + JV_ACCENT }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: JV_ACCENT, boxShadow: "0 0 10px " + JV_ACCENT }} />
+                </span>
+                <div className="text-[11px] tracking-widest text-white/40">{String(i + 1).padStart(2, "0")}</div>
+                <div className="mt-1 text-lg font-semibold">{tt}</div>
+                <p className="mt-1 text-sm leading-relaxed text-white/55">{body}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = parseTitleBody(p(props, "items"));
+    return `<section className="w-full px-6 py-24" style={{ background: "${JV_BG}", color: "#eaf6ff" }}>
+      <div className="mx-auto max-w-3xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: "${JV_ACCENT}" }}>${t(p(props, "eyebrow"))}</div>
+        <h2 className="text-3xl font-semibold tracking-tight md:text-4xl">${t(p(props, "title"))}</h2>
+        <div className="mt-10 border-l border-cyan-400/25 pl-8">
+          ${items.map(([tt, body], i) => `<div className="relative pb-9 last:pb-0">
+            <span className="absolute -left-[38px] top-1 grid h-4 w-4 place-items-center rounded-full" style={{ background: "${JV_BG}", boxShadow: "0 0 0 2px ${JV_ACCENT}" }}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: "${JV_ACCENT}", boxShadow: "0 0 10px ${JV_ACCENT}" }} />
+            </span>
+            <div className="text-[11px] tracking-widest text-white/40">${t(String(i + 1).padStart(2, "0"))}</div>
+            <div className="mt-1 text-lg font-semibold">${t(tt || "")}</div>
+            <p className="mt-1 text-sm leading-relaxed text-white/55">${t(body || "")}</p>
+          </div>`).join("\n          ")}
+        </div>
+      </div>
+    </section>`;
+  },
+};
+
+const jarvisTech: SectionDef = {
+  type: "jarvis-tech",
+  name: "JARVIS — Tech Tilt Cards",
+  category: "Features",
+  blurb: "Holographic tech cards with 3D cursor tilt",
+  defaults: {
+    eyebrow: "Technology",
+    title: "The stack behind the intelligence.",
+    items: [
+      "Artificial Intelligence::Adaptive reasoning core that learns from every interaction.",
+      "Computer Vision::Real-time perception and object tracking across feeds.",
+      "Machine Learning::Continuous model refinement without downtime.",
+      "Natural Language::Fluent, context-aware conversation in any channel.",
+      "Quantum Computing::Parallel evaluation of millions of decision paths.",
+      "Autonomous Systems::Self-directed operation within defined guardrails.",
+      "Cloud Intelligence::Elastic compute synchronized across regions.",
+      "Predictive Analytics::Forecasts outcomes before they unfold.",
+    ].join(" | "),
+    accent: JV_ACCENT,
+    bg: JV_BG,
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.area("title", "Title"),
+    f.list("items", "Tech cards", [{ key: "title", label: "Title" }, { key: "body", label: "Body", multiline: true }]),
+    f.color("accent", "Neon accent", "Style"),
+    f.color("bg", "Background", "Style"),
+  ],
+  Preview: ({ props }) => (
+    <JarvisTech
+      eyebrow={p(props, "eyebrow", "Technology")}
+      title={p(props, "title", "The stack behind the intelligence.")}
+      items={parseTitleBody(p(props, "items")).map(([title, body]) => ({ title, body }))}
+      accent={p(props, "accent", JV_ACCENT)}
+      bg={p(props, "bg", JV_BG)}
+    />
+  ),
+  emit: (props) => `<JarvisTech eyebrow={${JSON.stringify(p(props, "eyebrow", "Technology"))}} title={${JSON.stringify(p(props, "title", "The stack behind the intelligence."))}} items={${JSON.stringify(parseTitleBody(p(props, "items")).map(([title, body]) => ({ title, body })))}} accent={${JSON.stringify(p(props, "accent", JV_ACCENT))}} bg={${JSON.stringify(p(props, "bg", JV_BG))}} />`,
+};
+
+const jarvisFooter: SectionDef = {
+  type: "jarvis-footer",
+  name: "JARVIS — Command Console",
+  category: "Contact",
+  blurb: "Console footer with typewriter logs + status grid",
+  defaults: {
+    logs: [
+      "> initializing neural lattice ...",
+      "> calibrating optical sensors ... OK",
+      "> handshake with satellite uplink ... OK",
+      "> threat matrix nominal",
+      "> all subsystems operational",
+    ].join(" | "),
+    accent: JV_ACCENT,
+    alert: JV_ALERT,
+    bg: JV_BG,
+  },
+  fields: [
+    f.list("logs", "System logs", [{ key: "line", label: "Log line" }]),
+    f.color("accent", "Arc-reactor accent", "Style"),
+    f.color("alert", "Alert / error red", "Style"),
+    f.color("bg", "Background", "Style"),
+  ],
+  Preview: ({ props }) => <JarvisFooter logs={list(p(props, "logs"))} accent={p(props, "accent", JV_ACCENT)} alert={p(props, "alert", JV_ALERT)} bg={p(props, "bg", JV_BG)} />,
+  emit: (props) => `<JarvisFooter logs={${JSON.stringify(list(p(props, "logs")))}} accent={${JSON.stringify(p(props, "accent", JV_ACCENT))}} alert={${JSON.stringify(p(props, "alert", JV_ALERT))}} bg={${JSON.stringify(p(props, "bg", JV_BG))}} />`,
+};
+
+const sharinganHero: SectionDef = {
+  type: "sharingan-hero",
+  name: "Sharingan — Living Eye",
+  category: "Hero",
+  subcategory: "3D",
+  blurb: "Anime eye shader: rotating tomoe, mouse tracking, auto-blink & breathing glow",
+  defaults: {
+    eyebrow: "写輪眼 — SHARINGAN",
+    title: "It sees everything.",
+    subtitle: "Two eyes watch from a storm of red chakra — Sharingan, Mangekyō, Amaterasu, Rinnegan — shifting with every blink.",
+    japanese: "全てを見通す目",
+    theme: "chakra",
+    spinSpeed: 0.8, glowStrength: 1.0, irisColor: "#c1121f", glowColor: "#ff2a2a", bg: "#050307",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.text("japanese", "Japanese side text"),
+    f.select("theme", "Scene theme", ["chakra", "thunder"]),
+    f.range("spinSpeed", "Tomoe spin", 0, 3, 0.1, "Eye"),
+    f.range("glowStrength", "Glow / bloom", 0, 2.5, 0.1, "Eye"),
+    f.color("irisColor", "Iris color", "Eye"),
+    f.color("glowColor", "Glow color", "Eye"),
+    f.color("bg", "Background", "Scene"),
+  ],
+  Preview: ({ props, theme }) => (
+    <SharinganHero
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")} japanese={p(props, "japanese", "全てを見通す目")}
+      theme={(p(props, "theme", "chakra") === "thunder" ? "thunder" : "chakra")}
+      spinSpeed={pn(props, "spinSpeed", 0.8)} glowStrength={pn(props, "glowStrength", 1)}
+      irisColor={p(props, "irisColor", "#c1121f")} glowColor={p(props, "glowColor", "#ff2a2a")}
+      accent={theme.primary} bg={p(props, "bg", "#050307")} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<SharinganHero eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} japanese={${JSON.stringify(p(props, "japanese", "全てを見通す目"))}} theme={${JSON.stringify(p(props, "theme", "chakra") === "thunder" ? "thunder" : "chakra")}} spinSpeed={${pn(props, "spinSpeed", 0.8)}} glowStrength={${pn(props, "glowStrength", 1)}} irisColor={${JSON.stringify(p(props, "irisColor", "#c1121f"))}} glowColor={${JSON.stringify(p(props, "glowColor", "#ff2a2a"))}} accent="var(--primary)" bg={${JSON.stringify(p(props, "bg", "#050307"))}} fg="var(--fg)" />`,
+};
+
+const waterfallScene: SectionDef = {
+  type: "waterfall-scene",
+  name: "Waterfall — Cliff & Pool",
+  category: "Hero",
+  subcategory: "Natural element",
+  blurb: "Falling water crashing on wet rocks, sun-glinted pool, mist & fireflies",
+  defaults: {
+    eyebrow: "Wild Places",
+    title: "Where the river falls.",
+    subtitle: "Water tips over the cliff, shatters white on the rocks, and settles into a pool that catches the light.",
+    weather: "sunny",
+    flow: 1, spray: 0.1, mist: 0.05, fireflies: 0, waves: 0.3,
+    sunX: 78, sunY: 30, sunColor: "#fff4d6", waterColor: "#22506b", exposure: 1.05, bg: "#8fb8d6",
+  },
+  fields: [
+    f.text("eyebrow", "Eyebrow"),
+    f.text("title", "Title"),
+    f.area("subtitle", "Subtitle"),
+    f.select("weather", "Weather", ["sunny", "cloudy", "rain", "storm"]),
+    f.range("flow", "Water flow", 0.2, 3, 0.1, "Water"),
+    f.range("spray", "Splash amount", 0, 1, 0.05, "Water"),
+    f.range("mist", "Mist", 0, 1, 0.05, "Water"),
+    f.range("waves", "Pool waves", 0.2, 2.5, 0.1, "Water"),
+    f.range("fireflies", "Fireflies (jugnu)", 0, 160, 5, "Scene"),
+    f.range("sunX", "Sun position X", 0, 100, 1, "Sun"),
+    f.range("sunY", "Sun height", 0, 100, 1, "Sun"),
+    f.color("sunColor", "Sun color", "Sun"),
+    f.color("waterColor", "Water color", "Water"),
+    f.color("bg", "Sky color", "Sun"),
+    f.range("exposure", "Exposure", 0.4, 1.8, 0.05, "Scene"),
+  ],
+  Preview: ({ props, theme }) => (
+    <WaterfallScene
+      eyebrow={p(props, "eyebrow")} title={p(props, "title")} subtitle={p(props, "subtitle")}
+      weather={(["sunny", "cloudy", "rain", "storm"].includes(p(props, "weather")) ? p(props, "weather") : "sunny") as "sunny" | "cloudy" | "rain" | "storm"}
+      flow={pn(props, "flow", 1)} spray={pn(props, "spray", 0.1)} mist={pn(props, "mist", 0.05)} fireflies={pn(props, "fireflies", 0)} waves={pn(props, "waves", 0.3)}
+      sunX={pn(props, "sunX", 78)} sunY={pn(props, "sunY", 30)} sunColor={p(props, "sunColor", "#fff4d6")} waterColor={p(props, "waterColor", "#22506b")} exposure={pn(props, "exposure", 1.05)}
+      accent={theme.primary} bg={p(props, "bg", "#8fb8d6")} fg={theme.foreground}
+    />
+  ),
+  emit: (props) => `<WaterfallScene eyebrow={${JSON.stringify(p(props, "eyebrow"))}} title={${JSON.stringify(p(props, "title"))}} subtitle={${JSON.stringify(p(props, "subtitle"))}} weather={${JSON.stringify(["sunny", "cloudy", "rain", "storm"].includes(p(props, "weather")) ? p(props, "weather") : "sunny")}} flow={${pn(props, "flow", 1)}} spray={${pn(props, "spray", 0.1)}}mist={${pn(props, "mist", 0.05)}} fireflies={${pn(props, "fireflies", 0)}} waves={${pn(props, "waves", 0.3)}} sunX={${pn(props, "sunX", 78)}} sunY={${pn(props, "sunY", 30)}} sunColor={${JSON.stringify(p(props, "sunColor", "#fff4d6"))}} waterColor={${JSON.stringify(p(props, "waterColor", "#22506b"))}} exposure={${pn(props, "exposure", 1.05)}} accent="var(--primary)" bg={${JSON.stringify(p(props, "bg", "#8fb8d6"))}} fg="var(--fg)" />`,
+};
+
+const saasApp: SectionDef = {
+  type: "saas-app",
+  name: "SaaS App — Login + Dashboard",
+  category: "Auth",
+  saas: true,
+  blurb: "Full management app: login/guest, themed dashboard & API-driven CRUD data tables",
+  defaults: {
+    brand: "Acme Console",
+    loginApi: "",
+    dataApi: "",
+    allowGuest: true,
+    collections: ["Customers", "Invoices"].join(" | "),
+    fields: ["name::Name", "email::Email", "status::Status"].join(" | "),
+    settings: ["Email notifications", "Two-factor auth", "Compact tables"].join(" | "),
+    accent: "#6366f1",
+    defaultTheme: "dark",
+  },
+  fields: [
+    f.text("brand", "Brand / app name"),
+    f.url("loginApi", "Login API endpoint"),
+    f.url("dataApi", "Data API base URL (REST)"),
+    f.bool("allowGuest", "Allow guest login"),
+    f.list("collections", "Dashboard sections", [{ key: "name", label: "Section" }]),
+    f.list("fields", "Record fields (key::Label)", [{ key: "key", label: "key::Label" }]),
+    f.list("settings", "Settings toggles", [{ key: "opt", label: "Option" }]),
+    f.color("accent", "Accent color", "Style"),
+    f.select("defaultTheme", "Default theme", ["dark", "light"]),
+  ],
+  Preview: ({ props }) => (
+    <SaasApp
+      brand={p(props, "brand", "Acme Console")}
+      loginApi={p(props, "loginApi")}
+      dataApi={p(props, "dataApi")}
+      allowGuest={props.allowGuest !== false}
+      collections={list(p(props, "collections"))}
+      fields={list(p(props, "fields"))}
+      settings={list(p(props, "settings"))}
+      accent={p(props, "accent", "#6366f1")}
+      defaultTheme={(p(props, "defaultTheme", "dark") === "light" ? "light" : "dark")}
+    />
+  ),
+  emit: (props) => `<SaasApp brand={${JSON.stringify(p(props, "brand", "Acme Console"))}} loginApi={${JSON.stringify(p(props, "loginApi"))}} dataApi={${JSON.stringify(p(props, "dataApi"))}} allowGuest={${props.allowGuest !== false}} collections={${JSON.stringify(list(p(props, "collections")))}} fields={${JSON.stringify(list(p(props, "fields")))}} settings={${JSON.stringify(list(p(props, "settings")))}} accent={${JSON.stringify(p(props, "accent", "#6366f1"))}} defaultTheme={${JSON.stringify(p(props, "defaultTheme", "dark") === "light" ? "light" : "dark")}} />`,
+};
+
+const authCardBg = (theme: { foreground: string }) => theme.foreground + "0d";
+const authBorder = (theme: { foreground: string }) => theme.foreground + "22";
+const AUTH_IMG_SPLIT = "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=1400&q=70";
+const AUTH_IMG_COVER = "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1600&q=70";
+
+/** Factory for the auth library — one AuthForm, several designs. */
+const mkAuth = (type: string, name: string, mode: "signin" | "signup", variant: "card" | "split" | "cover", blurb: string, extra: Record<string, PropValue> = {}): SectionDef => ({
+  type,
+  name,
+  category: "Auth",
+  saas: true,
+  blurb,
+  defaults: {
+    variant, brand: "Acme", logo: "", image: "", heading: "", subheading: "", api: "",
+    allowGuest: true, redirectUrl: "/dashboard", sessionKey: "saas:session",
+    googleLabel: mode === "signup" ? "Sign up with Google" : "Continue with Google",
+    submitLabel: mode === "signup" ? "Create account" : "Sign in",
+    ...extra,
+  },
+  fields: [
+    f.select("variant", "Layout", ["card", "split", "cover"]),
+    f.text("brand", "Brand"),
+    f.img("logo", "Logo image"),
+    f.img("image", "Side / background image"),
+    f.text("heading", "Heading (optional)"),
+    f.text("subheading", "Subheading (optional)"),
+    f.url("api", mode === "signup" ? "Sign-up API endpoint" : "Login API endpoint"),
+    ...(mode === "signin" ? [f.bool("allowGuest", "Allow guest login")] : []),
+    f.text("redirectUrl", "After-login target (URL/route)"),
+    f.text("sessionKey", "Session key (shared w/ dashboard)"),
+    f.text("googleLabel", "Google button label"),
+    f.text("submitLabel", "Submit label"),
+  ],
+  Preview: ({ props, theme }) => (
+    <AuthForm
+      mode={mode}
+      variant={(p(props, "variant", variant) as "card" | "split" | "cover")}
+      brand={p(props, "brand", "Acme")}
+      logo={p(props, "logo")}
+      image={p(props, "image")}
+      heading={p(props, "heading")}
+      subheading={p(props, "subheading")}
+      api={p(props, "api")}
+      allowGuest={mode === "signin" && props.allowGuest !== false}
+      redirectUrl={p(props, "redirectUrl", "/dashboard")}
+      sessionKey={p(props, "sessionKey", "saas:session")}
+      googleLabel={p(props, "googleLabel")}
+      submitLabel={p(props, "submitLabel")}
+      accent={theme.primary}
+      bg={theme.background}
+      fg={theme.foreground}
+      panel={authCardBg(theme)}
+      border={authBorder(theme)}
+      onNavigate={previewNav}
+    />
+  ),
+  emit: (props) => `<AuthForm mode="${mode}" variant={${JSON.stringify(p(props, "variant", variant))}} brand={${JSON.stringify(p(props, "brand", "Acme"))}} logo={${JSON.stringify(p(props, "logo"))}} image={${JSON.stringify(p(props, "image"))}} heading={${JSON.stringify(p(props, "heading"))}} subheading={${JSON.stringify(p(props, "subheading"))}} api={${JSON.stringify(p(props, "api"))}} allowGuest={${mode === "signin" ? props.allowGuest !== false : false}} redirectUrl={${JSON.stringify(p(props, "redirectUrl", "/dashboard"))}} sessionKey={${JSON.stringify(p(props, "sessionKey", "saas:session"))}} googleLabel={${JSON.stringify(p(props, "googleLabel"))}} submitLabel={${JSON.stringify(p(props, "submitLabel"))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" panel="var(--card)" border="var(--border)" />`,
+});
+
+const authSignIn = mkAuth("auth-signin", "Auth — Sign In Card", "signin", "card", "Themed sign-in card with API, guest login & redirect");
+const authSignInSplit = mkAuth("auth-signin-split", "Auth — Sign In Split", "signin", "split", "Split sign-in with a side image + logo", { image: AUTH_IMG_SPLIT });
+const authSignInCover = mkAuth("auth-signin-cover", "Auth — Sign In Cover", "signin", "cover", "Full-bleed image sign-in with a glass card", { image: AUTH_IMG_COVER });
+const authSignUp = mkAuth("auth-signup", "Auth — Sign Up Card", "signup", "card", "Themed sign-up card (name/email/password) with API");
+
+const saasDashboard: SectionDef = {
+  type: "saas-dashboard",
+  name: "Dashboard Shell + Guard",
+  category: "Layout",
+  saas: true,
+  blurb: "Auth-gated top bar with nav (Team/API/…), user & logout. Hides the page until logged in.",
+  defaults: {
+    brand: "Acme Console",
+    nav: ["Overview::/dashboard", "Team::/team", "API::/api", "Settings::/settings"].join(" | "),
+    user: "Alex Doe",
+    loginUrl: "/login", sessionKey: "saas:session", showThemeToggle: true,
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.list("nav", "Nav links (Label::/route)", [{ key: "label", label: "Label" }, { key: "href", label: "/route" }]),
+    f.text("user", "User name"),
+    f.text("loginUrl", "Login page (URL/route)"),
+    f.text("sessionKey", "Session key (shared w/ auth)"),
+    f.bool("showThemeToggle", "Show theme toggle"),
+  ],
+  Preview: ({ props, theme }) => (
+    <SaasDashboard brand={p(props, "brand", "Acme Console")} nav={list(p(props, "nav"))} user={p(props, "user", "Alex Doe")} loginUrl={p(props, "loginUrl", "/login")} sessionKey={p(props, "sessionKey", "saas:session")} showThemeToggle={props.showThemeToggle !== false} accent={theme.primary} onNavigate={previewNav} />
+  ),
+  emit: (props) => `<SaasDashboard brand={${JSON.stringify(p(props, "brand", "Acme Console"))}} nav={${JSON.stringify(list(p(props, "nav")))}} user={${JSON.stringify(p(props, "user", "Alex Doe"))}} loginUrl={${JSON.stringify(p(props, "loginUrl", "/login"))}} sessionKey={${JSON.stringify(p(props, "sessionKey", "saas:session"))}} showThemeToggle={${props.showThemeToggle !== false}} accent="var(--primary)" />`,
+};
+
+const dashboardCollapsible: SectionDef = {
+  type: "dashboard-collapsible",
+  name: "Dashboard — Collapsible Sidebar",
+  category: "Layout",
+  saas: true,
+  blurb: "Full dashboard: collapsible sidebar, stat cards, activity feed & dark toggle",
+  defaults: { brand: "TomIsLoading", plan: "Pro Plan", welcomeTitle: "Dashboard", welcomeSubtitle: "Welcome back to your dashboard", defaultDark: false },
+  fields: [
+    f.text("brand", "Brand"),
+    f.text("plan", "Plan label"),
+    f.text("welcomeTitle", "Header title"),
+    f.text("welcomeSubtitle", "Header subtitle"),
+    f.bool("defaultDark", "Start in dark mode"),
+  ],
+  Preview: ({ props }) => (
+    <DashboardCollapsible brand={p(props, "brand", "TomIsLoading")} plan={p(props, "plan", "Pro Plan")} welcomeTitle={p(props, "welcomeTitle", "Dashboard")} welcomeSubtitle={p(props, "welcomeSubtitle", "Welcome back to your dashboard")} defaultDark={props.defaultDark === true} />
+  ),
+  emit: (props) => `<DashboardCollapsible brand={${JSON.stringify(p(props, "brand", "TomIsLoading"))}} plan={${JSON.stringify(p(props, "plan", "Pro Plan"))}} welcomeTitle={${JSON.stringify(p(props, "welcomeTitle", "Dashboard"))}} welcomeSubtitle={${JSON.stringify(p(props, "welcomeSubtitle", "Welcome back to your dashboard"))}} defaultDark={${props.defaultDark === true}} />`,
+};
+
+const dashboardAnalytics: SectionDef = {
+  type: "dashboard-analytics",
+  name: "Dashboard — Analytics",
+  category: "Layout",
+  saas: true,
+  blurb: "Analytics model: icon sidebar, KPI row, area + bar charts, orders table",
+  defaults: {
+    brand: "Efferd", title: "Analytics",
+    kpis: ["Revenue::$84,254::+12.5%", "Orders::2,412::+3.2%", "Customers::1,210::+8.1%", "Refunds::$1,204::-2.4%"].join(" | "),
+    series: "18,24,20,31,27,38,33,44,40,52",
+    bars: ["Mon::40", "Tue::62", "Wed::48", "Thu::71", "Fri::58", "Sat::80", "Sun::66"].join(" | "),
+    defaultDark: true,
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.text("title", "Title"),
+    f.list("kpis", "KPIs (label::value::delta)", [{ key: "label", label: "Label" }, { key: "value", label: "Value" }, { key: "delta", label: "Delta" }]),
+    f.text("series", "Area series (comma values)"),
+    f.list("bars", "Bars (label::value)", [{ key: "label", label: "Label" }, { key: "value", label: "Value" }]),
+    f.bool("defaultDark", "Start in dark mode"),
+  ],
+  Preview: ({ props }) => (
+    <DashboardAnalytics brand={p(props, "brand", "Efferd")} title={p(props, "title", "Analytics")} kpis={list(p(props, "kpis"))} series={[p(props, "series")]} bars={list(p(props, "bars"))} defaultDark={props.defaultDark !== false} />
+  ),
+  emit: (props) => `<DashboardAnalytics brand={${JSON.stringify(p(props, "brand", "Efferd"))}} title={${JSON.stringify(p(props, "title", "Analytics"))}} kpis={${JSON.stringify(list(p(props, "kpis")))}} series={${JSON.stringify([p(props, "series")])}} bars={${JSON.stringify(list(p(props, "bars")))}} defaultDark={${props.defaultDark !== false}} />`,
+};
+
+const dashboardKanban: SectionDef = {
+  type: "dashboard-kanban",
+  name: "Dashboard — Project Board",
+  category: "Layout",
+  saas: true,
+  blurb: "Kanban model: columns of cards with per-column add",
+  defaults: {
+    brand: "Boardly", title: "Sprint board",
+    columns: ["Backlog::Research competitors;Draft spec;Collect feedback", "In progress::Design system;Auth flow", "Review::Landing page", "Done::Project setup;CI pipeline"].join(" | "),
+    defaultDark: true,
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.text("title", "Title"),
+    f.list("columns", "Columns (Name::Card;Card)", [{ key: "col", label: "Name::Card;Card" }]),
+    f.bool("defaultDark", "Start in dark mode"),
+  ],
+  Preview: ({ props }) => (
+    <DashboardKanban brand={p(props, "brand", "Boardly")} title={p(props, "title", "Sprint board")} columns={list(p(props, "columns"))} defaultDark={props.defaultDark !== false} />
+  ),
+  emit: (props) => `<DashboardKanban brand={${JSON.stringify(p(props, "brand", "Boardly"))}} title={${JSON.stringify(p(props, "title", "Sprint board"))}} columns={${JSON.stringify(list(p(props, "columns")))}} defaultDark={${props.defaultDark !== false}} />`,
+};
+
+const dashboardFinance: SectionDef = {
+  type: "dashboard-finance",
+  name: "Dashboard — Finance",
+  category: "Layout",
+  saas: true,
+  blurb: "Finance model: balance card, spend donut & transactions list",
+  defaults: {
+    brand: "Vaultly", balance: "$48,920.50",
+    categories: ["Housing::1200", "Food::640", "Transport::320", "Fun::280", "Other::180"].join(" | "),
+    transactions: ["Apple Store::-$1,299::Today", "Salary::+$6,400::Yesterday", "Whole Foods::-$86::Mon", "Netflix::-$15::Sun", "Client payment::+$2,100::Sat"].join(" | "),
+    defaultDark: true,
+  },
+  fields: [
+    f.text("brand", "Brand"),
+    f.text("balance", "Balance"),
+    f.list("categories", "Spend (label::value)", [{ key: "label", label: "Label" }, { key: "value", label: "Value" }]),
+    f.list("transactions", "Transactions (name::amount::date)", [{ key: "name", label: "Name" }, { key: "amount", label: "Amount" }, { key: "date", label: "Date" }]),
+    f.bool("defaultDark", "Start in dark mode"),
+  ],
+  Preview: ({ props }) => (
+    <DashboardFinance brand={p(props, "brand", "Vaultly")} balance={p(props, "balance", "$48,920.50")} categories={list(p(props, "categories"))} transactions={list(p(props, "transactions"))} defaultDark={props.defaultDark !== false} />
+  ),
+  emit: (props) => `<DashboardFinance brand={${JSON.stringify(p(props, "brand", "Vaultly"))}} balance={${JSON.stringify(p(props, "balance", "$48,920.50"))}} categories={${JSON.stringify(list(p(props, "categories")))}} transactions={${JSON.stringify(list(p(props, "transactions")))}} defaultDark={${props.defaultDark !== false}} />`,
+};
+
+const saasChart: SectionDef = {
+  type: "saas-chart",
+  name: "Chart — Bar / Line / Donut",
+  category: "Statistics",
+  saas: true,
+  blurb: "Animated dashboard chart with configurable data",
+  defaults: {
+    title: "Weekly signups",
+    variant: "bar",
+    data: ["Mon::12", "Tue::19", "Wed::9", "Thu::22", "Fri::17", "Sat::25", "Sun::14"].join(" | "),
+  },
+  fields: [
+    f.text("title", "Title"),
+    f.select("variant", "Chart type", ["bar", "line", "donut"]),
+    f.list("data", "Data (label::value)", [{ key: "label", label: "Label" }, { key: "value", label: "Value" }]),
+  ],
+  Preview: ({ props, theme }) => (
+    <SaasChart title={p(props, "title", "Overview")} variant={(p(props, "variant", "bar") as "bar" | "line" | "donut")} data={list(p(props, "data"))} accent={theme.primary} bg={theme.background} fg={theme.foreground} muted={theme.muted} panel={authCardBg(theme)} border={authBorder(theme)} />
+  ),
+  emit: (props) => `<SaasChart title={${JSON.stringify(p(props, "title", "Overview"))}} variant={${JSON.stringify(p(props, "variant", "bar"))}} data={${JSON.stringify(list(p(props, "data")))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" muted="var(--muted)" panel="var(--card)" border="var(--border)" />`,
+};
+
+const saasDataTable: SectionDef = {
+  type: "saas-data-table",
+  name: "Data Table — CRUD",
+  category: "Statistics",
+  saas: true,
+  blurb: "API-driven data viewer with add / edit / delete (localStorage fallback)",
+  defaults: {
+    title: "Customers",
+    endpoint: "",
+    fields: ["name::Name", "email::Email", "status::Status"].join(" | "),
+  },
+  fields: [
+    f.text("title", "Title / collection"),
+    f.url("endpoint", "REST endpoint URL"),
+    f.list("fields", "Columns (key::Label)", [{ key: "col", label: "key::Label" }]),
+  ],
+  Preview: ({ props, theme }) => (
+    <SaasDataTable title={p(props, "title", "Records")} endpoint={p(props, "endpoint")} fields={list(p(props, "fields"))} accent={theme.primary} bg={theme.background} fg={theme.foreground} panel={authCardBg(theme)} panel2={theme.foreground + "14"} border={authBorder(theme)} />
+  ),
+  emit: (props) => `<SaasDataTable title={${JSON.stringify(p(props, "title", "Records"))}} endpoint={${JSON.stringify(p(props, "endpoint"))}} fields={${JSON.stringify(list(p(props, "fields")))}} accent="var(--primary)" bg="var(--bg)" fg="var(--fg)" panel="var(--card)" panel2="var(--card)" border="var(--border)" />`,
+};
+
+const saasStatCards: SectionDef = {
+  type: "saas-stat-cards",
+  name: "Stat Cards",
+  category: "Statistics",
+  saas: true,
+  blurb: "Metric cards row for a dashboard",
+  defaults: {
+    items: ["Revenue::$48.2k::+12%", "Active users::2,914::+4%", "Churn::1.8%::-0.3%", "Tickets::37::open"].join(" | "),
+  },
+  fields: [f.list("items", "Metrics (label::value::hint)", [{ key: "label", label: "Label" }, { key: "value", label: "Value" }, { key: "hint", label: "Hint" }])],
+  Preview: ({ props }) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return (
+      <section className="w-full p-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+        <div className="mx-auto grid max-w-5xl gap-4 @[640px]:grid-cols-2 @[1024px]:grid-cols-4">
+          {items.map(([label, value, hint], i) => (
+            <div key={i} className="rounded-xl border p-5" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+              <div className="text-xs uppercase tracking-wide text-[var(--muted)]">{label}</div>
+              <div className="mt-2 text-3xl font-semibold">{value}</div>
+              {hint ? <div className="mt-1 text-xs" style={{ color: "var(--primary)" }}>{hint}</div> : null}
+            </div>
+          ))}
+        </div>
+      </section>
+    );
+  },
+  emit: (props) => {
+    const items = list(p(props, "items")).map((r) => r.split("::"));
+    return `<section className="w-full p-6" style={{ background: "var(--bg)", color: "var(--fg)" }}>
+      <div className="mx-auto grid max-w-5xl gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        ${items.map(([label, value, hint]) => `<div className="rounded-xl border p-5" style={{ borderColor: "var(--border)", background: "var(--card)" }}>
+          <div className="text-xs uppercase tracking-wide ${MUTED}">${t(label || "")}</div>
+          <div className="mt-2 text-3xl font-semibold">${t(value || "")}</div>
+          ${hint ? `<div className="mt-1 text-xs" style={{ color: "var(--primary)" }}>${t(hint)}</div>` : ""}
+        </div>`).join("\n        ")}
+      </div>
+    </section>`;
+  },
+};
+
+const signInFlow: SectionDef = {
+  type: "sign-in-flow",
+  name: "Sign In — Shader Reveal",
+  category: "Auth",
+  saas: true,
+  blurb: "Multi-step email→code→success sign-in over an animated dot-matrix canvas",
+  defaults: {
+    heading: "Welcome Developer",
+    subheading: "Your sign in component",
+    googleLabel: "Sign in with Google",
+    emailPlaceholder: "info@gmail.com",
+    apiUrl: "",
+    redirectUrl: "/dashboard",
+    continueLabel: "Continue to Dashboard",
+    dotColor: "#ffffff",
+    speed: 3,
+  },
+  fields: [
+    f.text("heading", "Heading"),
+    f.text("subheading", "Subheading"),
+    f.text("googleLabel", "Google button label"),
+    f.text("emailPlaceholder", "Email placeholder"),
+    f.url("apiUrl", "Sign-in API endpoint"),
+    f.text("redirectUrl", "After-login target (URL/route)"),
+    f.text("continueLabel", "Success button label"),
+    f.color("dotColor", "Dot color", "Style"),
+    f.range("speed", "Reveal speed", 1, 10, 0.5, "Style"),
+  ],
+  Preview: ({ props }) => (
+    <SignInFlow
+      heading={p(props, "heading", "Welcome Developer")}
+      subheading={p(props, "subheading", "Your sign in component")}
+      googleLabel={p(props, "googleLabel", "Sign in with Google")}
+      emailPlaceholder={p(props, "emailPlaceholder", "info@gmail.com")}
+      apiUrl={p(props, "apiUrl")}
+      redirectUrl={p(props, "redirectUrl", "/dashboard")}
+      continueLabel={p(props, "continueLabel", "Continue to Dashboard")}
+      dotColor={p(props, "dotColor", "#ffffff")}
+      speed={pn(props, "speed", 3)}
+    />
+  ),
+  emit: (props) => `<SignInFlow heading={${JSON.stringify(p(props, "heading", "Welcome Developer"))}} subheading={${JSON.stringify(p(props, "subheading", "Your sign in component"))}} googleLabel={${JSON.stringify(p(props, "googleLabel", "Sign in with Google"))}} emailPlaceholder={${JSON.stringify(p(props, "emailPlaceholder", "info@gmail.com"))}} apiUrl={${JSON.stringify(p(props, "apiUrl"))}} redirectUrl={${JSON.stringify(p(props, "redirectUrl", "/dashboard"))}} continueLabel={${JSON.stringify(p(props, "continueLabel", "Continue to Dashboard"))}} dotColor={${JSON.stringify(p(props, "dotColor", "#ffffff"))}} speed={${pn(props, "speed", 3)}} />`,
 };
 
 const campfireScene: SectionDef = {
@@ -4544,6 +6063,7 @@ const testimonialScatter: SectionDef = {
 
 const contactBand: SectionDef = {
   type: "contact-band",
+  saas: true,
   name: "Contact — Details Band",
   category: "Contact",
   blurb: "Email, socials & a booking CTA",
@@ -4593,6 +6113,7 @@ function scatterCells(count: number, cols: number): number[] {
 }
 const scatterGallery: SectionDef = {
   type: "scatter-gallery",
+  saas: true,
   name: "Scatter Gallery",
   category: "Gallery",
   blurb: "Scattered images that scale in/out as you scroll",
@@ -4654,6 +6175,7 @@ const scatterGallery: SectionDef = {
 const FEATURE_ICONS = ["✦", "◈", "❍", "⬡", "✸", "❖"];
 const featuresGrid: SectionDef = {
   type: "features-grid",
+  saas: true,
   name: "Features Grid",
   category: "Features",
   blurb: "Responsive grid of feature cards",
@@ -4721,6 +6243,7 @@ const featuresGrid: SectionDef = {
  * ========================================================================== */
 const stats: SectionDef = {
   type: "stats",
+  saas: true,
   name: "Stats Band",
   category: "Statistics",
   blurb: "Four headline metrics",
@@ -4931,6 +6454,7 @@ function galleryLayout(pattern: string, cols: number): { wrap: string; item: (i:
 
 const gallery: SectionDef = {
   type: "gallery",
+  saas: true,
   name: "Gallery",
   category: "Gallery",
   blurb: "Image grid — pick a pattern, count is responsive on mobile",
@@ -5007,6 +6531,7 @@ const cta: SectionDef = {
  * ========================================================================== */
 const faq: SectionDef = {
   type: "faq",
+  saas: true,
   name: "FAQ",
   category: "FAQ",
   blurb: "Accordion of common questions",
@@ -5061,6 +6586,7 @@ const faq: SectionDef = {
  * ========================================================================== */
 const contact: SectionDef = {
   type: "contact",
+  saas: true,
   name: "Contact Form",
   category: "Contact",
   blurb: "Name / email / message form",
@@ -5100,6 +6626,7 @@ const contact: SectionDef = {
  * ========================================================================== */
 const team: SectionDef = {
   type: "team",
+  saas: true,
   name: "Team",
   category: "Team",
   blurb: "Team member grid",
@@ -5999,6 +7526,45 @@ export const SECTIONS: SectionDef[] = [
   leafDrops,
   leafDropsSide,
   lavaScene,
+  measuredHero,
+  measuredFeatures,
+  measuredMetrics,
+  measuredTestimonials,
+  measuredCta,
+  asmeHero,
+  asmeAbout,
+  asmeFeatured,
+  asmePhilosophy,
+  asmeServices,
+  kineticGridHero,
+  kineticFeatures,
+  kineticCta,
+  orbitingGlobeHero,
+  orbitingIntegrations,
+  boomerangHero,
+  boomerangCapabilities,
+  jarvisHero,
+  jarvisCards,
+  jarvisDashboard,
+  jarvisTimeline,
+  jarvisTech,
+  jarvisFooter,
+  sharinganHero,
+  waterfallScene,
+  saasApp,
+  authSignIn,
+  authSignInSplit,
+  authSignInCover,
+  authSignUp,
+  saasDashboard,
+  dashboardCollapsible,
+  dashboardAnalytics,
+  dashboardKanban,
+  dashboardFinance,
+  saasChart,
+  saasDataTable,
+  saasStatCards,
+  signInFlow,
   campfireScene,
   fireWallScene,
   oceanNightHero,
@@ -6084,6 +7650,7 @@ export const CATEGORIES = [
   "FAQ",
   "Contact",
   "Team",
+  "Auth",
   "3D",
   "Scroll FX",
 ];

@@ -4,7 +4,7 @@ import type { Project } from "@/types";
 function deps(project: Project) {
   // Every block type that emits a React-Three-Fiber component. MUST stay in sync
   // with the import injection in generateProject.ts (sectionComponent + PageScene).
-  const threeTypes = ["hero-3d", "particles", "object3d", "shader-bg", "particle-morph", "shader-hero", "shader-lines-hero", "futuristic-hero", "lunar-hero", "ballpit-hero", "glsl-hills-hero", "eathan-hero", "quantum-hero", "cripton-hero", "ocean-night", "snow-scene", "under-ocean", "beach-scene", "pond-reflect", "leaf-drops", "leaf-drops-side", "campfire-scene", "firewall-scene", "lava-scene"];
+  const threeTypes = ["hero-3d", "particles", "object3d", "shader-bg", "particle-morph", "shader-hero", "shader-lines-hero", "futuristic-hero", "lunar-hero", "ballpit-hero", "glsl-hills-hero", "eathan-hero", "quantum-hero", "cripton-hero", "ocean-night", "snow-scene", "under-ocean", "beach-scene", "pond-reflect", "leaf-drops", "leaf-drops-side", "campfire-scene", "firewall-scene", "lava-scene", "waterfall-scene", "sign-in-flow", "sharingan-hero"];
   const sceneNeeds3d = !!project.scene && ["object", "particles", "shader"].includes(project.scene.type); // not "image"/"none"
   const blockNeeds3d = (b: { type: string; children?: { type: string }[] }) =>
     threeTypes.includes(b.type) || (b.children ?? []).some((c) => c.type === "el-object3d");
@@ -146,6 +146,7 @@ export const tailwindConfig = (primary: string) => `import type { Config } from 
 import containerQueries from "@tailwindcss/container-queries";
 
 const config: Config = {
+  darkMode: "class",
   content: [
     "./app/**/*.{ts,tsx}",
     "./components/**/*.{ts,tsx}",

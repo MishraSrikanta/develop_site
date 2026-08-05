@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import clsx from "clsx";
 import {
   Boxes,
@@ -18,6 +18,9 @@ import {
   CheckSquare,
   Square,
   ListChecks,
+  LayoutGrid,
+  LayoutDashboard,
+  X,
 } from "lucide-react";
 import { useStore } from "@/store/useStore";
 import { useStory } from "@/story/store";
@@ -51,6 +54,7 @@ export default function Dashboard() {
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [ask, setAsk] = useState<Ask | null>(null);
   const [tplCat, setTplCat] = useState<TemplateCategory | "All">("All");
+  const [libOpen, setLibOpen] = useState(false);
   const unsavedIds = useStore((s) => s.unsavedIds);
 
   const toggleSel = (id: string) =>
@@ -151,7 +155,7 @@ export default function Dashboard() {
             )}
           </div>
 
-          <div className="mt-6 grid sm:grid-cols-3 gap-4 max-w-4xl">
+          <div className="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <ModeCard
               icon={<Layers size={24} />}
               title="Create 2D Website"
@@ -169,6 +173,12 @@ export default function Dashboard() {
               title="Create 3D Storytelling"
               desc="Cinematic, scroll-driven WebGL stories with a keyframed camera."
               onClick={() => useStory.getState().createAndOpen(name.trim() || "Untitled Story")}
+            />
+            <ModeCard
+              icon={<LayoutDashboard size={24} />}
+              title="Create SaaS Website"
+              desc="A management app: a Login page + an after-login Dashboard you fill with API-driven data."
+              onClick={() => useStore.getState().createSaasProject(name.trim() || "Management App")}
             />
           </div>
         </section>
@@ -191,61 +201,59 @@ export default function Dashboard() {
           ))}
         </section>
 
-        {/* Templates — grouped by category with a filter rail */}
-        <section className="mt-12">
-          <SectionHead title="Templates" hint={`${TEMPLATES.length} curated layouts`} />
-
-          {/* Category filter chips */}
-          <div className="mb-5 flex flex-wrap gap-2">
-            {(["All", ...TEMPLATE_CATEGORIES] as const).map((c) => {
-              const count = c === "All" ? TEMPLATES.length : TEMPLATES.filter((t) => t.category === c).length;
-              const active = tplCat === c;
-              return (
-                <button
-                  key={c}
-                  onClick={() => setTplCat(c)}
-                  className={clsx(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
-                    active ? "bg-brand text-white shadow-glow" : "bg-ink-800 text-slate-300 hover:bg-ink-700 hover:text-slate-100",
-                  )}
-                >
-                  {c}
-                  <span className={clsx("rounded-full px-1.5 text-[10px] tabular-nums", active ? "bg-white/20" : "bg-black/30 text-slate-400")}>{count}</span>
-                </button>
-              );
-            })}
+        {/* Templates — infinite marquee rows per category, fading edges */}
+        <section className="mt-16">
+          <style>{"@keyframes dash-marq{from{transform:translateX(0)}to{transform:translateX(-50%)}}"}</style>
+          <div className="mb-12 text-center">
+            <h2 className="text-2xl font-bold tracking-tight sm:text-3xl">Start from a template</h2>
+            <p className="mt-1.5 text-sm text-slate-400">{TEMPLATES.length} curated layouts, always in motion — hover to pause, click to build</p>
           </div>
 
-          {/* Grouped sections (or a flat grid when a single category is active) */}
-          {(tplCat === "All" ? TEMPLATE_CATEGORIES : [tplCat]).map((cat) => {
+          {TEMPLATE_CATEGORIES.map((cat, ci) => {
             const items = TEMPLATES.filter((t) => t.category === cat);
             if (items.length === 0) return null;
+            const track = [...items, ...items]; // duplicated for a seamless loop
+            const dur = Math.max(20, items.length * 7);
             return (
-              <div key={cat} className="mb-8 last:mb-0">
-                {tplCat === "All" && (
-                  <div className="mb-3 flex items-center gap-2">
-                    <h3 className="text-sm font-semibold text-slate-200">{cat}</h3>
-                    <span className="text-[11px] text-slate-500">{items.length}</span>
-                    <div className="ml-2 h-px flex-1 bg-ink-700/70" />
-                  </div>
-                )}
-                <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                  {items.map((tpl, i) => (
-                    <button
-                      key={tpl.id + i}
-                      onClick={() => createFromTemplate(tpl)}
-                      className="group panel overflow-hidden rounded-2xl text-left hover:border-brand/60 transition-colors"
-                    >
-                      <TemplateCover tpl={tpl} />
-                      <div className="flex items-center justify-between p-3.5">
-                        <div className="min-w-0">
-                          <div className="truncate font-semibold text-sm">{tpl.name}</div>
-                          <div className="text-[11px] text-slate-400">{tpl.tag}</div>
+              <div key={cat} className="mb-14 last:mb-0">
+                {/* large centered sub-heading with a per-row Open Library option */}
+                <div className="relative mb-6 flex items-center justify-center">
+                  <h3 className="text-xl font-semibold tracking-tight text-slate-100 sm:text-2xl">{cat}</h3>
+                  <button
+                    onClick={() => { setTplCat(cat); setLibOpen(true); }}
+                    className="absolute right-0 flex items-center gap-1.5 rounded-full border border-brand/40 bg-brand/10 px-3.5 py-1.5 text-xs font-medium text-brand-300 transition-colors hover:bg-brand hover:text-white"
+                  >
+                    <LayoutGrid size={13} />
+                    <span className="hidden sm:inline">Open Library</span>
+                  </button>
+                </div>
+
+                {/* infinite marquee with faded edges */}
+                <div
+                  className="group relative overflow-hidden"
+                  style={{ maskImage: "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)", WebkitMaskImage: "linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent)" }}
+                >
+                  <div
+                    className="flex w-max gap-4 group-hover:[animation-play-state:paused]"
+                    style={{ animation: "dash-marq " + dur + "s linear infinite", animationDirection: ci % 2 ? "reverse" : "normal" }}
+                  >
+                    {track.map((tpl, i) => (
+                      <button
+                        key={tpl.id + "-" + i}
+                        onClick={() => createFromTemplate(tpl)}
+                        className="group/card panel w-64 shrink-0 overflow-hidden rounded-2xl text-left transition-colors hover:border-brand/60"
+                      >
+                        <TemplateCover tpl={tpl} />
+                        <div className="flex items-center justify-between p-3.5">
+                          <div className="min-w-0">
+                            <div className="truncate text-sm font-semibold">{tpl.name}</div>
+                            <div className="text-[11px] text-slate-400">{tpl.tag}</div>
+                          </div>
+                          <ArrowRight size={16} className="shrink-0 text-slate-500 transition-colors group-hover/card:text-brand-400" />
                         </div>
-                        <ArrowRight size={16} className="shrink-0 text-slate-500 group-hover:text-brand-400 transition-colors" />
-                      </div>
-                    </button>
-                  ))}
+                      </button>
+                    ))}
+                  </div>
                 </div>
               </div>
             );
@@ -401,6 +409,74 @@ export default function Dashboard() {
           onConfirm={() => ask?.onConfirm()}
           onCancel={() => setAsk(null)}
         />
+
+        {/* Full template library overlay */}
+        <AnimatePresence>
+          {libOpen && (
+            <motion.div
+              className="fixed inset-0 z-[120] flex flex-col bg-ink-950/95 backdrop-blur-md"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+            >
+              <div className="flex items-center justify-between border-b border-ink-700/70 px-5 py-4 sm:px-8">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-brand/15 text-brand-300"><LayoutGrid size={16} /></span>
+                  <div>
+                    <div className="text-sm font-semibold text-slate-100">Template Library</div>
+                    <div className="text-[11px] text-slate-400">{TEMPLATES.length} layouts · select one to start</div>
+                  </div>
+                </div>
+                <button onClick={() => setLibOpen(false)} className="grid h-9 w-9 place-items-center rounded-full text-slate-400 hover:bg-ink-800 hover:text-slate-100" aria-label="Close library">
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* category filter chips */}
+              <div className="flex flex-wrap gap-2 border-b border-ink-800/70 px-5 py-3.5 sm:px-8">
+                {(["All", ...TEMPLATE_CATEGORIES] as const).map((c) => {
+                  const count = c === "All" ? TEMPLATES.length : TEMPLATES.filter((t) => t.category === c).length;
+                  const active = tplCat === c;
+                  return (
+                    <button
+                      key={c}
+                      onClick={() => setTplCat(c)}
+                      className={clsx(
+                        "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors",
+                        active ? "bg-brand text-white shadow-glow" : "bg-ink-800 text-slate-300 hover:bg-ink-700 hover:text-slate-100",
+                      )}
+                    >
+                      {c}
+                      <span className={clsx("rounded-full px-1.5 text-[10px] tabular-nums", active ? "bg-white/20" : "bg-black/30 text-slate-400")}>{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* all templates (filtered) */}
+              <div className="scroll-thin flex-1 overflow-y-auto px-5 pb-12 pt-6 sm:px-8">
+                <div className="mx-auto grid max-w-6xl grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+                  {TEMPLATES.filter((t) => tplCat === "All" || t.category === tplCat).map((tpl, i) => (
+                    <button
+                      key={tpl.id + i}
+                      onClick={() => { setLibOpen(false); createFromTemplate(tpl); }}
+                      className="group panel overflow-hidden rounded-2xl text-left transition-colors hover:border-brand/60"
+                    >
+                      <TemplateCover tpl={tpl} />
+                      <div className="flex items-center justify-between p-3.5">
+                        <div className="min-w-0">
+                          <div className="truncate text-sm font-semibold">{tpl.name}</div>
+                          <div className="text-[11px] text-slate-400">{tpl.category}</div>
+                        </div>
+                        <ArrowRight size={16} className="shrink-0 text-slate-500 transition-colors group-hover:text-brand-400" />
+                      </div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </div>
   );

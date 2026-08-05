@@ -141,6 +141,8 @@ interface Store {
   /* project lifecycle */
   createProject: (name: string, mode: SiteMode, withDemo?: boolean, meta?: { heading?: string; image?: string }) => void;
   createFromTemplate: (tpl: TemplateMeta) => void;
+  /** Create a management/SaaS app project: Login page + after-login Dashboard page. */
+  createSaasProject: (name?: string) => void;
   /** Persist an in-memory (unsaved) project to localStorage. */
   saveProject: (id?: string) => void;
   isUnsaved: (id: string) => boolean;
@@ -301,6 +303,30 @@ export const useStore = create<Store>((set, get) => {
         currentPageId: project.pages[0].id,
         view: "editor",
         selectedBlockId: null,
+        unsavedIds: [...s.unsavedIds, project.id],
+      }));
+      persist();
+    },
+
+    createSaasProject: (name = "Management App") => {
+      const project = newProject(name, "2d");
+      project.kind = "saas";
+      const mkBlock = (type: string) => ({ id: nanoid(8), type, props: { ...(getSection(type)?.defaults ?? {}) } });
+      const loginId = nanoid(6), dashId = nanoid(6);
+      project.pages = [
+        { id: loginId, name: "Login", slug: "login", blocks: [mkBlock("auth-signin")] },
+        { id: dashId, name: "Dashboard", slug: "dashboard", blocks: [mkBlock("saas-dashboard"), mkBlock("saas-stat-cards"), mkBlock("saas-data-table")] },
+      ];
+      // enable the site-wide dark/light palettes so the dashboard theme toggle works
+      project.themeToggle = { enabled: true, position: "tr", defaultMode: "dark" };
+      set((s) => ({
+        projects: [project, ...s.projects],
+        currentProjectId: project.id,
+        currentPageId: loginId,
+        view: "editor",
+        selectedBlockId: null,
+        past: [],
+        future: [],
         unsavedIds: [...s.unsavedIds, project.id],
       }));
       persist();

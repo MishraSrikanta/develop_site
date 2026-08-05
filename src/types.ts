@@ -80,6 +80,8 @@ export interface Project {
   /** cover/thumbnail image url shown on the dashboard card */
   image?: string;
   mode: SiteMode;
+  /** marks a management/SaaS app project (login + after-login pages, curated library) */
+  kind?: "saas";
   pages: Page[];
   theme: ThemeTokens;
   /** site-wide effects toggled in the builder */
@@ -152,6 +154,8 @@ export interface SectionDef {
   category: string;
   /** optional second-level grouping within a category (e.g. Hero → "3D", "Rain") */
   subcategory?: string;
+  /** show in the curated library for SaaS/management-app projects */
+  saas?: boolean;
   /** short tag shown in the library card */
   blurb: string;
   mode?: SiteMode | "any";

@@ -112,10 +112,10 @@ export default function SectionRenderer({
         )}
       />
 
-      {/* floating toolbar */}
+      {/* floating toolbar — above any section content (fixed navbars, z-[999] overlays, etc.) */}
       <div
         className={clsx(
-          "absolute -top-3 right-3 z-30 flex items-center gap-0.5 rounded-lg border border-ink-600 bg-ink-850 p-0.5 shadow-lg transition",
+          "absolute -top-3 right-3 z-[9999] flex items-center gap-0.5 rounded-lg border border-ink-600 bg-ink-850 p-0.5 shadow-lg transition",
           selected ? "opacity-100" : "opacity-0 group-hover/section:opacity-100"
         )}
       >

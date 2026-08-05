@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useStore } from "@/store/useStore";
+import { setPreviewNav } from "@/lib/previewNav";
 import TopBar from "./TopBar";
 import LeftSidebar from "./LeftSidebar";
 import Canvas from "./Canvas";
@@ -37,6 +38,24 @@ export default function Editor() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [selectBlock]);
+
+  // in-canvas auth "redirect" → switch the builder to the matching page (e.g. Dashboard)
+  useEffect(() => {
+    setPreviewNav((target) => {
+      const st = useStore.getState();
+      const proj = st.current();
+      if (!proj) return;
+      const slug = target.replace(/^\/+/, "").toLowerCase().trim();
+      const page =
+        proj.pages.find((p) => (p.slug || "").toLowerCase() === slug) ||
+        proj.pages.find((p) => p.name.toLowerCase() === slug) ||
+        proj.pages.find((p) => /dash/i.test(p.name)) ||
+        proj.pages[1] ||
+        proj.pages[0];
+      if (page) st.setCurrentPage(page.id);
+    });
+    return () => setPreviewNav(null);
+  }, []);
 
   return (
     <div className="flex h-full flex-col bg-ink-950">

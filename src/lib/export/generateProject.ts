@@ -142,6 +142,31 @@ function sectionComponent(block: Block, compName: string, project: Project, nav?
   if (block.type === "campfire-scene") staticImports.push(`import CampfireScene from "@/components/effects/CampfireScene";`);
   if (block.type === "firewall-scene") staticImports.push(`import FireWallScene from "@/components/effects/FireWallScene";`);
   if (block.type === "lava-scene") staticImports.push(`import LavaScene from "@/components/effects/LavaScene";`);
+  if (block.type === "waterfall-scene") staticImports.push(`import WaterfallScene from "@/components/effects/WaterfallScene";`);
+  if (block.type === "sharingan-hero") staticImports.push(`import SharinganHero from "@/components/effects/SharinganHero";`);
+  if (block.type === "sign-in-flow") staticImports.push(`import SignInFlow from "@/components/effects/SignInFlow";`);
+  if (block.type === "saas-app") staticImports.push(`import SaasApp from "@/components/effects/SaasApp";`);
+  if (block.type.startsWith("auth-sign")) staticImports.push(`import AuthForm from "@/components/effects/AuthForm";`);
+  if (block.type === "saas-data-table") staticImports.push(`import SaasDataTable from "@/components/effects/SaasDataTable";`);
+  if (block.type === "saas-dashboard") staticImports.push(`import SaasDashboard from "@/components/effects/SaasDashboard";`);
+  if (block.type === "saas-chart") staticImports.push(`import SaasChart from "@/components/effects/SaasChart";`);
+  if (block.type === "dashboard-collapsible") staticImports.push(`import DashboardCollapsible from "@/components/effects/DashboardCollapsible";`);
+  if (block.type === "dashboard-analytics") staticImports.push(`import DashboardAnalytics from "@/components/effects/DashboardAnalytics";`);
+  if (block.type === "dashboard-kanban") staticImports.push(`import DashboardKanban from "@/components/effects/DashboardKanban";`);
+  if (block.type === "dashboard-finance") staticImports.push(`import DashboardFinance from "@/components/effects/DashboardFinance";`);
+  if (block.type === "measured-hero") staticImports.push(`import MeasuredHero from "@/components/effects/MeasuredHero";`);
+  if (block.type === "asme-hero") staticImports.push(`import AsmeHero from "@/components/effects/AsmeHero";`);
+  if (block.type === "asme-about") staticImports.push(`import AsmeAbout from "@/components/effects/AsmeAbout";`);
+  if (block.type === "asme-featured") staticImports.push(`import AsmeFeatured from "@/components/effects/AsmeFeatured";`);
+  if (block.type === "asme-philosophy") staticImports.push(`import AsmePhilosophy from "@/components/effects/AsmePhilosophy";`);
+  if (block.type === "asme-services") staticImports.push(`import AsmeServices from "@/components/effects/AsmeServices";`);
+  if (block.type === "kinetic-grid-hero") staticImports.push(`import KineticGridHero from "@/components/effects/KineticGridHero";`);
+  if (block.type === "orbiting-globe-hero") staticImports.push(`import OrbitingGlobeHero from "@/components/effects/OrbitingGlobeHero";`);
+  if (block.type === "boomerang-hero") staticImports.push(`import BoomerangHero from "@/components/effects/BoomerangHero";`);
+  if (block.type === "jarvis-hero") staticImports.push(`import JarvisHero from "@/components/effects/JarvisHero";`);
+  if (block.type === "jarvis-dashboard") staticImports.push(`import JarvisDashboard from "@/components/effects/JarvisDashboard";`);
+  if (block.type === "jarvis-tech") staticImports.push(`import JarvisTech from "@/components/effects/JarvisTech";`);
+  if (block.type === "jarvis-footer") staticImports.push(`import JarvisFooter from "@/components/effects/JarvisFooter";`);
   if (block.type === "waterfall-split") staticImports.push(`import WaterfallSplit from "@/components/effects/WaterfallSplit";`);
   if (block.type === "pond-reflect") staticImports.push(`import PondReflect from "@/components/effects/PondReflect";`);
   if (block.type === "hero-parallax") staticImports.push(`import HeroParallax from "@/components/effects/HeroParallax";`);
@@ -2990,6 +3015,4789 @@ export default function LavaScene({
 }
 `;
 
+const measuredHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+interface MeasuredHeroProps {
+  heading?: string;
+  nav?: string[];
+  cta?: string;
+  bgImage?: string;
+  overlayImage?: string;
+  video?: string;
+  radius?: number;
+  accent?: string;
+  bg?: string;
+  fg?: string;
+}
+
+const LIQUID_GLASS_CSS = [
+  ".measured-scope .liquid-glass{background:rgba(255,255,255,0.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.1);position:relative;overflow:hidden;}",
+  ".measured-scope .liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.15) 80%,rgba(255,255,255,0.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none;}",
+  ".measured-scope .font-helvetica-neue{font-family:'Helvetica Neue',Helvetica,Arial,sans-serif;}",
+  ".measured-serif{font-family:'Instrument Serif',serif;}",
+].join("\\n");
+
+/** Inject the Instrument Serif font + liquid-glass CSS once (self-contained, works in editor & export). */
+function useMeasuredStyles() {
+  useEffect(() => {
+    if (!document.getElementById("measured-fonts")) {
+      const link = document.createElement("link");
+      link.id = "measured-fonts";
+      link.rel = "stylesheet";
+      link.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(link);
+    }
+    if (!document.getElementById("measured-glass")) {
+      const style = document.createElement("style");
+      style.id = "measured-glass";
+      style.textContent = LIQUID_GLASS_CSS;
+      document.head.appendChild(style);
+    }
+  }, []);
+}
+
+const Logo = ({ size = 28 }: { size?: number }) => (
+  <svg width={size} height={size} viewBox="0 0 256 256" fill="white" aria-hidden>
+    <path d="M 256 64 L 256 128 L 192.5 128 L 160 95 L 128 64 L 96 95 L 63.5 128 L 64 128 L 128 192 L 128 256 L 64.5 256 L 32 223 L 0 192 L 0 64 L 64 0 L 192 0 Z M 256 192 L 256 256 L 192.5 256 L 160 223 L 128 192 L 128 128 L 192 128 Z" />
+  </svg>
+);
+
+/**
+ * "Measured" wearable hero — layered dark scene with a cursor-following spotlight
+ * that reveals a looping product video (bottom 60% only), a parallax grid, a
+ * frosted-glass nav, and a fullscreen mobile menu.
+ */
+export default function MeasuredHero({
+  heading = "Measured",
+  nav = ["Device", "Real Stories", "Science", "Plans", "Reach Us"],
+  cta = "Reserve Yours",
+  bgImage = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20260713_140344_79e1296a-86d7-43fd-9b5f-63ffe560f291.png&w=1280&q=85",
+  overlayImage = "https://soft-zoom-63098134.figma.site/_assets/v11/3f10f1876e118f72a396e05a6c2d099569478272.png",
+  video = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260713_162101_0d7498c5-29bb-47bf-a99f-2773c0a880a9.mp4",
+  radius = 260,
+  accent = "#4ade80",
+  bg = "#0a0a0a",
+  fg = "#ffffff",
+}: MeasuredHeroProps) {
+  useMeasuredStyles();
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const maskRef = useRef<HTMLDivElement>(null);
+  const gridRef = useRef<HTMLDivElement>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  // lock scroll while the mobile menu is open
+  useEffect(() => {
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = menuOpen ? "hidden" : prev || "";
+    return () => {
+      document.body.style.overflow = prev || "";
+    };
+  }, [menuOpen]);
+
+  // cursor-following spotlight reveal + grid parallax
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    const mask = maskRef.current;
+    if (!section || !canvas || !mask) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    // target (raw cursor) and smoothed positions; start off-screen so nothing shows initially
+    let tx = -9999, ty = -9999, sx = -9999, sy = -9999;
+    let gx = 0, gy = 0, gtx = 0, gty = 0; // grid parallax
+    let last = "";
+
+    const resize = () => {
+      const r = section.getBoundingClientRect();
+      canvas.width = Math.max(1, Math.round(r.width));
+      canvas.height = Math.max(1, Math.round(r.height));
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(section);
+
+    const onMove = (e: MouseEvent) => {
+      const r = section.getBoundingClientRect();
+      tx = e.clientX - r.left;
+      ty = e.clientY - r.top;
+      gtx = (tx / r.width - 0.5) * 16;
+      gty = (ty / r.height - 0.5) * 16;
+    };
+    const onLeave = () => {
+      tx = -9999;
+      ty = -9999;
+    };
+    section.addEventListener("mousemove", onMove);
+    section.addEventListener("mouseleave", onLeave);
+
+    let raf = 0;
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      sx += (tx - sx) * 0.1;
+      sy += (ty - sy) * 0.1;
+      gx += (gtx - gx) * 0.06;
+      gy += (gty - gy) * 0.06;
+
+      if (gridRef.current) gridRef.current.style.transform = "translate(" + gx.toFixed(2) + "px," + gy.toFixed(2) + "px)";
+
+      const key = Math.round(sx) + ":" + Math.round(sy) + ":" + canvas.width + ":" + canvas.height;
+      if (key === last) return;
+      last = key;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const g = ctx.createRadialGradient(sx, sy, 0, sx, sy, radius);
+      g.addColorStop(0, "rgba(255,255,255,1)");
+      g.addColorStop(0.4, "rgba(255,255,255,1)");
+      g.addColorStop(0.6, "rgba(255,255,255,0.75)");
+      g.addColorStop(0.75, "rgba(255,255,255,0.4)");
+      g.addColorStop(0.88, "rgba(255,255,255,0.12)");
+      g.addColorStop(1, "rgba(255,255,255,0)");
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const url = "url(" + canvas.toDataURL() + ")";
+      mask.style.webkitMaskImage = url;
+      mask.style.maskImage = url;
+      mask.style.webkitMaskRepeat = "no-repeat";
+      mask.style.maskRepeat = "no-repeat";
+    };
+    draw();
+
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      section.removeEventListener("mousemove", onMove);
+      section.removeEventListener("mouseleave", onLeave);
+    };
+  }, [radius]);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="measured-scope font-helvetica-neue relative h-screen w-full overflow-hidden"
+      style={{ background: bg, color: fg }}
+    >
+      {/* Layer 1 — grid background */}
+      <div ref={gridRef} className="pointer-events-none absolute inset-0 z-0" style={{ opacity: 0.1 }}>
+        <svg className="h-full w-full" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <pattern id="measured-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#64748b" strokeWidth="0.6" />
+            </pattern>
+          </defs>
+          <rect width="100%" height="100%" fill="url(#measured-grid)" />
+        </svg>
+      </div>
+
+      {/* Layer 2 — background image */}
+      <div
+        className="absolute inset-0 z-10 bg-cover bg-center bg-no-repeat"
+        style={{ backgroundImage: "url(" + bgImage + ")" }}
+      />
+
+      {/* Layer 3 — hero heading */}
+      <h1
+        className="measured-serif absolute left-0 right-0 top-20 z-20 text-center uppercase leading-[0.9] text-[4.5rem] sm:text-[10rem] md:text-[13rem] lg:text-[16rem] sm:top-28 md:top-32"
+        style={{ color: fg }}
+      >
+        {heading}
+      </h1>
+
+      {/* Layer 4 — overlay atmosphere image */}
+      <img src={overlayImage} alt="" className="pointer-events-none absolute inset-0 z-[25] h-full w-full object-cover" />
+
+      {/* Layer 5 — spotlight reveal (video revealed under cursor, bottom 60% only) */}
+      <div ref={maskRef} className="pointer-events-none absolute inset-0 z-30">
+        <video
+          src={video}
+          autoPlay
+          loop
+          muted
+          playsInline
+          className="h-full w-full object-cover"
+          style={{ clipPath: "inset(40% 0 0 0)" }}
+        />
+      </div>
+      <canvas ref={canvasRef} className="pointer-events-none absolute" style={{ opacity: 0, width: 1, height: 1 }} />
+
+      {/* Navigation */}
+      <nav className="absolute inset-x-0 top-0 z-50 flex items-center justify-between px-5 py-5 sm:px-8">
+        <a href="#" className="flex items-center gap-2" aria-label="Measured home">
+          <Logo />
+        </a>
+
+        {/* center pill nav */}
+        <div className="liquid-glass absolute left-1/2 hidden -translate-x-1/2 items-center gap-1 rounded-full px-2 py-1.5 md:flex">
+          {nav.map((item) => (
+            <button
+              key={item}
+              className="rounded-full px-4 py-1.5 text-sm font-medium text-white/70 transition-colors hover:text-white"
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        {/* desktop CTA */}
+        <button className="liquid-glass hidden items-center gap-2 rounded-full px-5 py-2.5 text-sm font-medium text-white md:flex">
+          <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
+          {cta}
+        </button>
+
+        {/* mobile hamburger */}
+        <button
+          onClick={() => setMenuOpen(true)}
+          aria-label="Open menu"
+          className="liquid-glass flex flex-col items-center justify-center gap-1.5 rounded-full p-3.5 md:hidden"
+        >
+          <span className="h-[1.5px] w-5 bg-white" />
+          <span className="h-[1.5px] w-3.5 bg-white" />
+        </button>
+      </nav>
+
+      {/* Mobile fullscreen menu */}
+      {menuOpen && (
+        <div className="fixed inset-0 z-[55] flex flex-col" style={{ background: "#0a0a0a" }}>
+          <div className="flex justify-end px-5 py-5 sm:px-8">
+            <button
+              onClick={() => setMenuOpen(false)}
+              aria-label="Close menu"
+              className="liquid-glass relative grid h-12 w-12 place-items-center rounded-full"
+              style={{ animation: "measured-close-in 0.5s cubic-bezier(0.77,0,0.18,1) both" }}
+            >
+              <span className="absolute h-[1.5px] w-5 bg-white" style={{ transform: "rotate(45deg)" }} />
+              <span className="absolute h-[1.5px] w-5 bg-white" style={{ transform: "rotate(-45deg)" }} />
+            </button>
+          </div>
+          <div className="flex flex-1 flex-col items-center justify-center gap-6">
+            {nav.map((item, i) => (
+              <button
+                key={item}
+                onClick={() => setMenuOpen(false)}
+                className="text-3xl font-medium text-white/90 sm:text-4xl"
+                style={{ animation: "measured-item-in 0.6s cubic-bezier(0.77,0,0.18,1) both", animationDelay: 100 + i * 60 + "ms" }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <div className="flex justify-center px-6 pb-12">
+            <button
+              className="liquid-glass flex items-center gap-2 rounded-full px-6 py-3 text-base font-medium text-white"
+              style={{ animation: "measured-item-in 0.6s cubic-bezier(0.77,0,0.18,1) both", animationDelay: 100 + nav.length * 60 + "ms" }}
+            >
+              <span className="h-2 w-2 rounded-full" style={{ background: accent }} />
+              {cta}
+            </button>
+          </div>
+          <style>{"@keyframes measured-item-in{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}@keyframes measured-close-in{from{opacity:0;transform:rotate(-90deg) scale(0.8)}to{opacity:1;transform:rotate(0) scale(1)}}"}</style>
+        </div>
+      )}
+    </section>
+  );
+}`;
+
+const asmeHeroComponent = `"use client";
+import { useEffect, useRef } from "react";
+import { Globe, ArrowRight, Instagram, Twitter } from "lucide-react";
+
+interface AsmeHeroProps {
+  brand?: string;
+  navLinks?: string[];
+  heading?: string;
+  headingAccent?: string;
+  emailPlaceholder?: string;
+  subtitle?: string;
+  manifesto?: string;
+  signup?: string;
+  login?: string;
+  video?: string;
+}
+
+const ASME_CSS =
+  ".liquid-glass{background:rgba(255,255,255,0.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.1);position:relative;overflow:hidden}" +
+  ".liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.15) 80%,rgba(255,255,255,0.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}" +
+  ".asme-serif{font-family:'Instrument Serif',serif}";
+
+/** Inject the global .liquid-glass CSS + Instrument Serif font once (shared by all Asme sections). */
+export function useAsmeStyle() {
+  useEffect(() => {
+    if (!document.getElementById("asme-style")) {
+      const s = document.createElement("style");
+      s.id = "asme-style";
+      s.textContent = ASME_CSS;
+      document.head.appendChild(s);
+    }
+    if (!document.getElementById("asme-font")) {
+      const l = document.createElement("link");
+      l.id = "asme-font";
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(l);
+    }
+  }, []);
+}
+
+/**
+ * "Asme" hero — full-viewport background video that seamlessly crossfades to
+ * black on loop, over a frosted-glass navbar, serif headline, email capture
+ * pill and social buttons.
+ */
+export default function AsmeHero({
+  brand = "Asme",
+  navLinks = ["Features", "Pricing", "About"],
+  heading = "Know it",
+  headingAccent = "all",
+  emailPlaceholder = "Enter your email",
+  subtitle = "Stay updated with the latest news and insights. Subscribe to our newsletter today and never miss out on exciting updates.",
+  manifesto = "Manifesto",
+  signup = "Sign Up",
+  login = "Login",
+  video = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260405_074625_a81f018a-956b-43fb-9aee-4d1508e30e6a.mp4",
+}: AsmeHeroProps) {
+  useAsmeStyle();
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const fadeRaf = useRef<number>(0);
+
+  useEffect(() => {
+    const v = videoRef.current;
+    if (!v) return;
+
+    const fadeTo = (to: number, dur: number) => {
+      cancelAnimationFrame(fadeRaf.current);
+      const from = Number(v.style.opacity || "0");
+      const start = performance.now();
+      const step = (now: number) => {
+        const k = Math.min(1, (now - start) / dur);
+        v.style.opacity = String(from + (to - from) * k);
+        if (k < 1) fadeRaf.current = requestAnimationFrame(step);
+      };
+      fadeRaf.current = requestAnimationFrame(step);
+    };
+
+    const onCanPlay = () => {
+      v.play().catch(() => {});
+      fadeTo(1, 500);
+    };
+    const onTimeUpdate = () => {
+      if (v.duration && v.duration - v.currentTime <= 0.55) fadeTo(0, 500);
+    };
+    const onEnded = () => {
+      v.style.opacity = "0";
+      window.setTimeout(() => {
+        v.currentTime = 0;
+        v.play().catch(() => {});
+        fadeTo(1, 500);
+      }, 100);
+    };
+
+    v.addEventListener("canplay", onCanPlay);
+    v.addEventListener("timeupdate", onTimeUpdate);
+    v.addEventListener("ended", onEnded);
+    return () => {
+      cancelAnimationFrame(fadeRaf.current);
+      v.removeEventListener("canplay", onCanPlay);
+      v.removeEventListener("timeupdate", onTimeUpdate);
+      v.removeEventListener("ended", onEnded);
+    };
+  }, [video]);
+
+  return (
+    <section className="relative flex min-h-screen flex-col overflow-hidden bg-black">
+      <video
+        ref={videoRef}
+        src={video}
+        muted
+        autoPlay
+        playsInline
+        preload="auto"
+        className="absolute inset-0 h-full w-full object-cover object-bottom"
+        style={{ opacity: 0 }}
+      />
+
+      {/* Navbar */}
+      <div className="relative z-20 px-6 py-6">
+        <nav className="liquid-glass mx-auto flex max-w-5xl items-center justify-between rounded-full px-6 py-3">
+          <div className="flex items-center">
+            <Globe size={24} className="text-white" />
+            <span className="ml-2 text-lg font-semibold text-white">{brand}</span>
+            <div className="ml-8 hidden items-center gap-8 md:flex">
+              {navLinks.map((l) => (
+                <button key={l} className="text-sm font-medium text-white/80 transition-colors hover:text-white">
+                  {l}
+                </button>
+              ))}
+            </div>
+          </div>
+          <div className="flex items-center gap-4">
+            <button className="text-sm font-medium text-white">{signup}</button>
+            <button className="liquid-glass rounded-full px-6 py-2 text-sm font-medium text-white">{login}</button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Hero content */}
+      <div className="relative z-10 flex flex-1 -translate-y-[20%] flex-col items-center justify-center gap-8 px-6 py-12 text-center">
+        <h1 className="asme-serif whitespace-nowrap text-7xl tracking-tight text-white md:text-8xl lg:text-9xl">
+          {heading} <em className="italic">{headingAccent}</em>.
+        </h1>
+
+        <div className="w-full max-w-xl">
+          <div className="liquid-glass flex items-center gap-3 rounded-full py-2 pl-6 pr-2">
+            <input
+              type="email"
+              placeholder={emailPlaceholder}
+              className="flex-1 bg-transparent text-white placeholder:text-white/40 focus:outline-none"
+            />
+            <button className="rounded-full bg-white p-3 text-black" aria-label="Subscribe">
+              <ArrowRight size={20} />
+            </button>
+          </div>
+        </div>
+
+        <p className="max-w-xl px-4 text-sm leading-relaxed text-white">{subtitle}</p>
+
+        <button className="liquid-glass rounded-full px-8 py-3 text-sm font-medium text-white transition-colors hover:bg-white/5">
+          {manifesto}
+        </button>
+      </div>
+
+      {/* Social footer */}
+      <div className="relative z-10 flex justify-center gap-4 pb-12">
+        {[<Instagram size={20} key="i" />, <Twitter size={20} key="t" />, <Globe size={20} key="g" />].map((icon, i) => (
+          <button
+            key={i}
+            className="liquid-glass rounded-full p-4 text-white/80 transition-all hover:bg-white/5 hover:text-white"
+          >
+            {icon}
+          </button>
+        ))}
+      </div>
+    </section>
+  );
+}`;
+
+const asmeAboutComponent = `"use client";
+import { useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
+
+const ASME_CSS =
+  ".liquid-glass{background:rgba(255,255,255,0.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.1);position:relative;overflow:hidden}" +
+  ".liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.15) 80%,rgba(255,255,255,0.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}" +
+  ".asme-serif{font-family:'Instrument Serif',serif}";
+function useAsmeStyle() {
+  useEffect(() => {
+    if (!document.getElementById("asme-style")) {
+      const s = document.createElement("style");
+      s.id = "asme-style";
+      s.textContent = ASME_CSS;
+      document.head.appendChild(s);
+    }
+    if (!document.getElementById("asme-font")) {
+      const l = document.createElement("link");
+      l.id = "asme-font";
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(l);
+    }
+  }, []);
+}
+
+interface AsmeAboutProps {
+  label?: string;
+  lead?: string;
+  emphasis?: string;
+  mid?: string;
+  tail?: string;
+}
+
+/** Asme "About Us" — scroll-revealed serif statement with italic emphasis. */
+export default function AsmeAbout({
+  label = "About Us",
+  lead = "Pioneering",
+  emphasis = "ideas",
+  mid = "for",
+  tail = "minds that create, build, and inspire.",
+}: AsmeAboutProps) {
+  useAsmeStyle();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <section className="relative overflow-hidden bg-black px-6 pb-10 pt-32 md:pb-14 md:pt-44">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,_rgba(255,255,255,0.03)_0%,_transparent_70%)]" />
+      <div ref={ref} className="relative mx-auto max-w-6xl">
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.6 }}
+          className="text-sm uppercase tracking-widest text-white/40"
+        >
+          {label}
+        </motion.div>
+        <motion.h2
+          initial={{ opacity: 0, y: 40 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8, delay: 0.1 }}
+          className="mt-6 text-4xl leading-[1.1] tracking-tight text-white md:text-6xl lg:text-7xl"
+        >
+          <span className="asme-serif italic text-white/60">{lead} {emphasis}</span> {mid}
+          <br className="hidden md:block" />
+          <span className="asme-serif italic text-white/60"> {tail}</span>
+        </motion.h2>
+      </div>
+    </section>
+  );
+}`;
+
+const asmeFeaturedComponent = `"use client";
+import { useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
+
+const ASME_CSS =
+  ".liquid-glass{background:rgba(255,255,255,0.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.1);position:relative;overflow:hidden}" +
+  ".liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.15) 80%,rgba(255,255,255,0.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}" +
+  ".asme-serif{font-family:'Instrument Serif',serif}";
+function useAsmeStyle() {
+  useEffect(() => {
+    if (!document.getElementById("asme-style")) {
+      const s = document.createElement("style");
+      s.id = "asme-style";
+      s.textContent = ASME_CSS;
+      document.head.appendChild(s);
+    }
+    if (!document.getElementById("asme-font")) {
+      const l = document.createElement("link");
+      l.id = "asme-font";
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(l);
+    }
+  }, []);
+}
+
+interface AsmeFeaturedProps {
+  video?: string;
+  label?: string;
+  body?: string;
+  button?: string;
+}
+
+/** Asme featured video — a large rounded video with a frosted "Our Approach" card. */
+export default function AsmeFeatured({
+  video = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260402_054547_9875cfc5-155a-4229-8ec8-b7ba7125cbf8.mp4",
+  label = "Our Approach",
+  body = "We believe in the power of curiosity-driven exploration. Every project starts with a question, and every answer opens a new door to innovation.",
+  button = "Explore more",
+}: AsmeFeaturedProps) {
+  useAsmeStyle();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <section className="overflow-hidden bg-black px-6 pb-20 pt-6 md:pb-32 md:pt-10">
+      <div ref={ref} className="mx-auto max-w-6xl">
+        <motion.div
+          initial={{ opacity: 0, y: 60 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.9 }}
+          className="relative aspect-video overflow-hidden rounded-3xl"
+        >
+          <video src={video} muted autoPlay loop playsInline preload="auto" className="h-full w-full object-cover" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent" />
+          <div className="absolute bottom-0 left-0 right-0 flex flex-col gap-6 p-6 md:flex-row md:items-end md:justify-between md:p-10">
+            <div className="liquid-glass max-w-md rounded-2xl p-6 md:p-8">
+              <div className="mb-3 text-xs uppercase tracking-widest text-white/50">{label}</div>
+              <p className="text-sm leading-relaxed text-white md:text-base">{body}</p>
+            </div>
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
+              className="liquid-glass shrink-0 rounded-full px-8 py-3 text-sm font-medium text-white"
+            >
+              {button}
+            </motion.button>
+          </div>
+        </motion.div>
+      </div>
+    </section>
+  );
+}`;
+
+const asmePhilosophyComponent = `"use client";
+import { useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
+
+const ASME_CSS =
+  ".liquid-glass{background:rgba(255,255,255,0.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.1);position:relative;overflow:hidden}" +
+  ".liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.15) 80%,rgba(255,255,255,0.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}" +
+  ".asme-serif{font-family:'Instrument Serif',serif}";
+function useAsmeStyle() {
+  useEffect(() => {
+    if (!document.getElementById("asme-style")) {
+      const s = document.createElement("style");
+      s.id = "asme-style";
+      s.textContent = ASME_CSS;
+      document.head.appendChild(s);
+    }
+    if (!document.getElementById("asme-font")) {
+      const l = document.createElement("link");
+      l.id = "asme-font";
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(l);
+    }
+  }, []);
+}
+
+interface AsmePhilosophyProps {
+  headingLead?: string;
+  headingEm?: string;
+  headingTail?: string;
+  video?: string;
+  label1?: string;
+  body1?: string;
+  label2?: string;
+  body2?: string;
+}
+
+/** Asme "Innovation x Vision" — video beside two scroll-revealed text blocks. */
+export default function AsmePhilosophy({
+  headingLead = "Innovation",
+  headingEm = "x",
+  headingTail = "Vision",
+  video = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260307_083826_e938b29f-a43a-41ec-a153-3d4730578ab8.mp4",
+  label1 = "Choose your space",
+  body1 = "Every meaningful breakthrough begins at the intersection of disciplined strategy and remarkable creative vision. We operate at that crossroads, turning bold thinking into tangible outcomes that move people and reshape industries.",
+  label2 = "Shape the future",
+  body2 = "We believe that the best work emerges when curiosity meets conviction. Our process is designed to uncover hidden opportunities and translate them into experiences that resonate long after the first impression.",
+}: AsmePhilosophyProps) {
+  useAsmeStyle();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <section className="overflow-hidden bg-black px-6 py-28 md:py-40">
+      <div ref={ref} className="mx-auto max-w-6xl">
+        <motion.h2
+          initial={{ opacity: 0, y: 40 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.8 }}
+          className="mb-16 text-5xl tracking-tight text-white md:mb-24 md:text-7xl lg:text-8xl"
+        >
+          {headingLead} <em className="asme-serif italic text-white/40">{headingEm}</em> {headingTail}
+        </motion.h2>
+
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-2 md:gap-12">
+          <motion.div
+            initial={{ opacity: 0, x: -40 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.8 }}
+            className="aspect-[4/3] overflow-hidden rounded-3xl"
+          >
+            <video src={video} muted autoPlay loop playsInline preload="auto" className="h-full w-full object-cover" />
+          </motion.div>
+
+          <motion.div
+            initial={{ opacity: 0, x: 40 }}
+            animate={inView ? { opacity: 1, x: 0 } : {}}
+            transition={{ duration: 0.8 }}
+            className="flex flex-col justify-center gap-8"
+          >
+            <div>
+              <div className="mb-4 text-xs uppercase tracking-widest text-white/40">{label1}</div>
+              <p className="text-base leading-relaxed text-white/70 md:text-lg">{body1}</p>
+            </div>
+            <div className="h-px w-full bg-white/10" />
+            <div>
+              <div className="mb-4 text-xs uppercase tracking-widest text-white/40">{label2}</div>
+              <p className="text-base leading-relaxed text-white/70 md:text-lg">{body2}</p>
+            </div>
+          </motion.div>
+        </div>
+      </div>
+    </section>
+  );
+}`;
+
+const asmeServicesComponent = `"use client";
+import { useEffect, useRef } from "react";
+import { motion, useInView } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
+
+const ASME_CSS =
+  ".liquid-glass{background:rgba(255,255,255,0.01);background-blend-mode:luminosity;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);border:none;box-shadow:inset 0 1px 1px rgba(255,255,255,0.1);position:relative;overflow:hidden}" +
+  ".liquid-glass::before{content:'';position:absolute;inset:0;border-radius:inherit;padding:1.4px;background:linear-gradient(180deg,rgba(255,255,255,0.45) 0%,rgba(255,255,255,0.15) 20%,rgba(255,255,255,0) 40%,rgba(255,255,255,0) 60%,rgba(255,255,255,0.15) 80%,rgba(255,255,255,0.45) 100%);-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}" +
+  ".asme-serif{font-family:'Instrument Serif',serif}";
+function useAsmeStyle() {
+  useEffect(() => {
+    if (!document.getElementById("asme-style")) {
+      const s = document.createElement("style");
+      s.id = "asme-style";
+      s.textContent = ASME_CSS;
+      document.head.appendChild(s);
+    }
+    if (!document.getElementById("asme-font")) {
+      const l = document.createElement("link");
+      l.id = "asme-font";
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap";
+      document.head.appendChild(l);
+    }
+  }, []);
+}
+
+interface ServiceCard {
+  video: string;
+  tag: string;
+  title: string;
+  desc: string;
+}
+interface AsmeServicesProps {
+  title?: string;
+  servicesLabel?: string;
+  cards?: ServiceCard[];
+}
+
+const DEFAULT_CARDS: ServiceCard[] = [
+  {
+    video: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260314_131748_f2ca2a28-fed7-44c8-b9a9-bd9acdd5ec31.mp4",
+    tag: "Strategy",
+    title: "Research & Insight",
+    desc: "We dig deep into data, culture, and human behavior to surface the insights that drive meaningful, lasting change.",
+  },
+  {
+    video: "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260324_151826_c7218672-6e92-402c-9e45-f1e0f454bdc4.mp4",
+    tag: "Craft",
+    title: "Design & Execution",
+    desc: "From concept to launch, we obsess over every detail to deliver experiences that feel effortless and look extraordinary.",
+  },
+];
+
+/** Asme "What we do" — two frosted service cards with hover-zoom video. */
+export default function AsmeServices({
+  title = "What we do",
+  servicesLabel = "Our services",
+  cards = DEFAULT_CARDS,
+}: AsmeServicesProps) {
+  useAsmeStyle();
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "-100px" });
+
+  return (
+    <section className="relative overflow-hidden bg-black px-6 py-28 md:py-40">
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,_rgba(255,255,255,0.02)_0%,_transparent_60%)]" />
+      <div ref={ref} className="relative mx-auto max-w-6xl">
+        <motion.div
+          initial={{ opacity: 0, y: 30 }}
+          animate={inView ? { opacity: 1, y: 0 } : {}}
+          transition={{ duration: 0.7 }}
+          className="mb-12 flex items-end justify-between"
+        >
+          <h2 className="text-3xl tracking-tight text-white md:text-5xl">{title}</h2>
+          <span className="hidden text-sm text-white/40 md:inline">{servicesLabel}</span>
+        </motion.div>
+
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 md:gap-8">
+          {cards.map((c, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, y: 50 }}
+              animate={inView ? { opacity: 1, y: 0 } : {}}
+              transition={{ duration: 0.8, delay: i * 0.15 }}
+              className="liquid-glass group overflow-hidden rounded-3xl"
+            >
+              <div className="relative aspect-video overflow-hidden">
+                <video
+                  src={c.video}
+                  muted
+                  autoPlay
+                  loop
+                  playsInline
+                  preload="auto"
+                  className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+              </div>
+              <div className="p-6 md:p-8">
+                <div className="mb-3 flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-widest text-white/40">{c.tag}</span>
+                  <span className="liquid-glass rounded-full p-2 text-white">
+                    <ArrowUpRight size={16} />
+                  </span>
+                </div>
+                <h3 className="mb-3 text-xl tracking-tight text-white md:text-2xl">{c.title}</h3>
+                <p className="text-sm leading-relaxed text-white/50">{c.desc}</p>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}`;
+
+
+const kineticGridHeroComponent = `"use client";
+import { useEffect, useRef, useCallback } from "react";
+
+interface Point { x: number; y: number; }
+interface Ripple { x: number; y: number; radius: number; opacity: number; born: number; }
+
+const CELL_SIZE = 55;
+const INFLUENCE_RADIUS = 260;
+const MAX_WARP = 24;
+const DOT_SPACING = 28;
+const LERP_SPEED = 0.08;
+const LINE_BASE = { r: 255, g: 255, b: 255, a: 0.13 };
+const NODE_BASE_RADIUS = 1.8;
+const NODE_ACTIVE_RADIUS = 3.2;
+
+function lerpN(a: number, b: number, t: number) { return a + (b - a) * t; }
+function lerpColor(base: { r: number; g: number; b: number; a: number }, active: { r: number; g: number; b: number; a: number }, t: number): string {
+  const r = Math.round(lerpN(base.r, active.r, t));
+  const g = Math.round(lerpN(base.g, active.g, t));
+  const b = Math.round(lerpN(base.b, active.b, t));
+  const a = lerpN(base.a, active.a, t);
+  return "rgba(" + r + "," + g + "," + b + "," + a.toFixed(3) + ")";
+}
+
+interface KineticGridHeroProps {
+  badge?: string;
+  heading?: string;
+  subtitle?: string;
+  cta?: string;
+  colorMode?: "default" | "monochrome";
+}
+
+/**
+ * Interactive "kinetic grid" hero — a canvas grid that warps toward the cursor
+ * and ripples on click. Scoped to the section (not window) so it composes with
+ * other sections and works inside the builder canvas.
+ */
+export default function KineticGridHero({
+  badge = "Interactive Background",
+  heading = "Move your cursor. Click anywhere.",
+  subtitle = "A kinetic grid that warps toward the pointer and ripples on every click.",
+  cta = "Get Started",
+  colorMode = "default",
+}: KineticGridHeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const mouseRef = useRef<Point>({ x: -9999, y: -9999 });
+  const targetMouseRef = useRef<Point>({ x: -9999, y: -9999 });
+  const ripplesRef = useRef<Ripple[]>([]);
+  const rafRef = useRef<number>(0);
+  const sizeRef = useRef<{ w: number; h: number }>({ w: 0, h: 0 });
+
+  const getWarpedPoint = useCallback(
+    (gx: number, gy: number, col: number, row: number, mouse: Point, ripples: Ripple[], cols: number, rows: number): { pt: Point; proximity: number } => {
+      const edgeMargin = 1.5;
+      const colPin = Math.min(col / edgeMargin, (cols - 1 - col) / edgeMargin, 1);
+      const rowPin = Math.min(row / edgeMargin, (rows - 1 - row) / edgeMargin, 1);
+      const pinFactor = colPin * colPin * rowPin * rowPin;
+
+      const dx = gx - mouse.x;
+      const dy = gy - mouse.y;
+      const dist = Math.sqrt(dx * dx + dy * dy);
+      const proximity = Math.max(0, 1 - dist / INFLUENCE_RADIUS) * pinFactor;
+
+      let rx = 0, ry = 0;
+      for (const r of ripples) {
+        const rdx = gx - r.x;
+        const rdy = gy - r.y;
+        const rdist = Math.sqrt(rdx * rdx + rdy * rdy);
+        const waveWidth = 55;
+        const diff = rdist - r.radius;
+        if (Math.abs(diff) < waveWidth) {
+          const strength = (1 - Math.abs(diff) / waveWidth) * r.opacity * 18 * pinFactor;
+          const angle = Math.atan2(rdy, rdx);
+          const sign = diff < 0 ? -1 : 1;
+          rx += Math.cos(angle) * strength * sign * -1;
+          ry += Math.sin(angle) * strength * sign * -1;
+        }
+      }
+
+      if (dist < INFLUENCE_RADIUS && dist > 0 && pinFactor > 0) {
+        const t = dist / INFLUENCE_RADIUS;
+        const eased = t < 0.01 ? 0 : (1 - t) * (1 - t) * Math.min(1, dist / 60);
+        const warpAmt = eased * MAX_WARP * pinFactor;
+        const angle = Math.atan2(dy, dx);
+        return { pt: { x: gx - Math.cos(angle) * warpAmt + rx, y: gy - Math.sin(angle) * warpAmt + ry }, proximity };
+      }
+      return { pt: { x: gx + rx, y: gy + ry }, proximity };
+    },
+    [],
+  );
+
+  const draw = useCallback(
+    (now: number) => {
+      const canvas = canvasRef.current;
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return;
+
+      const { w: W, h: H } = sizeRef.current;
+      const mouse = mouseRef.current;
+      const ripples = ripplesRef.current;
+
+      const theme = {
+        default: { bg: "#161618", lineActive: { r: 74, g: 158, b: 255, a: 0.9 }, nodeActive: { r: 74, g: 158, b: 255, a: 1.0 }, glow: "74,158,255", ripple: "100,180,255" },
+        monochrome: { bg: "#000000", lineActive: { r: 255, g: 255, b: 255, a: 0.9 }, nodeActive: { r: 255, g: 255, b: 255, a: 1.0 }, glow: "255,255,255", ripple: "255,255,255" },
+      }[colorMode ?? "default"];
+
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = theme.bg;
+      ctx.fillRect(0, 0, W, H);
+
+      ctx.fillStyle = "rgba(255,255,255,0.05)";
+      for (let x = DOT_SPACING / 2; x < W; x += DOT_SPACING) {
+        for (let y = DOT_SPACING / 2; y < H; y += DOT_SPACING) {
+          ctx.beginPath();
+          ctx.arc(x, y, 0.7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let i = ripples.length - 1; i >= 0; i--) {
+        const r = ripples[i];
+        const age = (now - r.born) / 1000;
+        r.radius = Math.max(0, age * 400);
+        r.opacity = Math.max(0, 1 - age * 1.2);
+        if (r.opacity <= 0) ripples.splice(i, 1);
+      }
+
+      const cols = Math.max(2, Math.ceil(W / CELL_SIZE)) + 1;
+      const rows = Math.max(2, Math.ceil(H / CELL_SIZE)) + 1;
+      const cellW = W / (cols - 1);
+      const cellH = H / (rows - 1);
+
+      const pts: Point[][] = [];
+      const prox: number[][] = [];
+      for (let row = 0; row < rows; row++) {
+        pts[row] = [];
+        prox[row] = [];
+        for (let col = 0; col < cols; col++) {
+          const { pt, proximity } = getWarpedPoint(col * cellW, row * cellH, col, row, mouse, ripples, cols, rows);
+          pts[row][col] = pt;
+          prox[row][col] = proximity;
+        }
+      }
+
+      const drawSeg = (p1: Point, p2: Point, pr1: number, pr2: number) => {
+        const avg = (pr1 + pr2) / 2;
+        const t = avg * avg * (3 - 2 * avg);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.strokeStyle = lerpColor(LINE_BASE, theme.lineActive, t);
+        ctx.lineWidth = lerpN(0.8, 1.5, t);
+        ctx.stroke();
+      };
+      ctx.lineCap = "butt";
+      for (let row = 0; row < rows; row++)
+        for (let col = 0; col < cols - 1; col++)
+          drawSeg(pts[row][col], pts[row][col + 1], prox[row][col], prox[row][col + 1]);
+      for (let col = 0; col < cols; col++)
+        for (let row = 0; row < rows - 1; row++)
+          drawSeg(pts[row][col], pts[row + 1][col], prox[row][col], prox[row + 1][col]);
+
+      for (let row = 0; row < rows; row++) {
+        for (let col = 0; col < cols; col++) {
+          const p = pts[row][col];
+          const pr = prox[row][col];
+          const t = pr * pr * (3 - 2 * pr);
+          const r = lerpN(NODE_BASE_RADIUS, NODE_ACTIVE_RADIUS, t);
+          if (t > 0.3) {
+            const glowR = r + lerpN(0, 6, (t - 0.3) / 0.7);
+            const grd = ctx.createRadialGradient(p.x, p.y, r * 0.5, p.x, p.y, glowR);
+            grd.addColorStop(0, "rgba(" + theme.glow + "," + (t * 0.3).toFixed(3) + ")");
+            grd.addColorStop(1, "rgba(" + theme.glow + ",0)");
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, glowR, 0, Math.PI * 2);
+            ctx.fillStyle = grd;
+            ctx.fill();
+          }
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = lerpColor({ r: 255, g: 255, b: 255, a: 0.2 }, theme.nodeActive, t);
+          ctx.fill();
+        }
+      }
+
+      for (const r of ripples) {
+        const safeRadius = Math.max(0, r.radius);
+        ctx.beginPath();
+        ctx.arc(r.x, r.y, safeRadius, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(" + theme.ripple + "," + (r.opacity * 0.28).toFixed(3) + ")";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+      }
+    },
+    [getWarpedPoint, colorMode],
+  );
+
+  const animate = useCallback(
+    (now: number) => {
+      const m = mouseRef.current;
+      const tt = targetMouseRef.current;
+      m.x = lerpN(m.x, tt.x, LERP_SPEED);
+      m.y = lerpN(m.y, tt.y, LERP_SPEED);
+      draw(now);
+      rafRef.current = requestAnimationFrame(animate);
+    },
+    [draw],
+  );
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return;
+
+    const setSize = () => {
+      const rect = section.getBoundingClientRect();
+      const w = Math.max(1, Math.round(rect.width));
+      const h = Math.max(1, Math.round(rect.height));
+      canvas.width = w;
+      canvas.height = h;
+      sizeRef.current = { w, h };
+    };
+    setSize();
+    const ro = new ResizeObserver(setSize);
+    ro.observe(section);
+
+    const onMouseMove = (e: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+      targetMouseRef.current = { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    };
+    const onLeave = () => { targetMouseRef.current = { x: -9999, y: -9999 }; };
+    const onClick = (e: MouseEvent) => {
+      const rect = section.getBoundingClientRect();
+      ripplesRef.current.push({ x: e.clientX - rect.left, y: e.clientY - rect.top, radius: 0, opacity: 1, born: performance.now() });
+    };
+
+    section.addEventListener("mousemove", onMouseMove);
+    section.addEventListener("mouseleave", onLeave);
+    section.addEventListener("click", onClick);
+    rafRef.current = requestAnimationFrame(animate);
+
+    return () => {
+      ro.disconnect();
+      section.removeEventListener("mousemove", onMouseMove);
+      section.removeEventListener("mouseleave", onLeave);
+      section.removeEventListener("click", onClick);
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [animate]);
+
+  return (
+    <section
+      ref={sectionRef}
+      className="relative min-h-screen w-full overflow-hidden"
+      style={{ background: colorMode === "monochrome" ? "#000000" : "#161618" }}
+    >
+      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 flex min-h-screen flex-col items-center justify-center px-6 text-center">
+        {badge && (
+          <span className="mb-5 rounded-full border border-white/15 px-3 py-1 text-xs font-medium tracking-wide text-white/70">
+            {badge}
+          </span>
+        )}
+        <h1 className="max-w-2xl text-4xl font-semibold tracking-tight text-white sm:text-6xl">{heading}</h1>
+        <p className="mt-4 max-w-md text-base text-white/50">{subtitle}</p>
+        {cta && (
+          <button
+            className="mt-8 rounded-full px-7 py-3 text-sm font-medium text-white transition-colors"
+            style={{ background: colorMode === "monochrome" ? "rgba(255,255,255,0.12)" : "rgba(74,158,255,0.9)" }}
+          >
+            {cta}
+          </button>
+        )}
+      </div>
+    </section>
+  );
+}`;
+
+
+const orbitingGlobeHeroComponent = `"use client";
+import { useEffect, useRef } from "react";
+
+interface IconDef { src: string; alt: string; }
+interface OrbitingGlobeHeroProps {
+  eyebrow?: string;
+  heading?: string;
+  subtitle?: string;
+  cta?: string;
+  accent?: string;
+  bg?: string;
+  icons?: IconDef[];
+}
+
+const DEFAULT_ICONS: IconDef[] = [
+  { src: "https://images.shadcnspace.com/assets/svgs/supabase.svg", alt: "Supabase" },
+  { src: "https://images.shadcnspace.com/assets/svgs/gemini.svg", alt: "Gemini" },
+  { src: "https://images.shadcnspace.com/assets/svgs/make.svg", alt: "Make" },
+  { src: "https://images.shadcnspace.com/assets/svgs/figma.svg", alt: "Figma" },
+  { src: "https://images.shadcnspace.com/assets/svgs/slack.svg", alt: "Slack" },
+  { src: "https://images.shadcnspace.com/assets/svgs/clude.svg", alt: "Claude" },
+  { src: "https://images.shadcnspace.com/assets/svgs/react.svg", alt: "React" },
+  { src: "https://images.shadcnspace.com/assets/svgs/python.svg", alt: "Python" },
+];
+
+// ring geometry: [tailwind size classes, duration s, per-icon angles, icon count]
+const ORBITS = [
+  { size: "w-[26rem] h-[26rem] md:w-[45rem] md:h-[45rem]", duration: 18, angles: [-60, 0, 60] },
+  { size: "w-[36rem] h-[36rem] md:w-[55rem] md:h-[55rem]", duration: 24, angles: [0, -90] },
+  { size: "w-[44rem] h-[44rem] md:w-[66rem] md:h-[66rem]", duration: 30, angles: [-60, 0, 60] },
+];
+
+const ORBIT_CSS =
+  "@keyframes og-cw{from{transform:rotate(var(--start-angle))}to{transform:rotate(calc(var(--start-angle) + 360deg))}}" +
+  "@keyframes og-ccw{from{transform:rotate(var(--start-angle))}to{transform:rotate(calc(var(--start-angle) - 360deg))}}" +
+  "@keyframes og-counter-cw{from{transform:rotate(var(--counter-offset,0deg))}to{transform:rotate(calc(var(--counter-offset,0deg) - 360deg))}}" +
+  "@keyframes og-counter-ccw{from{transform:rotate(var(--counter-offset,0deg))}to{transform:rotate(calc(var(--counter-offset,0deg) + 360deg))}}";
+
+/** Rotating point-cloud sphere on a canvas (replaces the external ParticleSphereAnimation). */
+function ParticleSphere({ accent }: { accent: string }) {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    const wrap = wrapRef.current;
+    if (!canvas || !wrap) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    const N = 640;
+    const pts: { x: number; y: number; z: number }[] = [];
+    const phi = Math.PI * (3 - Math.sqrt(5));
+    for (let i = 0; i < N; i++) {
+      const y = 1 - (i / (N - 1)) * 2;
+      const r = Math.sqrt(1 - y * y);
+      const th = phi * i;
+      pts.push({ x: Math.cos(th) * r, y, z: Math.sin(th) * r });
+    }
+
+    let size = 0;
+    const resize = () => {
+      const rect = wrap.getBoundingClientRect();
+      size = Math.max(1, Math.round(Math.min(rect.width, rect.height)));
+      canvas.width = size;
+      canvas.height = size;
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+
+    let raf = 0;
+    let a = 0;
+    const tilt = 0.42;
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      a += 0.0035;
+      ctx.clearRect(0, 0, size, size);
+      const R = size * 0.46;
+      const cx = size / 2;
+      const cy = size / 2;
+      const ca = Math.cos(a), sa = Math.sin(a);
+      const ct = Math.cos(tilt), st = Math.sin(tilt);
+      for (const p of pts) {
+        // rotate around Y then X
+        const x1 = p.x * ca - p.z * sa;
+        const z1 = p.x * sa + p.z * ca;
+        const y1 = p.y * ct - z1 * st;
+        const z2 = p.y * st + z1 * ct;
+        const depth = (z2 + 1) / 2; // 0 back .. 1 front
+        const sx = cx + x1 * R;
+        const sy = cy - y1 * R;
+        const dot = 0.5 + depth * 1.6;
+        ctx.beginPath();
+        ctx.arc(sx, sy, dot, 0, Math.PI * 2);
+        ctx.fillStyle = accent;
+        ctx.globalAlpha = 0.15 + depth * 0.85;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+    draw();
+    return () => {
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+    };
+  }, [accent]);
+
+  return (
+    <div ref={wrapRef} className="pointer-events-none absolute bottom-0 left-1/2 z-10 aspect-square w-72 -translate-x-1/2 translate-y-1/2 md:w-[36rem]">
+      <canvas ref={canvasRef} className="h-full w-full" />
+    </div>
+  );
+}
+
+/** Orbiting-circles hero: a rotating particle globe rising from the bottom, ringed
+ *  by counter-rotating integration logos, beneath centered headline copy. */
+export default function OrbitingGlobeHero({
+  eyebrow = "Integrations",
+  heading = "Connect your entire stack.",
+  subtitle = "One hub that orbits around the tools your team already loves — synced, automated, always in motion.",
+  cta = "Explore integrations",
+  accent = "#6366f1",
+  bg = "#08080b",
+  icons = DEFAULT_ICONS,
+}: OrbitingGlobeHeroProps) {
+  const slices = [icons.slice(0, 3), icons.slice(3, 5), icons.slice(5, 8)];
+
+  return (
+    <section className="relative flex min-h-screen w-full flex-col overflow-hidden" style={{ background: bg, color: "#fff" }}>
+      <style>{ORBIT_CSS}</style>
+
+      <div className="relative z-20 mx-auto max-w-2xl px-6 pt-24 text-center md:pt-28">
+        {eyebrow && (
+          <span className="mb-5 inline-block rounded-full border border-white/15 px-3 py-1 text-xs font-medium uppercase tracking-[0.25em] text-white/70">
+            {eyebrow}
+          </span>
+        )}
+        <h1 className="text-4xl font-semibold tracking-tight sm:text-6xl">{heading}</h1>
+        <p className="mx-auto mt-4 max-w-md text-base text-white/50">{subtitle}</p>
+        {cta && (
+          <button className="mt-8 rounded-full px-7 py-3 text-sm font-medium text-white" style={{ background: accent }}>
+            {cta}
+          </button>
+        )}
+      </div>
+
+      {/* orbit assembly, anchored to bottom center */}
+      <div className="relative w-full flex-1">
+        <ParticleSphere accent={accent} />
+
+        {ORBITS.map((orbit, index) => {
+          const isCW = index % 2 === 0;
+          const orbitAnim = isCW ? "og-cw" : "og-ccw";
+          const counterAnim = isCW ? "og-counter-cw" : "og-counter-ccw";
+          const base = slices[index] ?? [];
+          const allIcons = [
+            ...base.map((ic, i) => ({ ...ic, angle: orbit.angles[i] ?? 0 })),
+            ...base.map((ic, i) => ({ ...ic, angle: (orbit.angles[i] ?? 0) + 180, alt: ic.alt + "-mirror" })),
+          ];
+          return (
+            <div
+              key={index}
+              className={"absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/2 rounded-full border border-white/10 " + orbit.size}
+            >
+              {allIcons.map((iconData, iconIndex) => (
+                <div
+                  key={iconIndex}
+                  className="absolute left-1/2 top-0 -ml-8 flex h-1/2 origin-bottom flex-col items-center justify-start"
+                  style={{ ["--start-angle" as string]: iconData.angle + "deg", animation: orbitAnim + " " + orbit.duration + "s linear infinite" }}
+                >
+                  <div
+                    className="relative z-10 -mt-8 rounded-full border border-white/10 p-3 sm:p-4"
+                    style={{ ["--counter-offset" as string]: -iconData.angle + "deg", animation: counterAnim + " " + orbit.duration + "s linear infinite", background: bg }}
+                  >
+                    <img src={iconData.src} alt={iconData.alt} width={32} height={32} className="h-6 w-6 md:h-8 md:w-8" />
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  );
+}`;
+
+
+const boomerangHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+import { ArrowRight } from "lucide-react";
+
+interface Row { num: string; label: string; }
+interface BoomerangHeroProps {
+  brand?: string;
+  navLinks?: string[];
+  navCta?: string;
+  heading1?: string;
+  heading2?: string;
+  subtitle?: string;
+  heroCta?: string;
+  video?: string;
+  panelLabel?: string;
+  panelHeadingA?: string;
+  panelHeadingB?: string;
+  panelBody?: string;
+  rows?: Row[];
+}
+
+const BOOM_CSS =
+  "@font-face{font-family:'P22 Mackinac W01 Book';src:url('https://db.onlinewebfonts.com/c/9d4d074c9335825a23cce178ee03b498?family=P22+Mackinac+W01+Book') format('woff2');font-display:swap}" +
+  ".boom-serif{font-family:'P22 Mackinac W01 Book',Georgia,serif}" +
+  ".boom-scope{font-family:'Inter',sans-serif;-webkit-font-smoothing:antialiased}";
+
+function useBoomStyle() {
+  useEffect(() => {
+    if (!document.getElementById("boom-style")) {
+      const s = document.createElement("style");
+      s.id = "boom-style";
+      s.textContent = BOOM_CSS;
+      document.head.appendChild(s);
+    }
+    if (!document.getElementById("boom-inter")) {
+      const l = document.createElement("link");
+      l.id = "boom-inter";
+      l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap";
+      document.head.appendChild(l);
+    }
+    if (!document.getElementById("boom-mackinac")) {
+      const l = document.createElement("link");
+      l.id = "boom-mackinac";
+      l.rel = "stylesheet";
+      l.href = "https://db.onlinewebfonts.com/c/9d4d074c9335825a23cce178ee03b498?family=P22+Mackinac+W01+Book";
+      document.head.appendChild(l);
+    }
+  }, []);
+}
+
+const Logo = ({ className = "" }: { className?: string }) => (
+  <svg viewBox="0 0 256 256" fill="currentColor" className={className} aria-hidden>
+    <path d="M 144 256 L 27.598 256 L 144 139.598 Z M 256 207.5 L 200 256 L 200 56 L 0 56 L 48 0 L 256 0 Z M 0 204.402 L 0 112 L 92.402 112 Z" />
+  </svg>
+);
+
+/** Boomerang video background: capture the clip's frames, then ping-pong them on a canvas. */
+function BoomerangVideoBg({ src }: { src: string }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const framesRef = useRef<HTMLCanvasElement[]>([]);
+  const [ready, setReady] = useState(false);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    const canvas = canvasRef.current;
+    if (!video || !canvas) return;
+
+    let stopped = false;
+    let lastT = -1;
+    const capW = 960;
+
+    const capture = () => {
+      if (stopped) return;
+      if (video.readyState >= 2 && video.currentTime !== lastT) {
+        lastT = video.currentTime;
+        const ratio = video.videoHeight / (video.videoWidth || 1);
+        const w = Math.min(capW, video.videoWidth || capW);
+        const h = Math.round(w * ratio);
+        const off = document.createElement("canvas");
+        off.width = w;
+        off.height = h;
+        const octx = off.getContext("2d");
+        if (octx) {
+          octx.drawImage(video, 0, 0, w, h);
+          framesRef.current.push(off);
+        }
+      }
+    };
+
+    const vAny = video as unknown as { requestVideoFrameCallback?: (cb: () => void) => number };
+    const useRVFC = typeof vAny.requestVideoFrameCallback === "function";
+    let rafId = 0;
+    const loopCapture = () => {
+      capture();
+      if (stopped) return;
+      if (useRVFC) vAny.requestVideoFrameCallback!(loopCapture);
+      else rafId = requestAnimationFrame(loopCapture);
+    };
+
+    const onEnded = () => {
+      stopped = true;
+      if (framesRef.current.length > 1) {
+        const first = framesRef.current[0];
+        canvas.width = first.width;
+        canvas.height = first.height;
+        setReady(true);
+      }
+    };
+
+    const onCanPlay = () => {
+      video.play().catch(() => {});
+      if (useRVFC) vAny.requestVideoFrameCallback!(loopCapture);
+      else rafId = requestAnimationFrame(loopCapture);
+    };
+
+    video.addEventListener("canplay", onCanPlay, { once: true });
+    video.addEventListener("ended", onEnded);
+    return () => {
+      stopped = true;
+      if (rafId) cancelAnimationFrame(rafId);
+      video.removeEventListener("ended", onEnded);
+    };
+  }, [src]);
+
+  // ping-pong playback once frames are ready
+  useEffect(() => {
+    if (!ready) return;
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const frames = framesRef.current;
+    let idx = 0;
+    let dir = 1;
+    let last = 0;
+    const interval = 1000 / 30;
+    let raf = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < interval) return;
+      last = now;
+      const f = frames[idx];
+      if (f) ctx.drawImage(f, 0, 0, canvas.width, canvas.height);
+      idx += dir;
+      if (idx >= frames.length - 1) { idx = frames.length - 1; dir = -1; }
+      else if (idx <= 0) { idx = 0; dir = 1; }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [ready]);
+
+  return (
+    <div className="absolute inset-0 z-0 origin-top scale-[1.15] overflow-hidden">
+      <video
+        ref={videoRef}
+        src={src}
+        muted
+        playsInline
+        preload="auto"
+        crossOrigin="anonymous"
+        className="h-full w-full object-cover object-top"
+        style={{ display: ready ? "none" : "block" }}
+      />
+      <canvas ref={canvasRef} className="h-full w-full object-cover object-top" style={{ display: ready ? "block" : "none" }} />
+    </div>
+  );
+}
+
+/** Boomerang — full-viewport light landing: boomerang video bg, transparent nav,
+ *  serif hero, and a bottom "What do we do?" glass info panel. */
+export default function BoomerangHero({
+  brand = "Boomerang",
+  navLinks = ["Product", "Solutions", "Pricing", "Company"],
+  navCta = "Book A Demo",
+  heading1 = "Build lasting",
+  heading2 = "relationships.",
+  subtitle = "Conversational AI platform for modern financial institutions — agents that handle the full borrower lifecycle across email, SMS, and voice.",
+  heroCta = "Book A Demo",
+  video = "https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260715_090628_7052d8a6-a094-4341-a4a2-ad58493a67a9.mp4",
+  panelLabel = "WHAT DO WE DO?",
+  panelHeadingA = "Conversations that",
+  panelHeadingB = "build momentum",
+  panelBody = "Conversational AI built for regulated financial institutions. Agents that hold a real conversation, plug into the systems you run, and show their work.",
+  rows = [
+    { num: "01", label: "Conversational" },
+    { num: "02", label: "Connected" },
+    { num: "03", label: "Compliant" },
+  ],
+}: BoomerangHeroProps) {
+  useBoomStyle();
+  const hrefFor = (l: string) => "#" + l.toLowerCase();
+
+  return (
+    <section className="boom-scope relative flex h-screen w-full flex-col items-center overflow-hidden bg-white" style={{ color: "#191919" }}>
+      <BoomerangVideoBg src={video} />
+
+      {/* Navbar */}
+      <nav className="fixed left-0 right-0 top-0 z-50 flex items-center justify-between px-6 py-4 sm:px-10 sm:py-5 md:px-14">
+        <a href="#" className="flex items-center gap-2.5" style={{ color: "#191919" }}>
+          <Logo className="h-6 w-6" />
+          <span className="text-base font-semibold tracking-tight">{brand}</span>
+        </a>
+        <div className="hidden items-center gap-8 md:flex">
+          {navLinks.map((l) => (
+            <a key={l} href={hrefFor(l)} className="text-sm transition-colors duration-200" style={{ color: "rgba(25,25,25,0.7)" }} onMouseEnter={(e) => (e.currentTarget.style.color = "#191919")} onMouseLeave={(e) => (e.currentTarget.style.color = "rgba(25,25,25,0.7)")}>
+              {l}
+            </a>
+          ))}
+        </div>
+        <button className="rounded-lg px-5 py-2.5 text-sm font-medium text-white transition-colors duration-200" style={{ background: "#191919" }}>
+          {navCta}
+        </button>
+      </nav>
+
+      {/* Hero copy */}
+      <div className="relative z-10 flex flex-col items-center px-4 pt-24 text-center sm:px-6 sm:pt-26 md:pt-32">
+        <h1 className="boom-serif text-4xl font-normal leading-[1.1] tracking-tighter sm:text-5xl md:text-7xl lg:text-8xl">
+          {heading1}
+          <br />
+          {heading2}
+        </h1>
+        <p className="mt-5 max-w-sm text-sm leading-relaxed sm:mt-6 sm:max-w-md md:mt-8 md:text-base" style={{ color: "rgba(25,25,25,0.7)" }}>
+          {subtitle}
+        </p>
+        <button className="mt-6 rounded-lg px-6 py-3 text-sm font-medium text-white transition-colors duration-200 sm:mt-8 sm:px-8 sm:py-3.5 md:mt-10" style={{ background: "#191919" }}>
+          {heroCta}
+        </button>
+      </div>
+
+      {/* Bottom info panel */}
+      <div className="relative z-10 mt-auto w-full max-w-5xl px-4 sm:px-6">
+        <div className="border border-b-0 border-gray-200 bg-white/90 px-5 pb-0 pt-8 shadow-sm backdrop-blur-sm sm:px-8 sm:pt-12 md:px-12 md:pt-16">
+          <div className="grid gap-6 sm:gap-8 md:grid-cols-2 md:gap-16">
+            <div>
+              <div className="text-[11px] font-medium uppercase tracking-[0.2em]" style={{ color: "rgba(25,25,25,0.5)" }}>{panelLabel}</div>
+              <h2 className="boom-serif mt-3 text-2xl font-normal leading-tight tracking-tight sm:text-3xl md:text-4xl">
+                {panelHeadingA}
+                <br className="hidden sm:block" /> {panelHeadingB}
+              </h2>
+            </div>
+            <div className="flex items-end">
+              <p className="text-sm leading-relaxed md:text-[15px]" style={{ color: "rgba(25,25,25,0.7)" }}>{panelBody}</p>
+            </div>
+          </div>
+
+          <div className="mt-6 h-px w-full bg-gray-200 sm:mt-8 md:mt-10" />
+
+          <div className="grid gap-2 py-6 sm:grid-cols-3 sm:gap-3">
+            {rows.map((r, i) => (
+              <div
+                key={i}
+                className="group flex cursor-pointer items-center justify-between px-4 py-3.5 transition-all duration-200 sm:px-6 sm:py-4"
+                style={{ background: "#F4F3F3" }}
+                onMouseEnter={(e) => (e.currentTarget.style.background = "#eaeaea")}
+                onMouseLeave={(e) => (e.currentTarget.style.background = "#F4F3F3")}
+              >
+                <span>
+                  <span style={{ color: "rgba(25,25,25,0.4)" }}>{r.num}</span>
+                  <span className="mx-2" style={{ color: "rgba(25,25,25,0.3)" }}>/</span>
+                  <span className="font-medium">{r.label}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 text-gray-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-gray-700" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}`;
+
+
+const jarvisTechComponent = `"use client";
+import { useRef } from "react";
+
+interface TechItem { title: string; body: string; }
+interface JarvisTechProps {
+  eyebrow?: string;
+  title?: string;
+  items?: TechItem[];
+  accent?: string;
+  bg?: string;
+}
+
+const DEFAULT_ITEMS: TechItem[] = [
+  { title: "Artificial Intelligence", body: "Adaptive reasoning core that learns from every interaction." },
+  { title: "Computer Vision", body: "Real-time perception and object tracking across feeds." },
+  { title: "Machine Learning", body: "Continuous model refinement without downtime." },
+  { title: "Natural Language", body: "Fluent, context-aware conversation in any channel." },
+  { title: "Quantum Computing", body: "Parallel evaluation of millions of decision paths." },
+  { title: "Autonomous Systems", body: "Self-directed operation within defined guardrails." },
+  { title: "Cloud Intelligence", body: "Elastic compute synchronized across regions." },
+  { title: "Predictive Analytics", body: "Forecasts outcomes before they unfold." },
+];
+
+/** JARVIS technology showcase — holographic cards that tilt in 3D toward the cursor. */
+export default function JarvisTech({
+  eyebrow = "Technology",
+  title = "The stack behind the intelligence.",
+  items = DEFAULT_ITEMS,
+  accent = "#22d3ee",
+  bg = "#050608",
+}: JarvisTechProps) {
+  return (
+    <section className="relative w-full overflow-hidden px-6 py-24" style={{ background: bg, color: "#eaf6ff" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {items.map((it, i) => <TiltCard key={i} item={it} accent={accent} />)}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function TiltCard({ item, accent }: { item: TechItem; accent: string }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const onMove = (e: React.MouseEvent) => {
+    const el = ref.current;
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left) / r.width - 0.5;
+    const py = (e.clientY - r.top) / r.height - 0.5;
+    el.style.transform = "perspective(700px) rotateY(" + (px * 12).toFixed(2) + "deg) rotateX(" + (-py * 12).toFixed(2) + "deg) translateZ(6px)";
+  };
+  const reset = () => {
+    if (ref.current) ref.current.style.transform = "perspective(700px) rotateY(0deg) rotateX(0deg)";
+  };
+  return (
+    <div
+      ref={ref}
+      onMouseMove={onMove}
+      onMouseLeave={reset}
+      className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm transition-transform duration-150 will-change-transform"
+      style={{ boxShadow: "0 0 0 1px rgba(34,211,238,0.05) inset" }}
+    >
+      <span className="mb-4 inline-block h-2.5 w-2.5 rounded-full" style={{ background: accent, boxShadow: "0 0 12px " + accent }} />
+      <div className="text-base font-semibold">{item.title}</div>
+      <p className="mt-2 text-sm leading-relaxed text-white/55">{item.body}</p>
+    </div>
+  );
+}`;
+
+
+const jarvisHeroComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+interface JarvisHeroProps {
+  heading?: string;
+  subheading?: string;
+  description?: string;
+  cta1?: string;
+  cta2?: string;
+  accent?: string;
+  alert?: string;
+  bg?: string;
+}
+
+const JARVIS_CSS =
+  "@keyframes jv-spin{to{transform:rotate(360deg)}}" +
+  "@keyframes jv-spin-rev{to{transform:rotate(-360deg)}}" +
+  "@keyframes jv-pulse{0%,100%{opacity:.55;transform:scale(1)}50%{opacity:1;transform:scale(1.06)}}" +
+  "@keyframes jv-blink{0%,100%{opacity:.15}50%{opacity:1}}" +
+  "@keyframes jv-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}" +
+  "@keyframes jv-scan{0%{transform:translateY(-10%);opacity:0}10%{opacity:.7}90%{opacity:.7}100%{transform:translateY(110%);opacity:0}}" +
+  "@keyframes jv-alert{0%,100%{opacity:.35;box-shadow:0 0 0 0 rgba(255,59,48,0)}50%{opacity:1;box-shadow:0 0 22px 2px rgba(255,59,48,0.35)}}";
+
+// HUD "windows" drifting behind the eye. err:true = red alert window.
+const WINDOWS = [
+  { l: "4%", t: "16%", w: 210, title: "CORE.TEMP", err: false, lines: ["42.6°C", "NOMINAL"], d: 0, dur: 9 },
+  { l: "77%", t: "12%", w: 220, title: "POWER.DIST", err: false, lines: ["98.2%", "STABLE"], d: 1.4, dur: 11 },
+  { l: "3%", t: "58%", w: 205, title: "NEURAL.NET", err: false, lines: ["ACTIVE", "12.8M ops/s"], d: 0.8, dur: 10 },
+  { l: "78%", t: "56%", w: 225, title: "SATELLITE", err: false, lines: ["LOCKED", "GEO-4471"], d: 2.1, dur: 12 },
+  { l: "40%", t: "6%", w: 180, title: "RADAR.SWEEP", err: false, lines: ["SCANNING…"], d: 1.1, dur: 8 },
+  { l: "62%", t: "76%", w: 200, title: "ARMOR.INT", err: false, lines: ["100%"], d: 1.9, dur: 13 },
+  { l: "18%", t: "80%", w: 210, title: "REACTOR.FLUX", err: true, lines: ["⚠ OVERLOAD", "87% → RISING"], d: 0.5, dur: 9.5 },
+  { l: "70%", t: "34%", w: 190, title: "SIGNAL", err: true, lines: ["⚠ SIGNAL LOST", "RECONNECTING"], d: 1.7, dur: 10.5 },
+];
+
+/** JARVIS hero — Iron-Man palette (arc-reactor blue-white + alert red) with a
+ *  rotating holographic eye, drifting HUD windows, error/alert panels, corner
+ *  brackets, scanning beam and cursor-reactive parallax. */
+export default function JarvisHero({
+  heading = "JARVIS",
+  subheading = "An Advanced Artificial Intelligence Interface",
+  description = "Experience the future of intelligent computing through a cinematic AI operating system that analyzes, learns, visualizes, and responds in real time.",
+  cta1 = "Launch System",
+  cta2 = "Explore Interface",
+  accent = "#9bd6ff",
+  alert = "#ff3b30",
+  bg = "#050608",
+}: JarvisHeroProps) {
+  const sectionRef = useRef<HTMLElement>(null);
+  const eyeRef = useRef<HTMLDivElement>(null);
+  const panelWrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [hot, setHot] = useState(false);
+
+  useEffect(() => {
+    if (!document.getElementById("jarvis-css")) {
+      const s = document.createElement("style");
+      s.id = "jarvis-css";
+      s.textContent = JARVIS_CSS;
+      document.head.appendChild(s);
+    }
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section) return;
+    let raf = 0;
+    let tx = 0, ty = 0, cx = 0, cy = 0;
+    const onMove = (e: MouseEvent) => {
+      const r = section.getBoundingClientRect();
+      tx = (e.clientX - r.left) / r.width - 0.5;
+      ty = (e.clientY - r.top) / r.height - 0.5;
+    };
+    const onLeave = () => { tx = 0; ty = 0; };
+    section.addEventListener("mousemove", onMove);
+    section.addEventListener("mouseleave", onLeave);
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      cx += (tx - cx) * 0.06;
+      cy += (ty - cy) * 0.06;
+      if (eyeRef.current)
+        eyeRef.current.style.transform =
+          "translate(" + (cx * 26).toFixed(2) + "px," + (cy * 26).toFixed(2) + "px) perspective(900px) rotateY(" + (cx * 16).toFixed(2) + "deg) rotateX(" + (-cy * 16).toFixed(2) + "deg)";
+      if (panelWrapRef.current)
+        panelWrapRef.current.style.transform = "translate(" + (cx * -42).toFixed(2) + "px," + (cy * -42).toFixed(2) + "px)";
+    };
+    loop();
+    return () => {
+      cancelAnimationFrame(raf);
+      section.removeEventListener("mousemove", onMove);
+      section.removeEventListener("mouseleave", onLeave);
+    };
+  }, []);
+
+  useEffect(() => {
+    const section = sectionRef.current;
+    const canvas = canvasRef.current;
+    if (!section || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let w = 0, h = 0;
+    const resize = () => {
+      const r = section.getBoundingClientRect();
+      w = canvas.width = Math.max(1, Math.round(r.width));
+      h = canvas.height = Math.max(1, Math.round(r.height));
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(section);
+    const N = 95;
+    const ps = Array.from({ length: N }, () => ({ x: Math.random(), y: Math.random(), s: 0.4 + Math.random() * 1.6, v: 0.02 + Math.random() * 0.06, a: Math.random(), red: Math.random() < 0.15 }));
+    let raf = 0;
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      ctx.clearRect(0, 0, w, h);
+      for (const p of ps) {
+        p.y -= p.v / 100;
+        if (p.y < 0) p.y = 1;
+        p.a += 0.02;
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.s, 0, Math.PI * 2);
+        ctx.fillStyle = p.red ? alert : accent;
+        ctx.globalAlpha = 0.12 + Math.abs(Math.sin(p.a)) * 0.38;
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [accent, alert]);
+
+  const spd = hot ? 0.55 : 1;
+  const ring = (size: number, dur: number, rev: boolean, opts: React.CSSProperties) => (
+    <div className="absolute rounded-full" style={{ width: size, height: size, left: "50%", top: "50%", marginLeft: -size / 2, marginTop: -size / 2, animation: (rev ? "jv-spin-rev " : "jv-spin ") + (dur * spd) + "s linear infinite", ...opts }} />
+  );
+  const bracket = (pos: React.CSSProperties) => (
+    <div className="absolute h-10 w-10" style={{ ...pos, borderColor: accent, opacity: 0.5 }} />
+  );
+
+  return (
+    <section ref={sectionRef} className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden px-6 py-24 text-center" style={{ background: bg, color: "#eaf6ff" }}>
+      <div className="pointer-events-none absolute inset-0" style={{ background: "radial-gradient(60% 50% at 50% 45%, rgba(155,214,255,0.12), transparent 70%), radial-gradient(45% 40% at 82% 82%, rgba(255,59,48,0.08), transparent 70%)" }} />
+      <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+
+      {/* scanning beam */}
+      <div className="pointer-events-none absolute inset-x-0 z-0 h-24" style={{ background: "linear-gradient(180deg, transparent, " + accent + "22, transparent)", animation: "jv-scan 6s linear infinite" }} />
+
+      {/* corner HUD brackets */}
+      <div className="pointer-events-none absolute inset-6 z-0">
+        {bracket({ left: 0, top: 0, borderLeft: "2px solid", borderTop: "2px solid" })}
+        {bracket({ right: 0, top: 0, borderRight: "2px solid", borderTop: "2px solid" })}
+        {bracket({ left: 0, bottom: 0, borderLeft: "2px solid", borderBottom: "2px solid" })}
+        {bracket({ right: 0, bottom: 0, borderRight: "2px solid", borderBottom: "2px solid" })}
+      </div>
+
+      {/* top system status strip */}
+      <div className="pointer-events-none absolute left-1/2 top-6 z-10 flex -translate-x-1/2 items-center gap-4 rounded-full border px-5 py-1.5 text-[10px] tracking-[0.25em] backdrop-blur-sm" style={{ borderColor: "rgba(155,214,255,0.25)", background: "rgba(155,214,255,0.04)" }}>
+        <span className="flex items-center gap-1.5" style={{ color: accent }}><span className="h-1.5 w-1.5 rounded-full" style={{ background: accent, boxShadow: "0 0 8px " + accent }} /> SYS.LINK ONLINE</span>
+        <span className="text-white/30">FLUX 98%</span>
+        <span className="flex items-center gap-1.5" style={{ color: alert }}><span className="h-1.5 w-1.5 rounded-full" style={{ background: alert, animation: "jv-blink 1s ease-in-out infinite" }} /> SECTOR-7 ALERT</span>
+      </div>
+
+      {/* HUD windows */}
+      <div ref={panelWrapRef} className="pointer-events-none absolute inset-0 z-0">
+        {WINDOWS.map((win, i) => {
+          const c = win.err ? alert : accent;
+          return (
+            <div key={i} className="absolute overflow-hidden rounded-lg border backdrop-blur-sm" style={{ left: win.l, top: win.t, width: win.w, borderColor: win.err ? "rgba(255,59,48,0.4)" : "rgba(155,214,255,0.25)", background: win.err ? "rgba(255,59,48,0.05)" : "rgba(155,214,255,0.03)", opacity: win.err ? 0.6 : 0.22, animation: (win.err ? "jv-alert 1.6s ease-in-out infinite, " : "") + "jv-float " + win.dur + "s ease-in-out " + win.d + "s infinite" }}>
+              {/* title bar */}
+              <div className="flex items-center justify-between px-2.5 py-1" style={{ borderBottom: "1px solid " + (win.err ? "rgba(255,59,48,0.3)" : "rgba(155,214,255,0.2)") }}>
+                <span className="flex items-center gap-1">
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: c }} />
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: c, opacity: 0.5 }} />
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: c, opacity: 0.3 }} />
+                </span>
+                <span className="text-[8px] tracking-[0.25em]" style={{ color: c }}>{win.title}</span>
+              </div>
+              <div className="px-3 py-2 text-left">
+                {win.lines.map((ln, k) => (
+                  <div key={k} className={k === 0 ? "text-sm font-semibold" : "text-[10px]"} style={{ color: k === 0 ? "#eaf6ff" : c }}>{ln}</div>
+                ))}
+                <div className="mt-2 flex gap-0.5">
+                  {Array.from({ length: 12 }).map((_, b) => (
+                    <span key={b} className="h-3 w-1 rounded-sm" style={{ background: c, opacity: 0.2 + ((b + i) % 4) * 0.2 }} />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {/* AI EYE */}
+      <div ref={eyeRef} className="relative z-10 mb-12" style={{ width: 340, height: 340, transition: "filter .4s", filter: hot ? "brightness(1.45)" : "brightness(1)" }} onMouseEnter={() => setHot(true)} onMouseLeave={() => setHot(false)}>
+        {ring(360, 22, false, { border: "1px solid rgba(255,59,48,0.35)", animation: "jv-alert 2.4s ease-in-out infinite" })}
+        {ring(340, 26, false, { border: "1px solid rgba(155,214,255,0.4)", boxShadow: "0 0 40px rgba(155,214,255,0.18) inset" })}
+        {ring(300, 20, true, { border: "1px dashed rgba(155,214,255,0.5)" })}
+        {ring(250, 14, false, { border: "2px solid transparent", borderTopColor: accent, borderRightColor: "rgba(155,214,255,0.3)" })}
+        {ring(200, 30, true, { border: "1px solid rgba(255,255,255,0.12)" })}
+        {ring(250, 6, false, { background: "conic-gradient(from 0deg, " + accent + "66, transparent 42%)", maskImage: "radial-gradient(circle, transparent 55%, #000 56%)", WebkitMaskImage: "radial-gradient(circle, transparent 55%, #000 56%)" })}
+        {Array.from({ length: 12 }).map((_, i) => (
+          <span key={i} className="absolute h-1.5 w-1.5 rounded-full" style={{ left: "50%", top: "50%", background: i % 6 === 0 ? alert : accent, transform: "rotate(" + i * 30 + "deg) translateY(-158px)", transformOrigin: "0 0", marginLeft: -3, marginTop: -3, animation: "jv-blink " + (1.4 + (i % 5) * 0.3) + "s ease-in-out infinite" }} />
+        ))}
+        {/* arc-reactor core (blue-white) */}
+        <div className="absolute rounded-full" style={{ width: 120, height: 120, left: "50%", top: "50%", marginLeft: -60, marginTop: -60, background: "radial-gradient(circle, #ffffff 0%, " + accent + " 40%, rgba(155,214,255,0.15) 70%, transparent 72%)", boxShadow: "0 0 70px " + accent, animation: "jv-pulse 2.6s ease-in-out infinite" }} />
+        <div className="absolute rounded-full" style={{ width: 34, height: 34, left: "50%", top: "50%", marginLeft: -17, marginTop: -17, background: "#ffffff", boxShadow: "0 0 34px #fff" }} />
+      </div>
+
+      {/* Hero text */}
+      <div className="relative z-10">
+        <h1 className="text-6xl font-bold tracking-[0.15em] sm:text-8xl" style={{ textShadow: "0 0 40px " + accent + "aa", background: "linear-gradient(180deg,#ffffff, " + accent + ")", WebkitBackgroundClip: "text", backgroundClip: "text", color: "transparent" }}>{heading}</h1>
+        <p className="mt-4 text-sm uppercase tracking-[0.35em]" style={{ color: accent }}>{subheading}</p>
+        <p className="mx-auto mt-5 max-w-xl text-sm leading-relaxed text-white/60 sm:text-base">{description}</p>
+        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
+          <button className="rounded-md px-7 py-3 text-sm font-medium tracking-wide transition-all" style={{ color: "#050608", background: accent, boxShadow: "0 0 30px " + accent + "88" }}>{cta1}</button>
+          <button className="rounded-md border px-7 py-3 text-sm font-medium tracking-wide transition-all" style={{ borderColor: alert, color: alert, boxShadow: "0 0 20px " + alert + "33 inset" }}>{cta2}</button>
+        </div>
+      </div>
+    </section>
+  );
+}`;
+
+const jarvisDashboardComponent = `"use client";
+import { useEffect, useRef } from "react";
+
+interface JarvisDashboardProps {
+  title?: string;
+  subtitle?: string;
+  accent?: string;
+  bg?: string;
+}
+
+/** JARVIS interactive dashboard — continuously animated canvas gauges, a live
+ *  line graph and resource meters. */
+export default function JarvisDashboard({
+  title = "System Telemetry",
+  subtitle = "Real-time diagnostics across every subsystem.",
+  accent = "#22d3ee",
+  bg = "#050608",
+}: JarvisDashboardProps) {
+  const wrapRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const wrap = wrapRef.current;
+    const canvas = canvasRef.current;
+    if (!wrap || !canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let w = 0, h = 0;
+    const resize = () => {
+      const r = wrap.getBoundingClientRect();
+      w = canvas.width = Math.max(1, Math.round(r.width));
+      h = canvas.height = Math.max(1, Math.round(r.height));
+    };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(wrap);
+
+    const hist: number[] = Array.from({ length: 120 }, () => 0.5);
+    let raf = 0;
+    let t = 0;
+
+    const gauge = (cx: number, cy: number, rad: number, val: number, label: string) => {
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+      ctx.strokeStyle = "rgba(255,255,255,0.08)";
+      ctx.lineWidth = 6;
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx, cy, rad, -Math.PI / 2, -Math.PI / 2 + val * Math.PI * 2);
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.stroke();
+      ctx.fillStyle = "#eaf6ff";
+      ctx.textAlign = "center";
+      ctx.font = "600 " + Math.round(rad * 0.5) + "px Inter, sans-serif";
+      ctx.fillText(Math.round(val * 100) + "%", cx, cy + rad * 0.16);
+      ctx.fillStyle = "rgba(234,246,255,0.5)";
+      ctx.font = "500 11px Inter, sans-serif";
+      ctx.fillText(label, cx, cy + rad + 20);
+    };
+
+    const draw = () => {
+      raf = requestAnimationFrame(draw);
+      t += 0.016;
+      ctx.clearRect(0, 0, w, h);
+
+      const cpu = 0.5 + Math.sin(t * 0.9) * 0.25 + Math.sin(t * 3.1) * 0.08;
+      const mem = 0.55 + Math.sin(t * 0.5 + 1) * 0.2;
+      const net = 0.5 + Math.sin(t * 1.4 + 2) * 0.3;
+
+      const gy = h * 0.34;
+      const gr = Math.min(w / 9, 46);
+      gauge(w * 0.22, gy, gr, Math.max(0.02, Math.min(0.99, cpu)), "CPU");
+      gauge(w * 0.5, gy, gr, Math.max(0.02, Math.min(0.99, mem)), "MEMORY");
+      gauge(w * 0.78, gy, gr, Math.max(0.02, Math.min(0.99, net)), "NETWORK");
+
+      // live line graph
+      hist.push(0.5 + Math.sin(t * 2) * 0.28 + (Math.sin(t * 7) * 0.06));
+      hist.shift();
+      const gx0 = w * 0.08, gx1 = w * 0.92, gyBase = h * 0.82, gh = h * 0.28;
+      ctx.beginPath();
+      hist.forEach((v, i) => {
+        const x = gx0 + (i / (hist.length - 1)) * (gx1 - gx0);
+        const y = gyBase - v * gh;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.strokeStyle = accent;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.lineTo(gx1, gyBase);
+      ctx.lineTo(gx0, gyBase);
+      ctx.closePath();
+      const grd = ctx.createLinearGradient(0, gyBase - gh, 0, gyBase);
+      grd.addColorStop(0, "rgba(34,211,238,0.25)");
+      grd.addColorStop(1, "rgba(34,211,238,0)");
+      ctx.fillStyle = grd;
+      ctx.fill();
+    };
+    draw();
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); };
+  }, [accent]);
+
+  const alert = "#ff3b30";
+  const meters = [
+    { label: "POWER OUTPUT", v: 92, danger: false },
+    { label: "THREAT LEVEL", v: 68, danger: true },
+    { label: "CORE LOAD", v: 64, danger: false },
+    { label: "SIGNAL", v: 88, danger: false },
+  ];
+
+  return (
+    <section className="relative w-full overflow-hidden px-6 py-24" style={{ background: bg, color: "#eaf6ff" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-3 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>Interactive Dashboard</div>
+        <h2 className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl">{title}</h2>
+        <p className="mt-3 max-w-lg text-sm text-white/50">{subtitle}</p>
+
+        <div className="mt-10 grid gap-4 md:grid-cols-[2fr_1fr]">
+          <div ref={wrapRef} className="relative h-[360px] rounded-2xl border border-white/10 bg-white/[0.02] p-4 backdrop-blur-sm">
+            <canvas ref={canvasRef} className="h-full w-full" />
+          </div>
+          <div className="flex flex-col justify-center gap-5 rounded-2xl border border-white/10 bg-white/[0.02] p-6 backdrop-blur-sm">
+            {meters.map((m) => {
+              const c = m.danger ? alert : accent;
+              return (
+                <div key={m.label}>
+                  <div className="mb-2 flex justify-between text-[11px] tracking-widest text-white/50">
+                    <span>{m.label}</span>
+                    <span style={{ color: c }}>{m.v}%</span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+                    <div className="h-full rounded-full" style={{ width: m.v + "%", background: c, boxShadow: "0 0 12px " + c }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}`;
+
+const jarvisFooterComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+interface JarvisFooterProps {
+  logs?: string[];
+  accent?: string;
+  alert?: string;
+  bg?: string;
+}
+
+const STATUS = [
+  ["SYSTEM STATUS", "ONLINE", false],
+  ["AI CORE", "ACTIVE", false],
+  ["NETWORK", "CONNECTED", false],
+  ["POWER", "100%", false],
+  ["THREAT LEVEL", "ELEVATED", true],
+  ["SECURITY LEVEL", "MAXIMUM", false],
+] as const;
+
+const isErr = (l: string) => /warn|error|alert|lost|overload|fail/i.test(l);
+
+/** JARVIS footer — a command console with a typewriter log stream + status grid. */
+export default function JarvisFooter({
+  logs = [
+    "> initializing neural lattice ...",
+    "> calibrating optical sensors ... OK",
+    "> WARNING: reactor flux 87% — recalibrating",
+    "> handshake with satellite uplink ... OK",
+    "> ALERT: sector-7 anomaly detected",
+    "> all subsystems operational",
+  ],
+  accent = "#9bd6ff",
+  alert = "#ff3b30",
+  bg = "#050608",
+}: JarvisFooterProps) {
+  const [lines, setLines] = useState<string[]>([]);
+  const [typed, setTyped] = useState("");
+  const idxRef = useRef(0);
+  const charRef = useRef(0);
+
+  useEffect(() => {
+    setLines([]);
+    setTyped("");
+    idxRef.current = 0;
+    charRef.current = 0;
+    let raf = 0;
+    let last = 0;
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 45) return;
+      last = now;
+      const li = idxRef.current;
+      if (li >= logs.length) {
+        // hold, then restart
+        if (now % 4000 < 45) { setLines([]); setTyped(""); idxRef.current = 0; charRef.current = 0; }
+        return;
+      }
+      const full = logs[li];
+      charRef.current++;
+      if (charRef.current <= full.length) {
+        setTyped(full.slice(0, charRef.current));
+      } else {
+        setLines((prev) => [...prev, full]);
+        setTyped("");
+        idxRef.current++;
+        charRef.current = 0;
+      }
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [logs]);
+
+  return (
+    <footer className="relative w-full overflow-hidden px-6 py-16" style={{ background: bg, color: "#eaf6ff" }}>
+      <div className="mx-auto max-w-6xl">
+        <div className="grid gap-6 md:grid-cols-2">
+          {/* console */}
+          <div className="rounded-2xl border border-white/10 bg-black/40 p-5 font-mono text-[13px] leading-relaxed backdrop-blur-sm">
+            <div className="mb-3 flex items-center gap-2 text-[11px] tracking-widest text-white/40">
+              <span className="h-2 w-2 rounded-full" style={{ background: accent, boxShadow: "0 0 10px " + accent }} />
+              COMMAND CONSOLE
+            </div>
+            {lines.map((l, i) => (
+              <div key={i} style={{ color: isErr(l) ? alert : accent }}>{l}</div>
+            ))}
+            {typed && (
+              <div style={{ color: isErr(typed) ? alert : accent }}>
+                {typed}
+                <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse align-middle" style={{ background: isErr(typed) ? alert : accent }} />
+              </div>
+            )}
+          </div>
+
+          {/* status grid */}
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {STATUS.map(([k, v, danger]) => {
+              const c = danger ? alert : accent;
+              return (
+                <div key={k} className="flex items-center justify-between rounded-xl border px-4 py-3 backdrop-blur-sm" style={{ borderColor: danger ? "rgba(255,59,48,0.3)" : "rgba(255,255,255,0.1)", background: danger ? "rgba(255,59,48,0.05)" : "rgba(255,255,255,0.02)" }}>
+                  <span className="text-[11px] tracking-widest text-white/50">{k}</span>
+                  <span className="flex items-center gap-2 text-sm font-medium" style={{ color: c }}>
+                    <span className="h-1.5 w-1.5 rounded-full" style={{ background: c, boxShadow: "0 0 8px " + c }} />
+                    {v}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+        <div className="mt-8 text-center text-[11px] tracking-[0.3em] text-white/30">JARVIS · ADVANCED INTELLIGENCE INTERFACE</div>
+      </div>
+    </footer>
+  );
+}`;
+
+
+
+
+
+
+const waterfallSceneComponent = `import { useEffect, useRef } from "react";
+import * as THREE from "three";
+
+// ── shared FBM noise (falling-water curtain foam) ──────────────────────────────
+const NOISE = \`
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.02; a*=0.5; } return v; }\`;
+
+// ── pool water — Gerstner (reused from the project's water lib) ─────────────────
+const WATER_VERT = \`
+uniform float uTime; uniform float uWaves; uniform vec2 uWind;
+varying vec3 vW; varying vec3 vN;
+vec3 gerstner(vec4 w, vec3 p, inout vec3 tang, inout vec3 binorm){
+  float k = 6.28318530718 / w.w; float c = sqrt(9.8 / k); vec2 d = normalize(w.xy);
+  float f = k * (dot(d, p.xz) - c * uTime); float a = w.z / k; float s = sin(f), co = cos(f);
+  tang += vec3(-d.x*d.x*(w.z*s), d.x*(w.z*co), -d.x*d.y*(w.z*s));
+  binorm += vec3(-d.x*d.y*(w.z*s), d.y*(w.z*co), -d.y*d.y*(w.z*s));
+  return vec3(d.x*(a*co), a*s, d.y*(a*co));
+}
+void main(){
+  vec3 p = position; vec3 tang = vec3(1.0,0.0,0.0), binorm = vec3(0.0,0.0,1.0); vec3 disp = vec3(0.0);
+  vec2 w = normalize(uWind + vec2(0.001)); float amp = uWaves;
+  disp += gerstner(vec4(w,               0.10*amp, 22.0), p, tang, binorm);
+  disp += gerstner(vec4(w.yx*vec2(1,-1), 0.08*amp, 12.0), p, tang, binorm);
+  disp += gerstner(vec4(vec2(0.7,0.4),   0.05*amp,  6.0), p, tang, binorm);
+  vec3 np = p + disp;
+  vN = normalize(cross(binorm, tang));
+  vec4 wp = modelMatrix * vec4(np, 1.0); vW = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp;
+}\`;
+
+const WATER_FRAG = \`
+precision highp float;
+\${NOISE}
+uniform float uTime; uniform vec3 uSunPos; uniform vec3 uSunColor; uniform vec3 uDeep; uniform vec3 uShallow; uniform vec3 uSky; uniform vec3 uImpact;
+uniform float uFlash; uniform vec3 uFlashColor;
+varying vec3 vW; varying vec3 vN;
+void main(){
+  vec3 N = normalize(vN);
+  vec3 V = normalize(cameraPosition - vW);
+  vec3 L = normalize(uSunPos - vW);
+  float fres = pow(1.0 - max(dot(N,V),0.0), 5.0);
+  vec3 R = reflect(-V, N);
+  float sd = max(dot(R, L), 0.0);
+  float glint = pow(sd, 800.0) * 10.0 + pow(sd, 60.0) * 1.4;
+  float caust = fbm(vW.xz * 0.5 + uTime * 0.4);
+  caust = pow(caust, 3.0) * 0.5;
+  vec3 c = mix(uDeep, uShallow, clamp(fres*1.4 + caust, 0.0, 1.0));
+  c += uSky * fres * 0.5;
+  c += uSunColor * glint;
+  c += uSunColor * caust * 0.4;
+  float dImp = distance(vW.xz, uImpact.xz);
+  float foam = smoothstep(9.0, 2.0, dImp) * (0.5 + 0.5*fbm(vW.xz*1.2 + uTime*1.5));
+  c = mix(c, vec3(0.95,0.98,1.0), clamp(foam,0.0,0.8));
+  c += uFlashColor * uFlash * (0.3 + fres*0.8);
+  gl_FragColor = vec4(c, 1.0);
+}\`;
+
+// ── falling water curtain (flows top → bottom) ─────────────────────────────────
+const FALL_VERT = \`
+uniform float uTime; varying vec2 vUv; varying vec3 vW;
+void main(){ vUv = uv; vec3 p = position;
+  p.x += sin(p.y*0.5 + uTime*2.0)*0.10*(1.0-uv.y);
+  vec4 wp = modelMatrix * vec4(p,1.0); vW = wp.xyz;
+  gl_Position = projectionMatrix * viewMatrix * wp; }\`;
+const FALL_FRAG = \`
+precision highp float;
+\${NOISE}
+uniform float uTime; uniform vec3 uWater; uniform float uFlow;
+varying vec2 vUv; varying vec3 vW;
+void main(){
+  float y = vUv.y;                                   // 0 = bottom (impact), 1 = top (lip)
+  // streaks scroll DOWN the sheet
+  float streak  = fbm(vec2(vUv.x*14.0, vUv.y*7.0 + uTime*uFlow));
+  float streak2 = fbm(vec2(vUv.x*30.0, vUv.y*12.0 + uTime*uFlow*1.7));
+  float foam = smoothstep(0.35,0.9, streak*0.6+streak2*0.4);
+  vec3 col = mix(uWater, vec3(1.0), foam*0.9);
+  col = mix(col, vec3(1.0), smoothstep(0.14,0.0,y)*0.95);   // heavy foam at the base impact
+  col += vec3(1.0)*smoothstep(0.97,1.0,y)*0.4;              // bright lip at the top
+  float edge = smoothstep(0.0,0.10,vUv.x)*smoothstep(1.0,0.90,vUv.x);
+  float alpha = (0.6 + foam*0.4) * edge;
+  gl_FragColor = vec4(col, alpha);
+}\`;
+
+const SKY_VERT = \`varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }\`;
+const SKY_FRAG = \`precision highp float; uniform vec3 uTop; uniform vec3 uHor; uniform vec3 uSunColor; uniform vec3 uSunDir; uniform float uSunVis; uniform float uFlash; uniform vec3 uFlashColor;
+varying vec3 vDir;
+void main(){ vec3 d = normalize(vDir); float h = clamp(d.y*0.5+0.5,0.0,1.0);
+  vec3 c = mix(uHor, uTop, pow(h,0.75));
+  float sd = max(dot(d, normalize(uSunDir)),0.0);
+  c += uSunColor * pow(sd, 220.0) * 3.0 * uSunVis;
+  c += uSunColor * pow(sd, 8.0) * 0.35 * uSunVis;
+  c += uFlashColor * uFlash * 0.5;
+  gl_FragColor = vec4(c,1.0); }\`;
+
+const SPRAY_VERT = \`uniform float uSize; attribute float aLife; varying float vLife;
+void main(){ vLife = aLife; vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uSize * (0.4+aLife) * (300.0/max(-mv.z,1.0)); }\`;
+const SPRAY_FRAG = \`precision highp float; uniform vec3 uColor; varying float vLife;
+void main(){ vec2 c = gl_PointCoord-0.5; float d=length(c); if(d>0.5) discard;
+  gl_FragColor = vec4(uColor, smoothstep(0.5,0.0,d)*vLife); }\`;
+
+// ── rain (reused technique from PondReflect) ──────────────────────────────────
+const RAIN_VERT = \`
+uniform float uTime; uniform float uFall; uniform float uTop; uniform vec2 uWind;
+attribute float aSeed;
+void main(){ vec3 p = position; float span = uTop * 2.0;
+  float fall = mod(uTime * uFall + aSeed * span, span);
+  p.y = uTop - fall;
+  p.x += uWind.x * (uTop - p.y) * 0.02; p.z += uWind.y * (uTop - p.y) * 0.02;
+  vec4 mv = modelViewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * mv;
+  gl_PointSize = 2.4 * (300.0 / max(-mv.z, 1.0)); }\`;
+const RAIN_FRAG = \`precision highp float; uniform float uFlash; uniform vec3 uColor; uniform float uOpacity;
+void main(){ vec2 c = gl_PointCoord - 0.5; float d = length(vec2(c.x*3.0, c.y*0.5)); if(d>0.5) discard;
+  gl_FragColor = vec4(uColor + uFlash*0.6, (uOpacity + uFlash*0.5) * smoothstep(0.5,0.0,d)); }\`;
+
+type Weather = "sunny" | "cloudy" | "rain" | "storm";
+const WCFG: Record<Weather, { top: string; hor: string; sun: number; sunVis: number; rain: number; fog: number; hemi: number; thunder: boolean; exposure: number }> = {
+  sunny: { top: "#8fb8d6", hor: "#dfeaf2", sun: 2.6, sunVis: 1, rain: 0, fog: 0.010, hemi: 0.95, thunder: false, exposure: 1.05 },
+  cloudy: { top: "#9aa9b6", hor: "#c6d0d8", sun: 1.0, sunVis: 0.25, rain: 0, fog: 0.016, hemi: 0.75, thunder: false, exposure: 0.98 },
+  rain: { top: "#6b7883", hor: "#8b96a0", sun: 0.6, sunVis: 0.1, rain: 1, fog: 0.022, hemi: 0.6, thunder: false, exposure: 0.92 },
+  storm: { top: "#262b33", hor: "#363c44", sun: 0.35, sunVis: 0, rain: 1.7, fog: 0.03, hemi: 0.42, thunder: true, exposure: 0.9 },
+};
+
+interface WaterfallSceneProps {
+  eyebrow?: string; title?: string; subtitle?: string;
+  weather?: Weather;
+  flow?: number; spray?: number; mist?: number; fireflies?: number; waves?: number;
+  sunX?: number; sunY?: number; sunColor?: string; waterColor?: string; exposure?: number;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+
+/** Cinematic waterfall (WebGL): a top→bottom foam curtain crashing on scattered
+ *  wet rocks below a craggy rock mountain, a Gerstner-wave pool (reused water lib)
+ *  glinting the sun, spray/mist, optional fireflies, and switchable weather
+ *  (sunny / cloudy / rain / thunderstorm with lightning). */
+export default function WaterfallScene({
+  eyebrow = "Wild Places",
+  title = "Where the river falls.",
+  subtitle = "Water tips over the cliff, shatters white on the rocks, and settles into a pool that catches the light.",
+  weather = "sunny",
+  flow = 1, spray = 1, mist = 1, fireflies = 0, waves = 1,
+  sunX = 78, sunY = 30, sunColor = "#fff4d6", waterColor = "#22506b", exposure = 1.05,
+  accent = "#bfe6ff", bg = "#8fb8d6", fg = "#ffffff",
+}: WaterfallSceneProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const params = useRef<any>({});
+  params.current = { weather, flow, spray, mist, fireflies, waves, sunX, sunY, sunColor, waterColor, exposure, bg };
+
+  useEffect(() => {
+    const canvas = ref.current;
+    if (!canvas) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+    const scene = new THREE.Scene();
+    scene.background = col(bg);
+    scene.fog = new THREE.FogExp2(col(bg), 0.012);
+    const camera = new THREE.PerspectiveCamera(52, 1, 0.1, 2000);
+    camera.position.set(0, 10, 26);
+
+    const IMPACT = new THREE.Vector3(0, 0.6, -9);
+    const flashCol = col("#e8f0ff");
+
+    const sunDir = new THREE.Vector3(), sunPos = new THREE.Vector3();
+    const setSun = () => {
+      const P = params.current;
+      const az = THREE.MathUtils.degToRad((P.sunX / 100 - 0.5) * 150);
+      const el = THREE.MathUtils.degToRad(THREE.MathUtils.lerp(60, 8, P.sunY / 100));
+      sunDir.set(Math.cos(el) * Math.sin(az), Math.sin(el), -Math.cos(el) * Math.cos(az)).normalize();
+      sunPos.copy(sunDir).multiplyScalar(400);
+    };
+    setSun();
+
+    // sky dome
+    const skyMat = new THREE.ShaderMaterial({ vertexShader: SKY_VERT, fragmentShader: SKY_FRAG, side: THREE.BackSide, depthWrite: false, uniforms: { uTop: { value: col(bg) }, uHor: { value: col("#dfeaf2") }, uSunColor: { value: col(sunColor) }, uSunDir: { value: sunDir }, uSunVis: { value: 1 }, uFlash: { value: 0 }, uFlashColor: { value: flashCol } } });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(900, 32, 16), skyMat));
+
+    // lights
+    const hemi = new THREE.HemisphereLight(0xdfeefc, 0x2a3a30, 0.95);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(col(sunColor), 2.6);
+    sun.position.copy(sunPos); sun.castShadow = true;
+    sun.shadow.mapSize.set(1024, 1024); sun.shadow.camera.near = 1; sun.shadow.camera.far = 240;
+    const sc = sun.shadow.camera as THREE.OrthographicCamera; sc.left = -50; sc.right = 50; sc.top = 50; sc.bottom = -50;
+    scene.add(sun);
+    const flashLight = new THREE.PointLight(flashCol, 0, 400); flashLight.position.set(0, 60, 20); scene.add(flashLight);
+
+    // sun disc + halo
+    const sunMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 24, 24), new THREE.MeshBasicMaterial({ color: col(sunColor) }));
+    scene.add(sunMesh);
+    const hc = document.createElement("canvas"); hc.width = hc.height = 128; const hg = hc.getContext("2d")!;
+    const grd = hg.createRadialGradient(64, 64, 0, 64, 64, 64); grd.addColorStop(0, "rgba(255,255,255,0.95)"); grd.addColorStop(0.3, "rgba(255,244,214,0.5)"); grd.addColorStop(1, "rgba(255,244,214,0)");
+    hg.fillStyle = grd; hg.fillRect(0, 0, 128, 128);
+    const haloTex = new THREE.CanvasTexture(hc);
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: col(sunColor), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    scene.add(halo);
+    const rays: THREE.Sprite[] = [];
+    for (let i = 0; i < 3; i++) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex, color: col(sunColor), transparent: true, opacity: 0.12, blending: THREE.AdditiveBlending, depthWrite: false })); rays.push(s); scene.add(s); }
+
+    // ── procedural rock roughness bump texture (referenced from FireWallScene) ──
+    const bc = document.createElement("canvas"); bc.width = bc.height = 256; const bx = bc.getContext("2d")!;
+    const img = bx.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) { const v = 90 + Math.floor(Math.random() * 130); img.data[i] = img.data[i + 1] = img.data[i + 2] = v; img.data[i + 3] = 255; }
+    bx.putImageData(img, 0, 0);
+    // a few darker crevice streaks
+    bx.strokeStyle = "rgba(30,30,30,0.6)"; bx.lineWidth = 2;
+    for (let i = 0; i < 40; i++) { bx.beginPath(); bx.moveTo(Math.random() * 256, Math.random() * 256); bx.lineTo(Math.random() * 256, Math.random() * 256); bx.stroke(); }
+    const rockBump = new THREE.CanvasTexture(bc); rockBump.wrapS = rockBump.wrapT = THREE.RepeatWrapping; rockBump.repeat.set(3, 3);
+
+    // displaced-icosahedron rock with rough bump-mapped wet material
+    const mkRock = (r: number, detail: number, wet: number, moss: number, craggy: number, bumpScale = 0.5) => {
+      const g = new THREE.IcosahedronGeometry(r, detail);
+      const pos = g.attributes.position as THREE.BufferAttribute; const v = new THREE.Vector3();
+      for (let i = 0; i < pos.count; i++) {
+        v.fromBufferAttribute(pos, i);
+        const n = Math.sin(v.x * 2.1) * Math.cos(v.y * 1.7) * Math.sin(v.z * 1.9);
+        const bump = (0.18 * n + 0.12 * Math.sin(v.x * 5.0 + v.z * 4.0) + 0.08 * Math.sin(v.y * 9.0)) * craggy;
+        v.multiplyScalar(1 + bump); pos.setXYZ(i, v.x, v.y, v.z);
+      }
+      g.computeVertexNormals();
+      const m = new THREE.MeshStandardMaterial({ color: col("#4b4742").lerp(col("#3a5236"), moss), roughness: 0.98 - wet * 0.45, metalness: 0.0, bumpMap: rockBump, bumpScale, envMapIntensity: 0.5 });
+      const mesh = new THREE.Mesh(g, m); mesh.castShadow = true; mesh.receiveShadow = true; return mesh;
+    };
+
+    // ── tall rock walls flanking the waterfall left & right (same height as the falls) ──
+    // the falls span y≈0→26 at z=-10; these columns rise the full height on each side.
+    const sideRocks = new THREE.Group();
+    const buildColumn = (side: number) => {
+      const baseX = side * 9;
+      [3, 8, 13, 18, 23].forEach((y) => {
+        const r = 3.4 + Math.random() * 1.3;
+        const rk = mkRock(r, 3, 0.5, 0.25, 0.95, 0.5);
+        // set BEHIND the water sheet (z=-10) so the falls stay unobstructed in front
+        rk.position.set(baseX + (Math.random() - 0.5) * 1.4, y, -13 - Math.random() * 1.8);
+        rk.scale.set(1.1, 1.35, 1.0);
+        rk.rotation.set(Math.random(), Math.random(), Math.random());
+        sideRocks.add(rk);
+      });
+    };
+    buildColumn(-1); buildColumn(1);
+    scene.add(sideRocks);
+
+    // ── rocks: a splash cluster at the base + a few lining the little stream ──
+    const rockGroup = new THREE.Group();
+    for (let i = 0; i < 5; i++) { const rk = mkRock(1.1 + Math.random() * 1.4, 3, 0.9, 0.35, 1); rk.position.set(IMPACT.x + (Math.random() - 0.5) * 5, -0.2 + Math.random() * 0.7, IMPACT.z + (Math.random() - 0.5) * 2.5); rk.rotation.set(Math.random(), Math.random(), Math.random()); rockGroup.add(rk); }
+    // banks of the stream path (random positions ALONG the path only)
+    for (let i = 0; i < 10; i++) {
+      const rk = mkRock(0.8 + Math.random() * 1.6, 3, 0.55, 0.3, 1);
+      const z = -7 + Math.random() * 30, side = i % 2 ? 1 : -1;
+      rk.position.set(side * (7.5 + Math.random() * 2), -0.3 + Math.random() * 0.6, z);
+      rk.rotation.set(Math.random(), Math.random(), Math.random()); rockGroup.add(rk);
+    }
+    scene.add(rockGroup);
+
+    // ── falling water curtain: top of the mountain ledge → the stream ──
+    const fallMat = new THREE.ShaderMaterial({ vertexShader: FALL_VERT, fragmentShader: FALL_FRAG, transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uTime: { value: 0 }, uWater: { value: col(waterColor) }, uFlow: { value: flow } } });
+    const fallGeo = new THREE.PlaneGeometry(13, 26, 16, 44);
+    const fall = new THREE.Mesh(fallGeo, fallMat); fall.position.set(0, 13, -10); scene.add(fall);
+    const fall2 = new THREE.Mesh(new THREE.PlaneGeometry(9, 26, 12, 44), fallMat); fall2.position.set(0, 13, -9.6); fall2.scale.x = 0.7; scene.add(fall2);
+
+    // ── small stream flowing from the fall base toward the viewer (reused water lib) ──
+    const poolGeo = new THREE.PlaneGeometry(14, 46, 40, 150); poolGeo.rotateX(-Math.PI / 2);
+    const poolMat = new THREE.ShaderMaterial({ vertexShader: WATER_VERT, fragmentShader: WATER_FRAG, uniforms: {
+      uTime: { value: 0 }, uWaves: { value: waves }, uWind: { value: new THREE.Vector2(0.1, 1.0) },
+      uSunPos: { value: sunPos }, uSunColor: { value: col(sunColor) }, uDeep: { value: col(waterColor) }, uShallow: { value: col(waterColor).lerp(col("#bfe6ff"), 0.5) }, uSky: { value: col(bg) }, uImpact: { value: IMPACT }, uFlash: { value: 0 }, uFlashColor: { value: flashCol },
+    } });
+    const pool = new THREE.Mesh(poolGeo, poolMat); pool.position.set(0, -0.3, 6); scene.add(pool);
+
+    // ── spray / splash ──
+    const SPRAY = 1200;
+    const sg = new THREE.BufferGeometry();
+    const sp = new Float32Array(SPRAY * 3), sl = new Float32Array(SPRAY), sv = new Float32Array(SPRAY * 3);
+    const spawnSpray = (i: number) => {
+      sp[i * 3] = IMPACT.x + (Math.random() - 0.5) * 11; sp[i * 3 + 1] = IMPACT.y + Math.random() * 0.5; sp[i * 3 + 2] = IMPACT.z + (Math.random() - 0.5) * 3;
+      sv[i * 3] = (Math.random() - 0.5) * 9; sv[i * 3 + 1] = 4 + Math.random() * 9; sv[i * 3 + 2] = (Math.random() - 0.5) * 6 + 2;
+      sl[i] = 0.5 + Math.random() * 0.8;
+    };
+    for (let i = 0; i < SPRAY; i++) { spawnSpray(i); sp[i * 3 + 1] = Math.random() * 8; }
+    sg.setAttribute("position", new THREE.BufferAttribute(sp, 3)); sg.setAttribute("aLife", new THREE.BufferAttribute(sl, 1));
+    const sprayMat = new THREE.ShaderMaterial({ vertexShader: SPRAY_VERT, fragmentShader: SPRAY_FRAG, transparent: true, depthWrite: false, uniforms: { uSize: { value: 7 }, uColor: { value: col("#eaf6ff") } } });
+    const sprayPts = new THREE.Points(sg, sprayMat); sprayPts.frustumCulled = false; scene.add(sprayPts);
+
+    // ── mist ──
+    const MIST = 260;
+    const mg = new THREE.BufferGeometry();
+    const mp = new Float32Array(MIST * 3), mlife = new Float32Array(MIST);
+    const spawnMist = (i: number) => { mp[i * 3] = IMPACT.x + (Math.random() - 0.5) * 12; mp[i * 3 + 1] = IMPACT.y + Math.random() * 3; mp[i * 3 + 2] = IMPACT.z + (Math.random() - 0.5) * 6; mlife[i] = Math.random(); };
+    for (let i = 0; i < MIST; i++) spawnMist(i);
+    mg.setAttribute("position", new THREE.BufferAttribute(mp, 3)); mg.setAttribute("aLife", new THREE.BufferAttribute(mlife, 1));
+    const mistMat = new THREE.PointsMaterial({ map: haloTex, color: col("#eef6ff"), size: 9, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending });
+    const mistPts = new THREE.Points(mg, mistMat); mistPts.frustumCulled = false; scene.add(mistPts);
+
+    // ── rain (built once, driven by weather) ──
+    const RAIN = 2600;
+    const rg = new THREE.BufferGeometry();
+    const rpos = new Float32Array(RAIN * 3), rseed = new Float32Array(RAIN);
+    for (let i = 0; i < RAIN; i++) { rpos[i * 3] = (Math.random() - 0.5) * 120; rpos[i * 3 + 1] = Math.random() * 80; rpos[i * 3 + 2] = (Math.random() - 0.5) * 120 + 10; rseed[i] = Math.random(); }
+    rg.setAttribute("position", new THREE.BufferAttribute(rpos, 3)); rg.setAttribute("aSeed", new THREE.BufferAttribute(rseed, 1));
+    const rainMat = new THREE.ShaderMaterial({ vertexShader: RAIN_VERT, fragmentShader: RAIN_FRAG, transparent: true, depthWrite: false, uniforms: { uTime: { value: 0 }, uFall: { value: 90 }, uTop: { value: 80 }, uWind: { value: new THREE.Vector2(0.5, 0.3) }, uFlash: { value: 0 }, uColor: { value: new THREE.Color(0.7, 0.76, 0.85) }, uOpacity: { value: 0.28 } } });
+    const rainPts = new THREE.Points(rg, rainMat); rainPts.frustumCulled = false; scene.add(rainPts);
+
+    // ── fireflies (jugnu) — small, off by default ──
+    const FF = 160;
+    const fg = new THREE.BufferGeometry();
+    const fp = new Float32Array(FF * 3), fseed = new Float32Array(FF), ffl = new Float32Array(FF);
+    for (let i = 0; i < FF; i++) { fp[i * 3] = (Math.random() - 0.5) * 40; fp[i * 3 + 1] = 0.5 + Math.random() * 10; fp[i * 3 + 2] = (Math.random() - 0.5) * 24 + 2; fseed[i] = Math.random() * 6.28; }
+    fg.setAttribute("position", new THREE.BufferAttribute(fp, 3)); fg.setAttribute("aLife", new THREE.BufferAttribute(ffl, 1));
+    const ffMat = new THREE.ShaderMaterial({ vertexShader: SPRAY_VERT, fragmentShader: SPRAY_FRAG, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, uniforms: { uSize: { value: 2.4 }, uColor: { value: col("#eaff9a") } } });
+    const ffPts = new THREE.Points(fg, ffMat); ffPts.frustumCulled = false; scene.add(ffPts);
+    const ffLife = fg.attributes.aLife as THREE.BufferAttribute;
+
+    // ── grass billboards ──
+    const gc = document.createElement("canvas"); gc.width = 64; gc.height = 64; const gx2 = gc.getContext("2d")!;
+    for (let i = 0; i < 18; i++) { gx2.strokeStyle = "rgba(" + (60 + Math.random() * 40) + "," + (120 + Math.random() * 90) + ",60,0.9)"; gx2.lineWidth = 1.5; gx2.beginPath(); const bx2 = 8 + Math.random() * 48; gx2.moveTo(bx2, 64); gx2.quadraticCurveTo(bx2 + (Math.random() - 0.5) * 20, 30, bx2 + (Math.random() - 0.5) * 30, 4); gx2.stroke(); }
+    const grassTex = new THREE.CanvasTexture(gc);
+    const grass = new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshBasicMaterial({ map: grassTex, transparent: true, alphaTest: 0.3, side: THREE.DoubleSide, depthWrite: false }), 120);
+    const dm = new THREE.Object3D();
+    for (let i = 0; i < 120; i++) { const side = i % 2 ? 1 : -1; const z = -8 + Math.random() * 34; dm.position.set(side * (7.5 + Math.random() * 6), 0.4, z); dm.rotation.y = Math.random() * Math.PI; dm.scale.setScalar(0.6 + Math.random() * 0.9); dm.updateMatrix(); grass.setMatrixAt(i, dm.matrix); }
+    scene.add(grass);
+
+    const resize = () => { const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+    resize();
+    const ro = new ResizeObserver(resize);
+    ro.observe(canvas);
+
+    const clock = new THREE.Clock();
+    let raf = 0;
+    let flash = 0, sinceStrike = 0, nextStrike = 3;
+    const sky = new THREE.Color();
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      const wc = WCFG[(P.weather as Weather)] || WCFG.sunny;
+      renderer.toneMappingExposure = P.exposure * wc.exposure;
+      setSun();
+
+      // lightning (storm only)
+      if (wc.thunder) {
+        sinceStrike += dt;
+        if (sinceStrike >= nextStrike) { flash = 0.7 + Math.random() * 0.3; sinceStrike = 0; nextStrike = 1.6 + Math.random() * 3.5; }
+      }
+      flash = Math.max(0, flash - dt * 2.6);
+      flashLight.intensity = flash * 6;
+
+      // sky / weather blend
+      sky.copy(col(P.weather === "sunny" ? P.bg : wc.top)).lerp(flashCol, flash * 0.5);
+      (scene.background as THREE.Color).copy(sky); (scene.fog as THREE.FogExp2).color.copy(sky); (scene.fog as THREE.FogExp2).density = wc.fog;
+      skyMat.uniforms.uTop.value.copy(sky); skyMat.uniforms.uHor.value.set(wc.hor); skyMat.uniforms.uSunColor.value.set(P.sunColor); skyMat.uniforms.uSunVis.value = wc.sunVis; skyMat.uniforms.uFlash.value = flash;
+      hemi.intensity = wc.hemi + flash * 0.8;
+      sun.intensity = wc.sun; sun.position.copy(sunPos); sun.color.set(P.sunColor);
+
+      const sv2 = wc.sunVis;
+      sunMesh.visible = halo.visible = sv2 > 0.05;
+      rays.forEach((s) => (s.visible = sv2 > 0.05));
+      sunMesh.position.copy(sunPos); sunMesh.scale.setScalar(14); (sunMesh.material as THREE.MeshBasicMaterial).color.set(P.sunColor);
+      halo.position.copy(sunPos); halo.scale.setScalar(120); (halo.material as THREE.SpriteMaterial).color.set(P.sunColor); (halo.material as THREE.SpriteMaterial).opacity = sv2;
+      rays.forEach((s, i) => { s.position.copy(sunPos).multiplyScalar(0.5 + i * 0.12); s.scale.setScalar(200 + i * 90); (s.material as THREE.SpriteMaterial).opacity = (0.05 + 0.05 * P.mist) * sv2; });
+
+      fallMat.uniforms.uTime.value = t; fallMat.uniforms.uFlow.value = P.flow; fallMat.uniforms.uWater.value.set(P.waterColor);
+      poolMat.uniforms.uTime.value = t; poolMat.uniforms.uWaves.value = P.waves; poolMat.uniforms.uSunColor.value.set(P.sunColor); poolMat.uniforms.uDeep.value.set(P.waterColor); poolMat.uniforms.uSky.value.copy(sky); poolMat.uniforms.uFlash.value = flash;
+
+      // rain
+      const rainOn = wc.rain > 0;
+      rainPts.visible = rainOn;
+      if (rainOn) { rainMat.uniforms.uTime.value = t; rainMat.uniforms.uFlash.value = flash; rainMat.uniforms.uOpacity.value = 0.18 * wc.rain; rainMat.uniforms.uFall.value = 90 * wc.rain; }
+
+      // spray
+      const nSpray = Math.round(SPRAY * Math.min(1, P.spray));
+      for (let i = 0; i < SPRAY; i++) {
+        if (i >= nSpray) { sl[i] = 0; continue; }
+        sv[i * 3 + 1] -= 15 * dt;
+        sp[i * 3] += sv[i * 3] * dt; sp[i * 3 + 1] += sv[i * 3 + 1] * dt; sp[i * 3 + 2] += sv[i * 3 + 2] * dt;
+        sl[i] -= dt * 0.5;
+        if (sl[i] <= 0 || sp[i * 3 + 1] < -0.6) spawnSpray(i);
+      }
+      sg.attributes.position.needsUpdate = true; sg.attributes.aLife.needsUpdate = true;
+
+      // mist
+      for (let i = 0; i < MIST; i++) { mp[i * 3 + 1] += (0.4 + mlife[i] * 0.6) * dt; mp[i * 3] += Math.sin(t * 0.5 + i) * dt * 0.2; mlife[i] += dt * 0.15; if (mp[i * 3 + 1] > IMPACT.y + 10) spawnMist(i); }
+      mg.attributes.position.needsUpdate = true; (mistPts.material as THREE.PointsMaterial).opacity = (0.06 + 0.14 * P.mist);
+
+      // fireflies
+      const nFF = Math.round(Math.min(FF, P.fireflies));
+      ffPts.visible = nFF > 0;
+      for (let i = 0; i < FF; i++) {
+        if (i >= nFF) { (ffLife.array as Float32Array)[i] = 0; continue; }
+        fp[i * 3] += Math.sin(t * 0.6 + fseed[i]) * dt * 0.6;
+        fp[i * 3 + 1] += Math.cos(t * 0.5 + fseed[i] * 1.7) * dt * 0.5;
+        fp[i * 3 + 2] += Math.sin(t * 0.4 + fseed[i] * 2.3) * dt * 0.5;
+        (ffLife.array as Float32Array)[i] = 0.3 + 0.7 * Math.abs(Math.sin(t * 1.6 + fseed[i] * 3.0));
+      }
+      fg.attributes.position.needsUpdate = true; ffLife.needsUpdate = true;
+
+      // gentle front-on view of the falls
+      camera.position.x = Math.sin(t * 0.08) * 1.6;
+      camera.position.y = 10 + Math.sin(t * 0.22) * 0.5;
+      camera.lookAt(0, 11, -10);
+      renderer.render(scene, camera);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); poolGeo.dispose(); poolMat.dispose(); fallGeo.dispose(); fallMat.dispose(); sg.dispose(); sprayMat.dispose(); mg.dispose(); rg.dispose(); rainMat.dispose(); fg.dispose(); ffMat.dispose(); rockBump.dispose(); renderer.dispose(); };
+  }, []);
+
+  return (
+    <section className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+      <div className="relative z-10 mx-auto max-w-2xl px-6 text-center" style={{ marginBottom: "26vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.3em]" style={{ color: accent }}>{eyebrow}</div>
+        <h2 className="font-semibold leading-[1.06] tracking-tight" style={{ fontSize: "clamp(2.25rem, 6vw, 4.5rem)", textShadow: \`0 0 40px \${accent}66\` }}>{title}</h2>
+        <p className="mx-auto mt-5 max-w-lg leading-relaxed" style={{ color: \`\${fg}cc\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}`;
+
+
+const signInFlowComponent = `"use client";
+import React, { useState, useMemo, useRef, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import * as THREE from "three";
+
+type Uniforms = { [key: string]: { value: number[] | number[][] | number; type: string } };
+interface ShaderProps { source: string; uniforms: Uniforms; maxFps?: number; }
+
+const hexToRgb = (hex: string): number[] => {
+  const m = hex.replace("#", "");
+  return [parseInt(m.slice(0, 2), 16) || 255, parseInt(m.slice(2, 4), 16) || 255, parseInt(m.slice(4, 6), 16) || 255];
+};
+
+const cn = (...parts: (string | undefined | false)[]) => parts.filter(Boolean).join(" ");
+
+const CanvasRevealEffect = ({
+  animationSpeed = 10,
+  opacities = [0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1],
+  colors = [[0, 255, 255]],
+  containerClassName,
+  dotSize,
+  showGradient = true,
+  reverse = false,
+}: { animationSpeed?: number; opacities?: number[]; colors?: number[][]; containerClassName?: string; dotSize?: number; showGradient?: boolean; reverse?: boolean }) => {
+  return (
+    <div className={cn("h-full relative w-full", containerClassName)}>
+      <div className="h-full w-full">
+        <DotMatrix
+          colors={colors ?? [[0, 255, 255]]}
+          dotSize={dotSize ?? 3}
+          opacities={opacities ?? [0.3, 0.3, 0.3, 0.5, 0.5, 0.5, 0.8, 0.8, 0.8, 1]}
+          shader={\`
+            \${reverse ? "u_reverse_active" : "false"}_;
+            animation_speed_factor_\${animationSpeed.toFixed(1)}_;
+          \`}
+          center={["x", "y"]}
+        />
+      </div>
+      {showGradient && <div className="absolute inset-0 bg-gradient-to-t from-black to-transparent" />}
+    </div>
+  );
+};
+
+interface DotMatrixProps { colors?: number[][]; opacities?: number[]; totalSize?: number; dotSize?: number; shader?: string; center?: ("x" | "y")[]; }
+
+const DotMatrix: React.FC<DotMatrixProps> = ({
+  colors = [[0, 0, 0]],
+  opacities = [0.04, 0.04, 0.04, 0.04, 0.04, 0.08, 0.08, 0.08, 0.08, 0.14],
+  totalSize = 20,
+  dotSize = 2,
+  shader = "",
+  center = ["x", "y"],
+}) => {
+  const uniforms = React.useMemo(() => {
+    let colorsArray = [colors[0], colors[0], colors[0], colors[0], colors[0], colors[0]];
+    if (colors.length === 2) colorsArray = [colors[0], colors[0], colors[0], colors[1], colors[1], colors[1]];
+    else if (colors.length === 3) colorsArray = [colors[0], colors[0], colors[1], colors[1], colors[2], colors[2]];
+    return {
+      u_colors: { value: colorsArray.map((color) => [color[0] / 255, color[1] / 255, color[2] / 255]), type: "uniform3fv" },
+      u_opacities: { value: opacities, type: "uniform1fv" },
+      u_total_size: { value: totalSize, type: "uniform1f" },
+      u_dot_size: { value: dotSize, type: "uniform1f" },
+      u_reverse: { value: shader.includes("u_reverse_active") ? 1 : 0, type: "uniform1i" },
+    };
+  }, [colors, opacities, totalSize, dotSize, shader]);
+
+  return (
+    <Shader
+      source={\`
+        precision mediump float;
+        in vec2 fragCoord;
+        uniform float u_time;
+        uniform float u_opacities[10];
+        uniform vec3 u_colors[6];
+        uniform float u_total_size;
+        uniform float u_dot_size;
+        uniform vec2 u_resolution;
+        uniform int u_reverse;
+        out vec4 fragColor;
+        float PHI = 1.61803398874989484820459;
+        float random(vec2 xy) { return fract(tan(distance(xy * PHI, xy) * 0.5) * xy.x); }
+        float map(float value, float min1, float max1, float min2, float max2) { return min2 + (value - min1) * (max2 - min2) / (max1 - min1); }
+        void main() {
+            vec2 st = fragCoord.xy;
+            \${center.includes("x") ? "st.x -= abs(floor((mod(u_resolution.x, u_total_size) - u_dot_size) * 0.5));" : ""}
+            \${center.includes("y") ? "st.y -= abs(floor((mod(u_resolution.y, u_total_size) - u_dot_size) * 0.5));" : ""}
+            float opacity = step(0.0, st.x);
+            opacity *= step(0.0, st.y);
+            vec2 st2 = vec2(int(st.x / u_total_size), int(st.y / u_total_size));
+            float frequency = 5.0;
+            float show_offset = random(st2);
+            float rand = random(st2 * floor((u_time / frequency) + show_offset + frequency));
+            opacity *= u_opacities[int(rand * 10.0)];
+            opacity *= 1.0 - step(u_dot_size / u_total_size, fract(st.x / u_total_size));
+            opacity *= 1.0 - step(u_dot_size / u_total_size, fract(st.y / u_total_size));
+            vec3 color = u_colors[int(show_offset * 6.0)];
+            float animation_speed_factor = 0.5;
+            vec2 center_grid = u_resolution / 2.0 / u_total_size;
+            float dist_from_center = distance(center_grid, st2);
+            float timing_offset_intro = dist_from_center * 0.01 + (random(st2) * 0.15);
+            float max_grid_dist = distance(center_grid, vec2(0.0, 0.0));
+            float timing_offset_outro = (max_grid_dist - dist_from_center) * 0.02 + (random(st2 + 42.0) * 0.2);
+            float current_timing_offset;
+            if (u_reverse == 1) {
+                current_timing_offset = timing_offset_outro;
+                opacity *= 1.0 - step(current_timing_offset, u_time * animation_speed_factor);
+                opacity *= clamp((step(current_timing_offset + 0.1, u_time * animation_speed_factor)) * 1.25, 1.0, 1.25);
+            } else {
+                current_timing_offset = timing_offset_intro;
+                opacity *= step(current_timing_offset, u_time * animation_speed_factor);
+                opacity *= clamp((1.0 - step(current_timing_offset + 0.1, u_time * animation_speed_factor)) * 1.25, 1.0, 1.25);
+            }
+            fragColor = vec4(color, opacity);
+            fragColor.rgb *= fragColor.a;
+        }\`}
+      uniforms={uniforms}
+      maxFps={60}
+    />
+  );
+};
+
+const ShaderMaterial = ({ source, uniforms, maxFps = 60 }: { source: string; maxFps?: number; uniforms: Uniforms }) => {
+  const { size } = useThree();
+  const ref = useRef<THREE.Mesh>(null);
+
+  useFrame(({ clock }) => {
+    if (!ref.current) return;
+    const material: any = ref.current.material;
+    material.uniforms.u_time.value = clock.getElapsedTime();
+  });
+
+  const getUniforms = () => {
+    const preparedUniforms: any = {};
+    for (const uniformName in uniforms) {
+      const uniform: any = uniforms[uniformName];
+      switch (uniform.type) {
+        case "uniform1f": preparedUniforms[uniformName] = { value: uniform.value, type: "1f" }; break;
+        case "uniform1i": preparedUniforms[uniformName] = { value: uniform.value, type: "1i" }; break;
+        case "uniform3f": preparedUniforms[uniformName] = { value: new THREE.Vector3().fromArray(uniform.value), type: "3f" }; break;
+        case "uniform1fv": preparedUniforms[uniformName] = { value: uniform.value, type: "1fv" }; break;
+        case "uniform3fv": preparedUniforms[uniformName] = { value: uniform.value.map((v: number[]) => new THREE.Vector3().fromArray(v)), type: "3fv" }; break;
+        case "uniform2f": preparedUniforms[uniformName] = { value: new THREE.Vector2().fromArray(uniform.value), type: "2f" }; break;
+        default: break;
+      }
+    }
+    preparedUniforms["u_time"] = { value: 0, type: "1f" };
+    preparedUniforms["u_resolution"] = { value: new THREE.Vector2(size.width * 2, size.height * 2) };
+    return preparedUniforms;
+  };
+
+  const material = useMemo(() => {
+    return new THREE.ShaderMaterial({
+      vertexShader: \`
+      precision mediump float;
+      in vec2 coordinates;
+      uniform vec2 u_resolution;
+      out vec2 fragCoord;
+      void main(){
+        float x = position.x;
+        float y = position.y;
+        gl_Position = vec4(x, y, 0.0, 1.0);
+        fragCoord = (position.xy + vec2(1.0)) * 0.5 * u_resolution;
+        fragCoord.y = u_resolution.y - fragCoord.y;
+      }\`,
+      fragmentShader: source,
+      uniforms: getUniforms(),
+      glslVersion: THREE.GLSL3,
+      blending: THREE.CustomBlending,
+      blendSrc: THREE.SrcAlphaFactor,
+      blendDst: THREE.OneFactor,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [size.width, size.height, source]);
+
+  return (
+    <mesh ref={ref as any}>
+      <planeGeometry args={[2, 2]} />
+      <primitive object={material} attach="material" />
+    </mesh>
+  );
+};
+
+const Shader: React.FC<ShaderProps> = ({ source, uniforms, maxFps = 60 }) => {
+  return (
+    <Canvas className="absolute inset-0 h-full w-full">
+      <ShaderMaterial source={source} uniforms={uniforms} maxFps={maxFps} />
+    </Canvas>
+  );
+};
+
+const AnimatedNavLink = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} className="group relative inline-block overflow-hidden h-5 flex items-center text-sm">
+    <div className="flex flex-col transition-transform duration-400 ease-out transform group-hover:-translate-y-1/2">
+      <span className="text-gray-300">{children}</span>
+      <span className="text-white">{children}</span>
+    </div>
+  </a>
+);
+
+function MiniNavbar() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [headerShapeClass, setHeaderShapeClass] = useState("rounded-full");
+  const shapeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (shapeTimeoutRef.current) clearTimeout(shapeTimeoutRef.current);
+    if (isOpen) setHeaderShapeClass("rounded-xl");
+    else shapeTimeoutRef.current = setTimeout(() => setHeaderShapeClass("rounded-full"), 300);
+    return () => { if (shapeTimeoutRef.current) clearTimeout(shapeTimeoutRef.current); };
+  }, [isOpen]);
+
+  const logoElement = (
+    <div className="relative w-5 h-5 flex items-center justify-center">
+      <span className="absolute w-1.5 h-1.5 rounded-full bg-gray-200 top-0 left-1/2 transform -translate-x-1/2 opacity-80" />
+      <span className="absolute w-1.5 h-1.5 rounded-full bg-gray-200 left-0 top-1/2 transform -translate-y-1/2 opacity-80" />
+      <span className="absolute w-1.5 h-1.5 rounded-full bg-gray-200 right-0 top-1/2 transform -translate-y-1/2 opacity-80" />
+      <span className="absolute w-1.5 h-1.5 rounded-full bg-gray-200 bottom-0 left-1/2 transform -translate-x-1/2 opacity-80" />
+    </div>
+  );
+
+  const navLinksData = [
+    { label: "Manifesto", href: "#1" },
+    { label: "Careers", href: "#2" },
+    { label: "Discover", href: "#3" },
+  ];
+
+  const loginButtonElement = (
+    <button className="px-4 py-2 sm:px-3 text-xs sm:text-sm border border-[#333] bg-[rgba(31,31,31,0.62)] text-gray-300 rounded-full hover:border-white/50 hover:text-white transition-colors duration-200 w-full sm:w-auto">LogIn</button>
+  );
+  const signupButtonElement = (
+    <div className="relative group w-full sm:w-auto">
+      <div className="absolute inset-0 -m-2 rounded-full hidden sm:block bg-gray-100 opacity-40 filter blur-lg pointer-events-none transition-all duration-300 ease-out group-hover:opacity-60 group-hover:blur-xl group-hover:-m-3" />
+      <button className="relative z-10 px-4 py-2 sm:px-3 text-xs sm:text-sm font-semibold text-black bg-gradient-to-br from-gray-100 to-gray-300 rounded-full hover:from-gray-200 hover:to-gray-400 transition-all duration-200 w-full sm:w-auto">Signup</button>
+    </div>
+  );
+
+  return (
+    <header className={\`fixed top-6 left-1/2 transform -translate-x-1/2 z-20 flex flex-col items-center pl-6 pr-6 py-3 backdrop-blur-sm \${headerShapeClass} border border-[#333] bg-[#1f1f1f57] w-[calc(100%-2rem)] sm:w-auto transition-[border-radius] duration-0 ease-in-out\`}>
+      <div className="flex items-center justify-between w-full gap-x-6 sm:gap-x-8">
+        <div className="flex items-center">{logoElement}</div>
+        <nav className="hidden sm:flex items-center space-x-4 sm:space-x-6 text-sm">
+          {navLinksData.map((link) => <AnimatedNavLink key={link.href} href={link.href}>{link.label}</AnimatedNavLink>)}
+        </nav>
+        <div className="hidden sm:flex items-center gap-2 sm:gap-3">{loginButtonElement}{signupButtonElement}</div>
+        <button className="sm:hidden flex items-center justify-center w-8 h-8 text-gray-300 focus:outline-none" onClick={() => setIsOpen(!isOpen)} aria-label={isOpen ? "Close Menu" : "Open Menu"}>
+          {isOpen ? (
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M6 18L18 6M6 6l12 12" /></svg>
+          ) : (
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 6h16M4 12h16M4 18h16" /></svg>
+          )}
+        </button>
+      </div>
+      <div className={\`sm:hidden flex flex-col items-center w-full transition-all ease-in-out duration-300 overflow-hidden \${isOpen ? "max-h-[1000px] opacity-100 pt-4" : "max-h-0 opacity-0 pt-0 pointer-events-none"}\`}>
+        <nav className="flex flex-col items-center space-y-4 text-base w-full">
+          {navLinksData.map((link) => <a key={link.href} href={link.href} className="text-gray-300 hover:text-white transition-colors w-full text-center">{link.label}</a>)}
+        </nav>
+        <div className="flex flex-col items-center space-y-4 mt-4 w-full">{loginButtonElement}{signupButtonElement}</div>
+      </div>
+    </header>
+  );
+}
+
+interface SignInFlowProps {
+  heading?: string;
+  subheading?: string;
+  googleLabel?: string;
+  emailPlaceholder?: string;
+  /** Sign-in API endpoint — POSTed with the email (request-code) then the code (verify). */
+  apiUrl?: string;
+  /** Where to send the user after a successful login (URL/route to "load"). */
+  redirectUrl?: string;
+  continueLabel?: string;
+  dotColor?: string;
+  speed?: number;
+}
+
+/** Multi-step sign-in page (email → code → success) over an animated GLSL
+ *  dot-matrix reveal canvas (R3F). Ported from sign-in-flow-1. Posts to an
+ *  optional API endpoint and redirects to a chosen target after login. */
+export default function SignInFlow({
+  heading = "Welcome Developer",
+  subheading = "Your sign in component",
+  googleLabel = "Sign in with Google",
+  emailPlaceholder = "info@gmail.com",
+  apiUrl = "",
+  redirectUrl = "/dashboard",
+  continueLabel = "Continue to Dashboard",
+  dotColor = "#ffffff",
+  speed = 3,
+}: SignInFlowProps) {
+  const [email, setEmail] = useState("");
+  const [step, setStep] = useState<"email" | "code" | "success">("email");
+  const [code, setCode] = useState(["", "", "", "", "", ""]);
+  const codeInputRefs = useRef<(HTMLInputElement | null)[]>([]);
+  const [initialCanvasVisible, setInitialCanvasVisible] = useState(true);
+  const [reverseCanvasVisible, setReverseCanvasVisible] = useState(false);
+  const rgb = hexToRgb(dotColor);
+
+  const postApi = (body: Record<string, unknown>) => {
+    if (!apiUrl) return;
+    fetch(apiUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).catch(() => {});
+  };
+
+  const handleEmailSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (email) { postApi({ action: "request-code", email }); setStep("code"); }
+  };
+
+  useEffect(() => {
+    if (step === "code") setTimeout(() => codeInputRefs.current[0]?.focus(), 500);
+  }, [step]);
+
+  const handleCodeChange = (index: number, value: string) => {
+    if (value.length <= 1) {
+      const newCode = [...code];
+      newCode[index] = value;
+      setCode(newCode);
+      if (value && index < 5) codeInputRefs.current[index + 1]?.focus();
+      if (index === 5 && value) {
+        const isComplete = newCode.every((digit) => digit.length === 1);
+        if (isComplete) {
+          postApi({ action: "verify", email, code: newCode.join("") });
+          setReverseCanvasVisible(true);
+          setTimeout(() => setInitialCanvasVisible(false), 50);
+          setTimeout(() => setStep("success"), 2000);
+        }
+      }
+    }
+  };
+
+  const handleKeyDown = (index: number, e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Backspace" && !code[index] && index > 0) codeInputRefs.current[index - 1]?.focus();
+  };
+
+  const handleBackClick = () => {
+    setStep("email");
+    setCode(["", "", "", "", "", ""]);
+    setReverseCanvasVisible(false);
+    setInitialCanvasVisible(true);
+  };
+
+  return (
+    <div className="flex w-full flex-col min-h-screen bg-black relative">
+      <div className="absolute inset-0 z-0">
+        {initialCanvasVisible && (
+          <div className="absolute inset-0">
+            <CanvasRevealEffect animationSpeed={speed} containerClassName="bg-black" colors={[rgb, rgb]} dotSize={6} reverse={false} />
+          </div>
+        )}
+        {reverseCanvasVisible && (
+          <div className="absolute inset-0">
+            <CanvasRevealEffect animationSpeed={speed + 1} containerClassName="bg-black" colors={[rgb, rgb]} dotSize={6} reverse={true} />
+          </div>
+        )}
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(0,0,0,1)_0%,_transparent_100%)]" />
+        <div className="absolute top-0 left-0 right-0 h-1/3 bg-gradient-to-b from-black to-transparent" />
+      </div>
+
+      <div className="relative z-10 flex flex-col flex-1">
+        <MiniNavbar />
+        <div className="flex flex-1 flex-col lg:flex-row">
+          <div className="flex-1 flex flex-col justify-center items-center">
+            <div className="w-full mt-[150px] max-w-sm">
+              <AnimatePresence mode="wait">
+                {step === "email" ? (
+                  <motion.div key="email-step" initial={{ opacity: 0, x: -100 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -100 }} transition={{ duration: 0.4, ease: "easeOut" }} className="space-y-6 text-center">
+                    <div className="space-y-1">
+                      <h1 className="text-[2.5rem] font-bold leading-[1.1] tracking-tight text-white">{heading}</h1>
+                      <p className="text-[1.8rem] text-white/70 font-light">{subheading}</p>
+                    </div>
+                    <div className="space-y-4">
+                      <button className="backdrop-blur-[2px] w-full flex items-center justify-center gap-2 bg-white/5 hover:bg-white/10 text-white border border-white/10 rounded-full py-3 px-4 transition-colors">
+                        <span className="text-lg">G</span>
+                        <span>{googleLabel}</span>
+                      </button>
+                      <div className="flex items-center gap-4">
+                        <div className="h-px bg-white/10 flex-1" />
+                        <span className="text-white/40 text-sm">or</span>
+                        <div className="h-px bg-white/10 flex-1" />
+                      </div>
+                      <form onSubmit={handleEmailSubmit}>
+                        <div className="relative">
+                          <input type="email" placeholder={emailPlaceholder} value={email} onChange={(e) => setEmail(e.target.value)} className="w-full backdrop-blur-[1px] text-white border border-white/10 rounded-full py-3 px-4 focus:outline-none focus:border focus:border-white/30 text-center" required />
+                          <button type="submit" className="absolute right-1.5 top-1.5 text-white w-9 h-9 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 transition-colors group overflow-hidden">
+                            <span className="relative w-full h-full block overflow-hidden">
+                              <span className="absolute inset-0 flex items-center justify-center transition-transform duration-300 group-hover:translate-x-full">→</span>
+                              <span className="absolute inset-0 flex items-center justify-center transition-transform duration-300 -translate-x-full group-hover:translate-x-0">→</span>
+                            </span>
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                    <p className="text-xs text-white/40 pt-10">
+                      By signing up, you agree to the <a href="#" className="underline text-white/40 hover:text-white/60 transition-colors">MSA</a>, <a href="#" className="underline text-white/40 hover:text-white/60 transition-colors">Product Terms</a>, <a href="#" className="underline text-white/40 hover:text-white/60 transition-colors">Policies</a>, <a href="#" className="underline text-white/40 hover:text-white/60 transition-colors">Privacy Notice</a>, and <a href="#" className="underline text-white/40 hover:text-white/60 transition-colors">Cookie Notice</a>.
+                    </p>
+                  </motion.div>
+                ) : step === "code" ? (
+                  <motion.div key="code-step" initial={{ opacity: 0, x: 100 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 100 }} transition={{ duration: 0.4, ease: "easeOut" }} className="space-y-6 text-center">
+                    <div className="space-y-1">
+                      <h1 className="text-[2.5rem] font-bold leading-[1.1] tracking-tight text-white">We sent you a code</h1>
+                      <p className="text-[1.25rem] text-white/50 font-light">Please enter it</p>
+                    </div>
+                    <div className="w-full">
+                      <div className="relative rounded-full py-4 px-5 border border-white/10 bg-transparent">
+                        <div className="flex items-center justify-center">
+                          {code.map((digit, i) => (
+                            <div key={i} className="flex items-center">
+                              <div className="relative">
+                                <input
+                                  ref={(el) => { codeInputRefs.current[i] = el; }}
+                                  type="text" inputMode="numeric" pattern="[0-9]*" maxLength={1}
+                                  value={digit}
+                                  onChange={(e) => handleCodeChange(i, e.target.value)}
+                                  onKeyDown={(e) => handleKeyDown(i, e)}
+                                  className="w-8 text-center text-xl bg-transparent text-white border-none focus:outline-none focus:ring-0 appearance-none"
+                                  style={{ caretColor: "transparent" }}
+                                />
+                                {!digit && (
+                                  <div className="absolute top-0 left-0 w-full h-full flex items-center justify-center pointer-events-none">
+                                    <span className="text-xl text-white">0</span>
+                                  </div>
+                                )}
+                              </div>
+                              {i < 5 && <span className="text-white/20 text-xl">|</span>}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                    <motion.p className="text-white/50 hover:text-white/70 transition-colors cursor-pointer text-sm" whileHover={{ scale: 1.02 }} transition={{ duration: 0.2 }}>Resend code</motion.p>
+                    <div className="flex w-full gap-3">
+                      <motion.button onClick={handleBackClick} className="rounded-full bg-white text-black font-medium px-8 py-3 hover:bg-white/90 transition-colors w-[30%]" whileHover={{ scale: 1.02 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2 }}>Back</motion.button>
+                      <motion.button className={\`flex-1 rounded-full font-medium py-3 border transition-all duration-300 \${code.every((d) => d !== "") ? "bg-white text-black border-transparent hover:bg-white/90 cursor-pointer" : "bg-[#111] text-white/50 border-white/10 cursor-not-allowed"}\`} disabled={!code.every((d) => d !== "")}>Continue</motion.button>
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div key="success-step" initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4, ease: "easeOut", delay: 0.3 }} className="space-y-6 text-center">
+                    <div className="space-y-1">
+                      <h1 className="text-[2.5rem] font-bold leading-[1.1] tracking-tight text-white">You&apos;re in!</h1>
+                      <p className="text-[1.25rem] text-white/50 font-light">Welcome</p>
+                    </div>
+                    <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: 0.5, delay: 0.5 }} className="py-10">
+                      <div className="mx-auto w-16 h-16 rounded-full bg-gradient-to-br from-white to-white/70 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8 text-black" viewBox="0 0 20 20" fill="currentColor">
+                          <path fillRule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clipRule="evenodd" />
+                        </svg>
+                      </div>
+                    </motion.div>
+                    <motion.button
+                      initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1 }}
+                      onClick={() => { if (redirectUrl) window.location.href = redirectUrl; }}
+                      className="w-full rounded-full bg-white text-black font-medium py-3 hover:bg-white/90 transition-colors"
+                    >
+                      {continueLabel}
+                    </motion.button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}`;
+
+
+const saasAppComponent = `"use client";
+import { useEffect, useMemo, useState } from "react";
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * SaaS App — a complete, API-driven management site in one section:
+ *   login / logout (+ guest)  →  themed dashboard (sidebar, topbar, theme
+ *   toggle, settings)  →  data viewer with create / edit / delete CRUD.
+ * Every network action is configurable via an API base URL; with no API it
+ * falls back to localStorage so the app is fully functional in preview/export.
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+interface SaasAppProps {
+  brand?: string;
+  loginApi?: string;        // POST {email,password} → { token }
+  dataApi?: string;         // REST base: GET base/<collection>, POST, PUT base/<collection>/<id>, DELETE
+  allowGuest?: boolean;
+  collections?: string[];   // sidebar data sections
+  fields?: string[];        // record fields as "key::Label"
+  settings?: string[];      // extra settings toggles
+  accent?: string;
+  defaultTheme?: "dark" | "light";
+}
+
+type ThemeName = "dark" | "light";
+const THEMES: Record<ThemeName, Record<string, string>> = {
+  dark: { bg: "#0b0d12", panel: "#12151c", panel2: "#171b24", border: "#232833", text: "#e7eaf0", muted: "#8b93a3", input: "#0e1117" },
+  light: { bg: "#f5f6f8", panel: "#ffffff", panel2: "#eef0f3", border: "#e2e5ea", text: "#151a22", muted: "#5b6472", input: "#ffffff" },
+};
+
+const rid = () => Math.random().toString(36).slice(2, 9);
+const parseFields = (arr: string[]) => arr.map((f) => { const [key, label] = f.split("::"); return { key: (key || "field").trim(), label: (label || key || "Field").trim() }; });
+
+export default function SaasApp({
+  brand = "Acme Console",
+  loginApi = "",
+  dataApi = "",
+  allowGuest = true,
+  collections = ["Customers", "Invoices"],
+  fields = ["name::Name", "email::Email", "status::Status"],
+  settings = ["Email notifications", "Two-factor auth", "Compact tables"],
+  accent = "#6366f1",
+  defaultTheme = "dark",
+}: SaasAppProps) {
+  const ns = "saas:" + brand.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const fieldDefs = useMemo(() => parseFields(fields), [fields]);
+
+  // ── auth ──
+  const [auth, setAuth] = useState<{ guest: boolean } | null>(null);
+  const [theme, setTheme] = useState<ThemeName>(defaultTheme);
+  useEffect(() => {
+    try { const a = localStorage.getItem(ns + ":auth"); if (a) setAuth(JSON.parse(a)); const th = localStorage.getItem(ns + ":theme") as ThemeName; if (th) setTheme(th); } catch { /* ignore */ }
+  }, [ns]);
+  const persistAuth = (a: { guest: boolean } | null) => { setAuth(a); try { a ? localStorage.setItem(ns + ":auth", JSON.stringify(a)) : localStorage.removeItem(ns + ":auth"); } catch { /* ignore */ } };
+  const setThemeP = (t: ThemeName) => { setTheme(t); try { localStorage.setItem(ns + ":theme", t); } catch { /* ignore */ } };
+
+  const T = THEMES[theme];
+
+  if (!auth) return <LoginView brand={brand} loginApi={loginApi} allowGuest={allowGuest} accent={accent} T={T} onAuthed={persistAuth} />;
+  return <Dashboard brand={brand} ns={ns} dataApi={dataApi} collections={collections} fieldDefs={fieldDefs} settings={settings} accent={accent} theme={theme} setTheme={setThemeP} T={T} onLogout={() => persistAuth(null)} guest={auth.guest} />;
+}
+
+/* ── Login ─────────────────────────────────────────────────────────────────── */
+function LoginView({ brand, loginApi, allowGuest, accent, T, onAuthed }: { brand: string; loginApi: string; allowGuest: boolean; accent: string; T: Record<string, string>; onAuthed: (a: { guest: boolean }) => void }) {
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    if (!email || !pw) { setErr("Enter your email and password."); return; }
+    if (!loginApi) { onAuthed({ guest: false }); return; } // demo mode
+    setBusy(true);
+    try {
+      const r = await fetch(loginApi, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ email, password: pw }) });
+      if (!r.ok) throw new Error("bad");
+      onAuthed({ guest: false });
+    } catch { setErr("Sign-in failed. Check your credentials or the API URL."); } finally { setBusy(false); }
+  };
+
+  const field = "w-full rounded-lg px-3.5 py-2.5 text-sm outline-none";
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center p-6" style={{ background: T.bg, color: T.text }}>
+      <div className="w-full max-w-sm rounded-2xl border p-8 shadow-xl" style={{ background: T.panel, borderColor: T.border }}>
+        <div className="mb-6 flex items-center gap-2.5">
+          <span className="grid h-9 w-9 place-items-center rounded-lg text-white" style={{ background: accent }}>{brand.slice(0, 1)}</span>
+          <div className="text-lg font-semibold">{brand}</div>
+        </div>
+        <h1 className="text-xl font-semibold">Sign in</h1>
+        <p className="mt-1 text-sm" style={{ color: T.muted }}>Welcome back. Please enter your details.</p>
+        <form onSubmit={submit} className="mt-6 space-y-3">
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className={field} style={{ background: T.input, border: "1px solid " + T.border, color: T.text }} />
+          <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" className={field} style={{ background: T.input, border: "1px solid " + T.border, color: T.text }} />
+          {err && <div className="text-xs" style={{ color: "#f87171" }}>{err}</div>}
+          <button type="submit" disabled={busy} className="w-full rounded-lg py-2.5 text-sm font-medium text-white transition-opacity disabled:opacity-60" style={{ background: accent }}>{busy ? "Signing in…" : "Sign in"}</button>
+        </form>
+        {allowGuest && (
+          <>
+            <div className="my-4 flex items-center gap-3 text-xs" style={{ color: T.muted }}><div className="h-px flex-1" style={{ background: T.border }} /> or <div className="h-px flex-1" style={{ background: T.border }} /></div>
+            <button onClick={() => onAuthed({ guest: true })} className="w-full rounded-lg border py-2.5 text-sm font-medium" style={{ borderColor: T.border, color: T.text }}>Continue as guest</button>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ── Dashboard ─────────────────────────────────────────────────────────────── */
+interface FieldDef { key: string; label: string; }
+function Dashboard({ brand, ns, dataApi, collections, fieldDefs, settings, accent, theme, setTheme, T, onLogout, guest }: {
+  brand: string; ns: string; dataApi: string; collections: string[]; fieldDefs: FieldDef[]; settings: string[]; accent: string; theme: ThemeName; setTheme: (t: ThemeName) => void; T: Record<string, string>; onLogout: () => void; guest: boolean;
+}) {
+  const pages = ["Overview", ...collections, "Settings"];
+  const [page, setPage] = useState<string>("Overview");
+
+  return (
+    <div className="flex min-h-screen w-full" style={{ background: T.bg, color: T.text }}>
+      {/* sidebar */}
+      <aside className="hidden w-60 shrink-0 flex-col border-r p-4 md:flex" style={{ background: T.panel, borderColor: T.border }}>
+        <div className="mb-6 flex items-center gap-2.5 px-1">
+          <span className="grid h-8 w-8 place-items-center rounded-lg text-white" style={{ background: accent }}>{brand.slice(0, 1)}</span>
+          <div className="truncate text-sm font-semibold">{brand}</div>
+        </div>
+        <nav className="flex-1 space-y-1">
+          {pages.map((pg) => (
+            <button key={pg} onClick={() => setPage(pg)} className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm transition-colors"
+              style={page === pg ? { background: accent, color: "#fff" } : { color: T.muted }}>
+              <span className="h-1.5 w-1.5 rounded-full" style={{ background: page === pg ? "#fff" : T.muted }} />
+              {pg}
+            </button>
+          ))}
+        </nav>
+        <button onClick={onLogout} className="mt-2 rounded-lg border px-3 py-2 text-sm" style={{ borderColor: T.border, color: T.text }}>Log out</button>
+      </aside>
+
+      {/* main */}
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="flex items-center justify-between border-b px-6 py-4" style={{ borderColor: T.border, background: T.panel }}>
+          <div>
+            <div className="text-base font-semibold">{page}</div>
+            <div className="text-xs" style={{ color: T.muted }}>{guest ? "Guest session" : "Signed in"}</div>
+          </div>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setTheme(theme === "dark" ? "light" : "dark")} title="Toggle theme" className="grid h-9 w-9 place-items-center rounded-lg border" style={{ borderColor: T.border, color: T.text }}>{theme === "dark" ? "☀" : "☾"}</button>
+            <button onClick={() => setPage("Settings")} title="Settings" className="grid h-9 w-9 place-items-center rounded-lg border" style={{ borderColor: T.border, color: T.text }}>⚙</button>
+          </div>
+        </header>
+
+        <main className="flex-1 overflow-y-auto p-6">
+          {page === "Overview" ? (
+            <Overview collections={collections} ns={ns} dataApi={dataApi} accent={accent} T={T} />
+          ) : page === "Settings" ? (
+            <SettingsView settings={settings} theme={theme} setTheme={setTheme} accent={accent} dataApi={dataApi} T={T} ns={ns} />
+          ) : (
+            <Collection key={page} name={page} ns={ns} dataApi={dataApi} fieldDefs={fieldDefs} accent={accent} T={T} />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+}
+
+/* ── data store (API with localStorage fallback) ───────────────────────────── */
+function useRecords(ns: string, dataApi: string, name: string) {
+  const key = ns + ":data:" + name;
+  const url = dataApi ? dataApi.replace(/\\/$/, "") + "/" + encodeURIComponent(name.toLowerCase()) : "";
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  const readLocal = () => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
+  const writeLocal = (r: any[]) => { try { localStorage.setItem(key, JSON.stringify(r)); } catch { /* ignore */ } };
+
+  const load = async () => {
+    setLoading(true);
+    if (url) { try { const r = await fetch(url); const d = await r.json(); setRows(Array.isArray(d) ? d : d.data || []); setLoading(false); return; } catch { /* fall through */ } }
+    setRows(readLocal()); setLoading(false);
+  };
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [key, url]);
+
+  const create = async (obj: any) => {
+    if (url) { try { await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); await load(); return; } catch { /* fall through */ } }
+    const next = [{ id: rid(), ...obj }, ...readLocal()]; writeLocal(next); setRows(next);
+  };
+  const update = async (id: string, obj: any) => {
+    if (url) { try { await fetch(url + "/" + id, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); await load(); return; } catch { /* fall through */ } }
+    const next = readLocal().map((r: any) => (r.id === id ? { ...r, ...obj } : r)); writeLocal(next); setRows(next);
+  };
+  const remove = async (id: string) => {
+    if (url) { try { await fetch(url + "/" + id, { method: "DELETE" }); await load(); return; } catch { /* fall through */ } }
+    const next = readLocal().filter((r: any) => r.id !== id); writeLocal(next); setRows(next);
+  };
+  return { rows, loading, create, update, remove, reload: load };
+}
+
+/* ── Collection (data viewer + CRUD form) ──────────────────────────────────── */
+function Collection({ name, ns, dataApi, fieldDefs, accent, T }: { name: string; ns: string; dataApi: string; fieldDefs: FieldDef[]; accent: string; T: Record<string, string> }) {
+  const { rows, loading, create, update, remove } = useRecords(ns, dataApi, name);
+  const [editing, setEditing] = useState<any | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const [open, setOpen] = useState(false);
+
+  const startAdd = () => { setEditing(null); setForm({}); setOpen(true); };
+  const startEdit = (row: any) => { setEditing(row); setForm({ ...row }); setOpen(true); };
+  const save = async () => { if (editing) await update(editing.id, form); else await create(form); setOpen(false); };
+
+  const inp = "w-full rounded-lg px-3 py-2 text-sm outline-none";
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <div>
+          <h2 className="text-lg font-semibold">{name}</h2>
+          <p className="text-xs" style={{ color: T.muted }}>{rows.length} record{rows.length === 1 ? "" : "s"}{dataApi ? " · live API" : " · local"}</p>
+        </div>
+        <button onClick={startAdd} className="rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ background: accent }}>+ Add</button>
+      </div>
+
+      <div className="overflow-hidden rounded-xl border" style={{ borderColor: T.border, background: T.panel }}>
+        <table className="w-full text-left text-sm">
+          <thead>
+            <tr style={{ background: T.panel2 }}>
+              {fieldDefs.map((f) => <th key={f.key} className="px-4 py-3 font-medium" style={{ color: T.muted }}>{f.label}</th>)}
+              <th className="px-4 py-3" />
+            </tr>
+          </thead>
+          <tbody>
+            {loading ? (
+              <tr><td colSpan={fieldDefs.length + 1} className="px-4 py-8 text-center text-sm" style={{ color: T.muted }}>Loading…</td></tr>
+            ) : rows.length === 0 ? (
+              <tr><td colSpan={fieldDefs.length + 1} className="px-4 py-10 text-center text-sm" style={{ color: T.muted }}>No records yet. Click “Add” to create one.</td></tr>
+            ) : rows.map((row) => (
+              <tr key={row.id} className="border-t" style={{ borderColor: T.border }}>
+                {fieldDefs.map((f) => <td key={f.key} className="px-4 py-3">{String(row[f.key] ?? "")}</td>)}
+                <td className="px-4 py-3 text-right">
+                  <button onClick={() => startEdit(row)} className="mr-2 text-xs" style={{ color: accent }}>Edit</button>
+                  <button onClick={() => remove(row.id)} className="text-xs" style={{ color: "#f87171" }}>Delete</button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      {open && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl border p-6" style={{ background: T.panel, borderColor: T.border, color: T.text }} onClick={(e) => e.stopPropagation()}>
+            <h3 className="mb-4 text-base font-semibold">{editing ? "Edit record" : "New record"}</h3>
+            <div className="space-y-3">
+              {fieldDefs.map((f) => (
+                <label key={f.key} className="block">
+                  <span className="mb-1 block text-xs" style={{ color: T.muted }}>{f.label}</span>
+                  <input value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className={inp} style={{ background: T.input, border: "1px solid " + T.border, color: T.text }} />
+                </label>
+              ))}
+            </div>
+            <div className="mt-5 flex justify-end gap-2">
+              <button onClick={() => setOpen(false)} className="rounded-lg border px-4 py-2 text-sm" style={{ borderColor: T.border, color: T.text }}>Cancel</button>
+              <button onClick={save} className="rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ background: accent }}>{editing ? "Save changes" : "Create"}</button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Overview (stat cards from each collection) ────────────────────────────── */
+function Overview({ collections, ns, dataApi, accent, T }: { collections: string[]; ns: string; dataApi: string; accent: string; T: Record<string, string> }) {
+  return (
+    <div>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {collections.map((c) => <StatCard key={c} name={c} ns={ns} dataApi={dataApi} accent={accent} T={T} />)}
+      </div>
+      <div className="mt-6 rounded-xl border p-6" style={{ borderColor: T.border, background: T.panel }}>
+        <div className="text-sm font-semibold">Welcome back 👋</div>
+        <p className="mt-1 text-sm" style={{ color: T.muted }}>Pick a section on the left to view and manage your data. Everything here reads and writes through your configured API{dataApi ? "" : " (running on local storage until you set one)"}.</p>
+      </div>
+    </div>
+  );
+}
+function StatCard({ name, ns, dataApi, accent, T }: { name: string; ns: string; dataApi: string; accent: string; T: Record<string, string> }) {
+  const { rows } = useRecords(ns, dataApi, name);
+  return (
+    <div className="rounded-xl border p-5" style={{ borderColor: T.border, background: T.panel }}>
+      <div className="text-xs uppercase tracking-wide" style={{ color: T.muted }}>{name}</div>
+      <div className="mt-2 text-3xl font-semibold">{rows.length}</div>
+      <div className="mt-3 h-1 w-full rounded-full" style={{ background: T.panel2 }}>
+        <div className="h-full rounded-full" style={{ width: Math.min(100, rows.length * 8) + "%", background: accent }} />
+      </div>
+    </div>
+  );
+}
+
+/* ── Settings (theme + multiple option toggles + API config) ───────────────── */
+function SettingsView({ settings, theme, setTheme, accent, dataApi, T, ns }: { settings: string[]; theme: ThemeName; setTheme: (t: ThemeName) => void; accent: string; dataApi: string; T: Record<string, string>; ns: string }) {
+  const [opts, setOpts] = useState<Record<string, boolean>>({});
+  useEffect(() => { try { setOpts(JSON.parse(localStorage.getItem(ns + ":settings") || "{}")); } catch { /* ignore */ } }, [ns]);
+  const toggle = (k: string) => { const next = { ...opts, [k]: !opts[k] }; setOpts(next); try { localStorage.setItem(ns + ":settings", JSON.stringify(next)); } catch { /* ignore */ } };
+  const Switch = ({ on }: { on: boolean }) => (
+    <span className="relative inline-block h-5 w-9 rounded-full transition-colors" style={{ background: on ? accent : T.border }}>
+      <span className="absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all" style={{ left: on ? "1.125rem" : "0.125rem" }} />
+    </span>
+  );
+  return (
+    <div className="max-w-2xl space-y-6">
+      <div className="rounded-xl border p-6" style={{ borderColor: T.border, background: T.panel }}>
+        <div className="text-sm font-semibold">Appearance</div>
+        <div className="mt-4 flex items-center justify-between">
+          <span className="text-sm" style={{ color: T.muted }}>Theme</span>
+          <div className="flex rounded-lg border p-1" style={{ borderColor: T.border }}>
+            {(["light", "dark"] as ThemeName[]).map((t) => (
+              <button key={t} onClick={() => setTheme(t)} className="rounded-md px-3 py-1 text-xs capitalize" style={theme === t ? { background: accent, color: "#fff" } : { color: T.muted }}>{t}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+      <div className="rounded-xl border p-6" style={{ borderColor: T.border, background: T.panel }}>
+        <div className="text-sm font-semibold">Preferences</div>
+        <div className="mt-3 divide-y" style={{ borderColor: T.border }}>
+          {settings.map((s) => (
+            <button key={s} onClick={() => toggle(s)} className="flex w-full items-center justify-between py-3 text-left" style={{ borderColor: T.border }}>
+              <span className="text-sm">{s}</span>
+              <Switch on={!!opts[s]} />
+            </button>
+          ))}
+        </div>
+      </div>
+      <div className="rounded-xl border p-6" style={{ borderColor: T.border, background: T.panel }}>
+        <div className="text-sm font-semibold">Data source</div>
+        <p className="mt-2 break-all text-sm" style={{ color: T.muted }}>{dataApi ? "Connected to " + dataApi : "No API configured — data is stored locally in this browser."}</p>
+      </div>
+    </div>
+  );
+}`;
+
+
+const saasDataTableComponent = `"use client";
+import { useEffect, useMemo, useState } from "react";
+
+interface SaasDataTableProps {
+  title?: string;
+  endpoint?: string;          // full REST URL (GET/POST here, PUT/DELETE endpoint/<id>)
+  fields?: string[];          // "key::Label"
+  accent?: string;
+  bg?: string;
+  fg?: string;
+  panel?: string;
+  panel2?: string;
+  border?: string;
+}
+interface FieldDef { key: string; label: string; }
+
+const rid = () => Math.random().toString(36).slice(2, 9);
+const parse = (arr: string[]): FieldDef[] => arr.map((f) => { const [k, l] = f.split("::"); return { key: (k || "field").trim(), label: (l || k || "Field").trim() }; });
+
+/** Standalone API-driven data viewer with create / edit / delete. Falls back to
+ *  localStorage when no endpoint is set, so it works in preview & export. */
+export default function SaasDataTable({
+  title = "Records",
+  endpoint = "",
+  fields = ["name::Name", "email::Email", "status::Status"],
+  accent = "#6366f1",
+  bg = "#0b0d12",
+  fg = "#e7eaf0",
+  panel = "#12151c",
+  panel2 = "#171b24",
+  border = "#232833",
+}: SaasDataTableProps) {
+  const fieldDefs = useMemo(() => parse(fields), [fields]);
+  const key = "saas:table:" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
+  const url = endpoint.trim().replace(/\\/$/, "");
+  const [rows, setRows] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [editing, setEditing] = useState<any | null>(null);
+  const [form, setForm] = useState<Record<string, string>>({});
+  const muted = fg + "99";
+
+  const readLocal = () => { try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; } };
+  const writeLocal = (r: any[]) => { try { localStorage.setItem(key, JSON.stringify(r)); } catch { /* ignore */ } };
+
+  const load = async () => {
+    setLoading(true);
+    if (url) { try { const r = await fetch(url); const d = await r.json(); setRows(Array.isArray(d) ? d : d.data || []); setLoading(false); return; } catch { /* fall through */ } }
+    setRows(readLocal()); setLoading(false);
+  };
+  useEffect(() => { load(); /* eslint-disable-next-line */ }, [key, url]);
+
+  const create = async (obj: any) => {
+    if (url) { try { await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); await load(); return; } catch { /* fall through */ } }
+    const next = [{ id: rid(), ...obj }, ...readLocal()]; writeLocal(next); setRows(next);
+  };
+  const update = async (id: string, obj: any) => {
+    if (url) { try { await fetch(url + "/" + id, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(obj) }); await load(); return; } catch { /* fall through */ } }
+    const next = readLocal().map((r: any) => (r.id === id ? { ...r, ...obj } : r)); writeLocal(next); setRows(next);
+  };
+  const remove = async (id: string) => {
+    if (url) { try { await fetch(url + "/" + id, { method: "DELETE" }); await load(); return; } catch { /* fall through */ } }
+    const next = readLocal().filter((r: any) => r.id !== id); writeLocal(next); setRows(next);
+  };
+
+  const startAdd = () => { setEditing(null); setForm({}); setOpen(true); };
+  const startEdit = (row: any) => { setEditing(row); setForm({ ...row }); setOpen(true); };
+  const save = async () => { if (editing) await update(editing.id, form); else await create(form); setOpen(false); };
+  const inp = "w-full rounded-lg px-3 py-2 text-sm outline-none";
+
+  return (
+    <section className="w-full p-6" style={{ background: bg, color: fg }}>
+      <div className="mx-auto max-w-5xl">
+        <div className="mb-4 flex items-center justify-between">
+          <div>
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <p className="text-xs" style={{ color: muted }}>{rows.length} record{rows.length === 1 ? "" : "s"}{url ? " · live API" : " · local"}</p>
+          </div>
+          <button onClick={startAdd} className="rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ background: accent }}>+ Add</button>
+        </div>
+
+        <div className="overflow-hidden rounded-xl border" style={{ borderColor: border, background: panel }}>
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr style={{ background: panel2 }}>
+                {fieldDefs.map((f) => <th key={f.key} className="px-4 py-3 font-medium" style={{ color: muted }}>{f.label}</th>)}
+                <th className="px-4 py-3" />
+              </tr>
+            </thead>
+            <tbody>
+              {loading ? (
+                <tr><td colSpan={fieldDefs.length + 1} className="px-4 py-8 text-center" style={{ color: muted }}>Loading…</td></tr>
+              ) : rows.length === 0 ? (
+                <tr><td colSpan={fieldDefs.length + 1} className="px-4 py-10 text-center" style={{ color: muted }}>No records yet. Click “Add”.</td></tr>
+              ) : rows.map((row) => (
+                <tr key={row.id} className="border-t" style={{ borderColor: border }}>
+                  {fieldDefs.map((f) => <td key={f.key} className="px-4 py-3">{String(row[f.key] ?? "")}</td>)}
+                  <td className="px-4 py-3 text-right">
+                    <button onClick={() => startEdit(row)} className="mr-2 text-xs" style={{ color: accent }}>Edit</button>
+                    <button onClick={() => remove(row.id)} className="text-xs" style={{ color: "#f87171" }}>Delete</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        {open && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4" style={{ background: "rgba(0,0,0,0.5)" }} onClick={() => setOpen(false)}>
+            <div className="w-full max-w-md rounded-2xl border p-6" style={{ background: panel, borderColor: border, color: fg }} onClick={(e) => e.stopPropagation()}>
+              <h3 className="mb-4 text-base font-semibold">{editing ? "Edit record" : "New record"}</h3>
+              <div className="space-y-3">
+                {fieldDefs.map((f) => (
+                  <label key={f.key} className="block">
+                    <span className="mb-1 block text-xs" style={{ color: muted }}>{f.label}</span>
+                    <input value={form[f.key] ?? ""} onChange={(e) => setForm({ ...form, [f.key]: e.target.value })} className={inp} style={{ background: bg, border: "1px solid " + border, color: fg }} />
+                  </label>
+                ))}
+              </div>
+              <div className="mt-5 flex justify-end gap-2">
+                <button onClick={() => setOpen(false)} className="rounded-lg border px-4 py-2 text-sm" style={{ borderColor: border, color: fg }}>Cancel</button>
+                <button onClick={save} className="rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ background: accent }}>{editing ? "Save" : "Create"}</button>
+              </div>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}`;
+
+
+
+
+const authFormComponent = `"use client";
+import { useState } from "react";
+
+interface AuthFormProps {
+  mode?: "signin" | "signup";
+  variant?: "card" | "split" | "cover";
+  brand?: string;
+  logo?: string;            // logo image URL (falls back to a brand-letter badge)
+  image?: string;           // side (split) / background (cover) image URL
+  heading?: string;
+  subheading?: string;
+  api?: string;             // POST endpoint
+  allowGuest?: boolean;
+  redirectUrl?: string;     // where to go after success
+  sessionKey?: string;      // localStorage key the dashboard guard reads
+  googleLabel?: string;
+  submitLabel?: string;
+  accent?: string;
+  bg?: string;
+  fg?: string;
+  panel?: string;
+  border?: string;
+  /** builder-only: navigate within the app (Login → Dashboard) instead of a real redirect */
+  onNavigate?: (target: string) => void;
+}
+
+/** Reusable auth screen (sign-in / sign-up) with three layouts (card / split /
+ *  cover), optional logo + image, API posting, guest login and post-login
+ *  redirect. Navigation is suppressed while editing in the builder. */
+export default function AuthForm({
+  mode = "signin",
+  variant = "card",
+  brand = "Acme",
+  logo = "",
+  image = "",
+  heading,
+  subheading,
+  api = "",
+  allowGuest = true,
+  redirectUrl = "/dashboard",
+  sessionKey = "saas:session",
+  googleLabel = "Continue with Google",
+  submitLabel,
+  accent = "#6366f1",
+  bg = "#0b0d12",
+  fg = "#e7eaf0",
+  panel = "#12151c",
+  border = "#232833",
+  onNavigate,
+}: AuthFormProps) {
+  const isSignup = mode === "signup";
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [pw, setPw] = useState("");
+  const [err, setErr] = useState("");
+  const [busy, setBusy] = useState(false);
+  const muted = fg + "99";
+
+  // In the builder, hop to the target page (Login → Dashboard); in the export, redirect.
+  const go = () => {
+    if (onNavigate) { onNavigate(redirectUrl); return; }
+    try { localStorage.setItem(sessionKey, "1"); } catch { /* ignore */ }
+    if (redirectUrl) window.location.href = redirectUrl;
+  };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setErr("");
+    if (!email || !pw || (isSignup && !name)) { setErr("Please fill in all fields."); return; }
+    if (!api) { go(); return; }
+    setBusy(true);
+    try {
+      const body = isSignup ? { action: "signup", name, email, password: pw } : { action: "signin", email, password: pw };
+      const r = await fetch(api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error("bad");
+      go();
+    } catch { setErr((isSignup ? "Sign-up" : "Sign-in") + " failed. Check your details or the API URL."); } finally { setBusy(false); }
+  };
+
+  const field = "w-full rounded-lg px-3.5 py-2.5 text-sm outline-none";
+  const fieldStyle = { background: bg, border: "1px solid " + border, color: fg } as const;
+  const head = heading ?? (isSignup ? "Create your account" : "Welcome back");
+  const sub = subheading ?? (isSignup ? "Start your free workspace in seconds." : "Sign in to continue to " + brand + ".");
+  const onCover = variant === "cover";
+
+  const Brand = () => (
+    <div className="mb-6 flex items-center gap-2.5">
+      {logo ? <img src={logo} alt={brand} className="h-9 w-auto max-w-[160px] object-contain" /> : <span className="grid h-9 w-9 place-items-center rounded-lg text-white" style={{ background: accent }}>{brand.slice(0, 1)}</span>}
+      {!logo && <div className="text-lg font-semibold">{brand}</div>}
+    </div>
+  );
+
+  const Form = (
+    <div className={onCover ? "w-full max-w-sm rounded-2xl border p-8 shadow-2xl backdrop-blur-md" : "w-full max-w-sm"} style={onCover ? { background: "rgba(10,12,18,0.55)", borderColor: "rgba(255,255,255,0.12)", color: "#fff" } : { color: fg }}>
+      <Brand />
+      <h1 className="text-xl font-semibold">{head}</h1>
+      <p className="mt-1 text-sm" style={{ color: onCover ? "rgba(255,255,255,0.7)" : muted }}>{sub}</p>
+
+      <button onClick={() => go()} className="mt-6 flex w-full items-center justify-center gap-2 rounded-lg border py-2.5 text-sm font-medium" style={{ borderColor: onCover ? "rgba(255,255,255,0.2)" : border, color: onCover ? "#fff" : fg }}>
+        <span>G</span> {googleLabel}
+      </button>
+      <div className="my-4 flex items-center gap-3 text-xs" style={{ color: onCover ? "rgba(255,255,255,0.6)" : muted }}>
+        <div className="h-px flex-1" style={{ background: onCover ? "rgba(255,255,255,0.2)" : border }} /> or <div className="h-px flex-1" style={{ background: onCover ? "rgba(255,255,255,0.2)" : border }} />
+      </div>
+
+      <form onSubmit={submit} className="space-y-3">
+        {isSignup && <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Full name" className={field} style={onCover ? { background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" } : fieldStyle} />}
+        <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@company.com" className={field} style={onCover ? { background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" } : fieldStyle} />
+        <input type="password" value={pw} onChange={(e) => setPw(e.target.value)} placeholder="Password" className={field} style={onCover ? { background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.15)", color: "#fff" } : fieldStyle} />
+        {err && <div className="text-xs" style={{ color: "#f87171" }}>{err}</div>}
+        <button type="submit" disabled={busy} className="w-full rounded-lg py-2.5 text-sm font-medium text-white transition-opacity disabled:opacity-60" style={{ background: accent }}>
+          {busy ? "Please wait…" : submitLabel ?? (isSignup ? "Create account" : "Sign in")}
+        </button>
+      </form>
+
+      {allowGuest && !isSignup && (
+        <button onClick={() => go()} className="mt-3 w-full rounded-lg border py-2.5 text-sm font-medium" style={{ borderColor: onCover ? "rgba(255,255,255,0.2)" : border, color: onCover ? "#fff" : fg }}>Continue as guest</button>
+      )}
+      <p className="mt-5 text-center text-xs" style={{ color: onCover ? "rgba(255,255,255,0.6)" : muted }}>
+        {isSignup ? "Already have an account? " : "New here? "}
+        <span style={{ color: accent }}>{isSignup ? "Sign in" : "Create an account"}</span>
+      </p>
+    </div>
+  );
+
+  if (variant === "split") {
+    return (
+      <div className="grid min-h-screen w-full md:grid-cols-2" style={{ background: bg, color: fg }}>
+        <div className="relative hidden overflow-hidden md:block">
+          {image ? <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0" style={{ background: "linear-gradient(135deg," + accent + ",#0b0d12)" }} />}
+          <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(0,0,0,0.2), rgba(0,0,0,0.55))" }} />
+          <div className="absolute bottom-10 left-10 right-10 text-white">
+            <div className="text-2xl font-semibold leading-snug">{isSignup ? "Join thousands of teams." : "Welcome back to " + brand + "."}</div>
+            <p className="mt-2 max-w-sm text-sm text-white/70">Secure access to your workspace, data and settings — all in one place.</p>
+          </div>
+        </div>
+        <div className="flex items-center justify-center p-8">{Form}</div>
+      </div>
+    );
+  }
+
+  if (variant === "cover") {
+    return (
+      <div className="relative flex min-h-screen w-full items-center justify-center overflow-hidden p-6" style={{ background: bg }}>
+        {image ? <img src={image} alt="" className="absolute inset-0 h-full w-full object-cover" /> : <div className="absolute inset-0" style={{ background: "linear-gradient(135deg," + accent + ",#0b0d12)" }} />}
+        <div className="absolute inset-0" style={{ background: "rgba(0,0,0,0.5)" }} />
+        <div className="relative">{Form}</div>
+      </div>
+    );
+  }
+
+  // card (default)
+  return (
+    <div className="flex min-h-screen w-full items-center justify-center p-6" style={{ background: bg, color: fg }}>
+      <div className="rounded-2xl border p-8 shadow-xl" style={{ background: panel, borderColor: border }}>{Form}</div>
+    </div>
+  );
+}`;
+
+
+const saasDashboardComponent = `"use client";
+import { useEffect, useState } from "react";
+
+interface SaasDashboardProps {
+  brand?: string;
+  nav?: string[];          // "Label::/route"
+  user?: string;           // display name shown in the top bar
+  loginUrl?: string;       // where to send unauthenticated / logged-out visitors
+  sessionKey?: string;     // localStorage key shared with the auth form
+  showThemeToggle?: boolean;
+  accent?: string;
+  /** builder-only: navigate within the app instead of a real redirect */
+  onNavigate?: (target: string) => void;
+}
+
+const parseNav = (arr: string[]) => arr.map((r) => { const [label, href] = r.split("::"); return { label: (label || "").trim(), href: (href || "#").trim() }; });
+
+/** Dashboard shell + AUTH GUARD for the after-login page. Configurable nav
+ *  (Team / API / …), theme toggle, user + logout. Its content — and the sections
+ *  below it on this page — stays hidden unless a session exists; on logout it
+ *  clears the session and returns to the login page. */
+export default function SaasDashboard({
+  brand = "Acme Console",
+  nav = ["Overview::/dashboard", "Team::/team", "API::/api", "Settings::/settings"],
+  user = "Alex Doe",
+  loginUrl = "/login",
+  sessionKey = "saas:session",
+  showThemeToggle = true,
+  accent = "#6366f1",
+  onNavigate,
+}: SaasDashboardProps) {
+  // In the builder (onNavigate present) start "authed" so the guard overlay never
+  // covers the canvas while editing; in the export it starts unknown and gates.
+  const [authed, setAuthed] = useState<boolean | null>(onNavigate ? true : null);
+  const [menu, setMenu] = useState(false);
+  const items = parseNav(nav);
+
+  useEffect(() => {
+    if (onNavigate) { setAuthed(true); return; } // always show the shell while editing
+    let ok = false;
+    try { ok = !!localStorage.getItem(sessionKey); } catch { /* ignore */ }
+    if (ok) setAuthed(true);
+    else { setAuthed(false); nn(loginUrl); }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // stable ref for the guard redirect (avoids re-running the effect)
+  function nn(target: string) { if (onNavigate) onNavigate(target); else if (target) window.location.href = target; }
+
+  const logout = () => { try { localStorage.removeItem(sessionKey); } catch { /* ignore */ } nn(loginUrl); };
+  const toggleTheme = () => {
+    const el = document.documentElement;
+    const light = el.classList.toggle("light");
+    el.classList.toggle("dark", !light);
+    try { localStorage.setItem("theme", light ? "light" : "dark"); } catch { /* ignore */ }
+  };
+
+  // Until we've confirmed a session, cover the whole page so dashboard content is hidden.
+  if (authed !== true) return <div className="fixed inset-0 z-[999]" style={{ background: "var(--bg)" }} />;
+
+  return (
+    <header className="sticky top-0 z-40 border-b backdrop-blur" style={{ background: "var(--bg)", borderColor: "var(--border)", color: "var(--fg)" }}>
+      <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3">
+        <div className="flex items-center gap-6">
+          <div className="flex items-center gap-2.5">
+            <span className="grid h-8 w-8 place-items-center rounded-lg text-white" style={{ background: accent }}>{brand.slice(0, 1)}</span>
+            <div className="text-sm font-semibold">{brand}</div>
+          </div>
+          <nav className="hidden items-center gap-1 md:flex">
+            {items.map((it, i) => (
+              <button key={i} onClick={() => nn(it.href)} className="rounded-lg px-3 py-1.5 text-sm transition-colors hover:bg-[color:var(--card)]" style={{ color: "var(--muted)" }}>{it.label}</button>
+            ))}
+          </nav>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {showThemeToggle && (
+            <button onClick={toggleTheme} title="Toggle theme" className="grid h-9 w-9 place-items-center rounded-lg border" style={{ borderColor: "var(--border)", color: "var(--fg)" }}>☾</button>
+          )}
+          <div className="relative">
+            <button onClick={() => setMenu(!menu)} className="flex items-center gap-2 rounded-lg border px-2 py-1.5 text-sm" style={{ borderColor: "var(--border)", color: "var(--fg)" }}>
+              <span className="grid h-6 w-6 place-items-center rounded-full text-[11px] text-white" style={{ background: accent }}>{user.slice(0, 1)}</span>
+              <span className="hidden sm:inline">{user}</span>
+            </button>
+            {menu && (
+              <div className="absolute right-0 mt-2 w-44 overflow-hidden rounded-lg border shadow-xl" style={{ background: "var(--bg)", borderColor: "var(--border)" }}>
+                <button onClick={() => { setMenu(false); nn("/settings"); }} className="block w-full px-4 py-2.5 text-left text-sm hover:bg-[color:var(--card)]" style={{ color: "var(--fg)" }}>Settings</button>
+                <button onClick={logout} className="block w-full px-4 py-2.5 text-left text-sm hover:bg-[color:var(--card)]" style={{ color: "#f87171" }}>Log out</button>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}`;
+
+const saasChartComponent = `"use client";
+import { useEffect, useRef, useState } from "react";
+
+interface SaasChartProps {
+  title?: string;
+  variant?: "bar" | "line" | "donut";
+  data?: string[];         // "label::value"
+  accent?: string;
+  bg?: string;
+  fg?: string;
+  muted?: string;
+  panel?: string;
+  border?: string;
+}
+
+const parse = (arr: string[]) => arr.map((r) => { const [label, value] = r.split("::"); return { label: (label || "").trim(), value: Number(value) || 0 }; });
+const DONUT_COLORS = ["#6366f1", "#22d3ee", "#34d399", "#f59e0b", "#f472b6", "#a78bfa"];
+
+/** Lightweight animated SVG chart (bar / line / donut) for dashboards. */
+export default function SaasChart({
+  title = "Overview",
+  variant = "bar",
+  data = ["Mon::12", "Tue::19", "Wed::9", "Thu::22", "Fri::17", "Sat::25", "Sun::14"],
+  accent = "#6366f1",
+  bg = "#0b0d12",
+  fg = "#e7eaf0",
+  muted = "#8b93a3",
+  panel = "#12151c",
+  border = "#232833",
+}: SaasChartProps) {
+  const items = parse(data);
+  const max = Math.max(1, ...items.map((i) => i.value));
+  const total = Math.max(1, items.reduce((s, i) => s + i.value, 0));
+  const [t, setT] = useState(0);
+  const raf = useRef(0);
+
+  useEffect(() => {
+    const start = performance.now();
+    const tick = (now: number) => {
+      const k = Math.min(1, (now - start) / 800);
+      setT(k < 1 ? 1 - Math.pow(1 - k, 3) : 1);
+      if (k < 1) raf.current = requestAnimationFrame(tick);
+    };
+    raf.current = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf.current);
+  }, [data.join("|"), variant]);
+
+  return (
+    <section className="w-full p-6" style={{ background: bg, color: fg }}>
+      <div className="mx-auto max-w-5xl rounded-xl border p-6" style={{ background: panel, borderColor: border }}>
+        <div className="mb-5 text-sm font-semibold">{title}</div>
+
+        {variant === "bar" && (
+          <div className="flex h-48 items-end gap-3">
+            {items.map((it, i) => (
+              <div key={i} className="flex flex-1 flex-col items-center gap-2">
+                <div className="flex w-full flex-1 items-end">
+                  <div className="w-full rounded-t-md transition-none" style={{ height: (it.value / max) * 100 * t + "%", background: accent, minHeight: 2 }} />
+                </div>
+                <div className="text-[11px]" style={{ color: muted }}>{it.label}</div>
+              </div>
+            ))}
+          </div>
+        )}
+
+        {variant === "line" && (
+          <svg viewBox="0 0 300 140" className="h-48 w-full" preserveAspectRatio="none">
+            {(() => {
+              const n = items.length;
+              const pts = items.map((it, i) => [n === 1 ? 0 : (i / (n - 1)) * 300, 130 - (it.value / max) * 120 * t]);
+              const d = pts.map((p, i) => (i === 0 ? "M" : "L") + p[0].toFixed(1) + " " + p[1].toFixed(1)).join(" ");
+              const area = d + " L300 140 L0 140 Z";
+              return (
+                <>
+                  <path d={area} fill={accent} opacity={0.12} />
+                  <path d={d} fill="none" stroke={accent} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+                  {pts.map((p, i) => <circle key={i} cx={p[0]} cy={p[1]} r={3} fill={accent} />)}
+                </>
+              );
+            })()}
+          </svg>
+        )}
+
+        {variant === "donut" && (
+          <div className="flex items-center gap-8">
+            <svg viewBox="0 0 42 42" className="h-40 w-40 -rotate-90">
+              {(() => {
+                let offset = 0;
+                return items.map((it, i) => {
+                  const frac = (it.value / total) * t;
+                  const dash = frac * 100;
+                  const seg = (
+                    <circle key={i} cx="21" cy="21" r="15.9155" fill="transparent" stroke={DONUT_COLORS[i % DONUT_COLORS.length]} strokeWidth="6" strokeDasharray={dash + " " + (100 - dash)} strokeDashoffset={-offset} />
+                  );
+                  offset += dash;
+                  return seg;
+                });
+              })()}
+            </svg>
+            <div className="space-y-2">
+              {items.map((it, i) => (
+                <div key={i} className="flex items-center gap-2 text-sm">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: DONUT_COLORS[i % DONUT_COLORS.length] }} />
+                  <span>{it.label}</span>
+                  <span style={{ color: muted }}>{it.value}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}`;
+
+
+const dashboardCollapsibleComponent = `"use client";
+import React, { useState } from "react";
+import {
+  Home, DollarSign, Monitor, ShoppingCart, Tag, BarChart3, Users,
+  ChevronDown, ChevronsRight, Moon, Sun, TrendingUp, Activity,
+  Package, Bell, Settings, HelpCircle, User,
+} from "lucide-react";
+
+interface DashboardCollapsibleProps {
+  brand?: string;
+  plan?: string;
+  welcomeTitle?: string;
+  welcomeSubtitle?: string;
+  defaultDark?: boolean;
+}
+
+type IconType = React.ComponentType<{ className?: string }>;
+
+/** Full dashboard with a collapsible sidebar + scoped dark mode. Ported from
+ *  dashboard-with-collapsible-sidebar; dark mode is scoped to this component's
+ *  wrapper (requires Tailwind darkMode: "class"). */
+export default function DashboardCollapsible({
+  brand = "TomIsLoading",
+  plan = "Pro Plan",
+  welcomeTitle = "Dashboard",
+  welcomeSubtitle = "Welcome back to your dashboard",
+  defaultDark = false,
+}: DashboardCollapsibleProps) {
+  const [isDark, setIsDark] = useState(defaultDark);
+  return (
+    <div className={"flex min-h-screen w-full " + (isDark ? "dark" : "")}>
+      <div className="flex w-full bg-gray-50 dark:bg-gray-950 text-gray-900 dark:text-gray-100">
+        <Sidebar brand={brand} plan={plan} />
+        <Content isDark={isDark} setIsDark={setIsDark} welcomeTitle={welcomeTitle} welcomeSubtitle={welcomeSubtitle} />
+      </div>
+    </div>
+  );
+}
+
+function Sidebar({ brand, plan }: { brand: string; plan: string }) {
+  const [open, setOpen] = useState(true);
+  const [selected, setSelected] = useState("Dashboard");
+  return (
+    <nav className={"sticky top-0 h-screen shrink-0 border-r transition-all duration-300 ease-in-out " + (open ? "w-64" : "w-16") + " border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-2 shadow-sm relative pb-16"}>
+      <TitleSection open={open} brand={brand} plan={plan} />
+      <div className="space-y-1 mb-8">
+        <Option Icon={Home} title="Dashboard" selected={selected} setSelected={setSelected} open={open} />
+        <Option Icon={DollarSign} title="Sales" selected={selected} setSelected={setSelected} open={open} notifs={3} />
+        <Option Icon={Monitor} title="View Site" selected={selected} setSelected={setSelected} open={open} />
+        <Option Icon={ShoppingCart} title="Products" selected={selected} setSelected={setSelected} open={open} />
+        <Option Icon={Tag} title="Tags" selected={selected} setSelected={setSelected} open={open} />
+        <Option Icon={BarChart3} title="Analytics" selected={selected} setSelected={setSelected} open={open} />
+        <Option Icon={Users} title="Members" selected={selected} setSelected={setSelected} open={open} notifs={12} />
+      </div>
+      {open && (
+        <div className="border-t border-gray-200 dark:border-gray-800 pt-4 space-y-1">
+          <div className="px-3 py-2 text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">Account</div>
+          <Option Icon={Settings} title="Settings" selected={selected} setSelected={setSelected} open={open} />
+          <Option Icon={HelpCircle} title="Help & Support" selected={selected} setSelected={setSelected} open={open} />
+        </div>
+      )}
+      <ToggleClose open={open} setOpen={setOpen} />
+    </nav>
+  );
+}
+
+function Option({ Icon, title, selected, setSelected, open, notifs }: { Icon: IconType; title: string; selected: string; setSelected: (t: string) => void; open: boolean; notifs?: number }) {
+  const isSelected = selected === title;
+  return (
+    <button onClick={() => setSelected(title)} className={"relative flex h-11 w-full items-center rounded-md transition-all duration-200 " + (isSelected ? "bg-blue-50 dark:bg-blue-900/50 text-blue-700 dark:text-blue-300 shadow-sm border-l-2 border-blue-500" : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-200")}>
+      <div className="grid h-full w-12 place-content-center"><Icon className="h-4 w-4" /></div>
+      {open && <span className="text-sm font-medium">{title}</span>}
+      {notifs && open ? <span className="absolute right-3 flex h-5 w-5 items-center justify-center rounded-full bg-blue-500 dark:bg-blue-600 text-xs text-white font-medium">{notifs}</span> : null}
+    </button>
+  );
+}
+
+function TitleSection({ open, brand, plan }: { open: boolean; brand: string; plan: string }) {
+  return (
+    <div className="mb-6 border-b border-gray-200 dark:border-gray-800 pb-4">
+      <div className="flex cursor-pointer items-center justify-between rounded-md p-2 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800">
+        <div className="flex items-center gap-3">
+          <Logo />
+          {open && (
+            <div>
+              <span className="block text-sm font-semibold text-gray-900 dark:text-gray-100">{brand}</span>
+              <span className="block text-xs text-gray-500 dark:text-gray-400">{plan}</span>
+            </div>
+          )}
+        </div>
+        {open && <ChevronDown className="h-4 w-4 text-gray-400 dark:text-gray-500" />}
+      </div>
+    </div>
+  );
+}
+
+function Logo() {
+  return (
+    <div className="grid size-10 shrink-0 place-content-center rounded-lg bg-gradient-to-br from-blue-500 to-blue-600 shadow-sm">
+      <svg width="20" height="auto" viewBox="0 0 50 39" fill="none" xmlns="http://www.w3.org/2000/svg" className="fill-white">
+        <path d="M16.4992 2H37.5808L22.0816 24.9729H1L16.4992 2Z" />
+        <path d="M17.4224 27.102L11.4192 36H33.5008L49 13.0271H32.7024L23.2064 27.102H17.4224Z" />
+      </svg>
+    </div>
+  );
+}
+
+function ToggleClose({ open, setOpen }: { open: boolean; setOpen: (v: boolean) => void }) {
+  return (
+    <button onClick={() => setOpen(!open)} className="absolute bottom-0 left-0 right-0 border-t border-gray-200 dark:border-gray-800 transition-colors hover:bg-gray-50 dark:hover:bg-gray-800">
+      <div className="flex items-center p-3">
+        <div className="grid size-10 place-content-center">
+          <ChevronsRight className={"h-4 w-4 transition-transform duration-300 text-gray-500 dark:text-gray-400 " + (open ? "rotate-180" : "")} />
+        </div>
+        {open && <span className="text-sm font-medium text-gray-600 dark:text-gray-300">Hide</span>}
+      </div>
+    </button>
+  );
+}
+
+const STATS = [
+  { Icon: DollarSign, box: "bg-blue-50 dark:bg-blue-900/20", ic: "text-blue-600 dark:text-blue-400", label: "Total Sales", value: "$24,567", delta: "+12% from last month" },
+  { Icon: Users, box: "bg-green-50 dark:bg-green-900/20", ic: "text-green-600 dark:text-green-400", label: "Active Users", value: "1,234", delta: "+5% from last week" },
+  { Icon: ShoppingCart, box: "bg-purple-50 dark:bg-purple-900/20", ic: "text-purple-600 dark:text-purple-400", label: "Orders", value: "456", delta: "+8% from yesterday" },
+  { Icon: Package, box: "bg-orange-50 dark:bg-orange-900/20", ic: "text-orange-600 dark:text-orange-400", label: "Products", value: "89", delta: "+3 new this week" },
+];
+const ACTIVITY: { Icon: IconType; title: string; desc: string; time: string; box: string; ic: string }[] = [
+  { Icon: DollarSign, title: "New sale recorded", desc: "Order #1234 completed", time: "2 min ago", box: "bg-green-50 dark:bg-green-900/20", ic: "text-green-600 dark:text-green-400" },
+  { Icon: Users, title: "New user registered", desc: "john.doe@example.com joined", time: "5 min ago", box: "bg-blue-50 dark:bg-blue-900/20", ic: "text-blue-600 dark:text-blue-400" },
+  { Icon: Package, title: "Product updated", desc: "iPhone 15 Pro stock updated", time: "10 min ago", box: "bg-purple-50 dark:bg-purple-900/20", ic: "text-purple-600 dark:text-purple-400" },
+  { Icon: Activity, title: "System maintenance", desc: "Scheduled backup completed", time: "1 hour ago", box: "bg-orange-50 dark:bg-orange-900/20", ic: "text-orange-600 dark:text-orange-400" },
+  { Icon: Bell, title: "New notification", desc: "Marketing campaign results", time: "2 hours ago", box: "bg-red-50 dark:bg-red-900/20", ic: "text-red-600 dark:text-red-400" },
+];
+const TOP = [["iPhone 15 Pro", "$1,199"], ["MacBook Air M2", "$1,099"], ["AirPods Pro", "$249"], ["iPad Air", "$599"]];
+
+function Content({ isDark, setIsDark, welcomeTitle, welcomeSubtitle }: { isDark: boolean; setIsDark: (v: boolean) => void; welcomeTitle: string; welcomeSubtitle: string }) {
+  return (
+    <div className="flex-1 bg-gray-50 dark:bg-gray-950 p-6 overflow-auto">
+      <div className="flex items-center justify-between mb-8">
+        <div>
+          <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">{welcomeTitle}</h1>
+          <p className="text-gray-600 dark:text-gray-400 mt-1">{welcomeSubtitle}</p>
+        </div>
+        <div className="flex items-center gap-4">
+          <button className="relative p-2 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+            <Bell className="h-5 w-5" /><span className="absolute -top-1 -right-1 h-3 w-3 bg-red-500 rounded-full" />
+          </button>
+          <button onClick={() => setIsDark(!isDark)} className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-800 hover:text-gray-900 dark:hover:text-gray-100 transition-colors">
+            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+          <button className="p-2 rounded-lg bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"><User className="h-5 w-5" /></button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        {STATS.map((s, i) => (
+          <div key={i} className="p-6 rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shadow-sm hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between mb-4">
+              <div className={"p-2 rounded-lg " + s.box}><s.Icon className={"h-5 w-5 " + s.ic} /></div>
+              <TrendingUp className="h-4 w-4 text-green-500" />
+            </div>
+            <h3 className="font-medium text-gray-600 dark:text-gray-400 mb-1">{s.label}</h3>
+            <p className="text-2xl font-bold text-gray-900 dark:text-gray-100">{s.value}</p>
+            <p className="text-sm text-green-600 dark:text-green-400 mt-1">{s.delta}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <div className="lg:col-span-2">
+          <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100">Recent Activity</h3>
+              <button className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 font-medium">View all</button>
+            </div>
+            <div className="space-y-4">
+              {ACTIVITY.map((a, i) => (
+                <div key={i} className="flex items-center space-x-4 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors cursor-pointer">
+                  <div className={"p-2 rounded-lg " + a.box}><a.Icon className={"h-4 w-4 " + a.ic} /></div>
+                  <div className="flex-1 min-w-0">
+                    <p className="text-sm font-medium text-gray-900 dark:text-gray-100 truncate">{a.title}</p>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 truncate">{a.desc}</p>
+                  </div>
+                  <div className="text-xs text-gray-400 dark:text-gray-500">{a.time}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-6">
+          <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Quick Stats</h3>
+            <div className="space-y-4">
+              {[["Conversion Rate", "3.2%", "32%", "bg-blue-500"], ["Bounce Rate", "45%", "45%", "bg-orange-500"], ["Page Views", "8.7k", "87%", "bg-green-500"]].map((q, i) => (
+                <React.Fragment key={i}>
+                  <div className="flex justify-between items-center">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">{q[0]}</span>
+                    <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{q[1]}</span>
+                  </div>
+                  <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2"><div className={"h-2 rounded-full " + q[3]} style={{ width: q[2] }} /></div>
+                </React.Fragment>
+              ))}
+            </div>
+          </div>
+          <div className="rounded-xl border border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 p-6 shadow-sm">
+            <h3 className="text-lg font-semibold text-gray-900 dark:text-gray-100 mb-4">Top Products</h3>
+            <div className="space-y-3">
+              {TOP.map(([name, price], i) => (
+                <div key={i} className="flex items-center justify-between py-2">
+                  <span className="text-sm text-gray-600 dark:text-gray-400">{name}</span>
+                  <span className="text-sm font-medium text-gray-900 dark:text-gray-100">{price}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}`;
+
+
+
+const dashboardAnalyticsComponent = `"use client";
+import { useState } from "react";
+import { LayoutGrid, BarChart3, Users, CreditCard, Settings, Search, Moon, Sun, Bell, TrendingUp, TrendingDown } from "lucide-react";
+
+interface DashboardAnalyticsProps {
+  brand?: string;
+  title?: string;
+  kpis?: string[];        // "label::value::delta"
+  series?: string[];      // area chart values "12,19,9,22,17,25,20,28"  (single string in list[0])
+  bars?: string[];        // "label::value"
+  defaultDark?: boolean;
+}
+
+const parseKpi = (a: string[]) => a.map((r) => { const [label, value, delta] = r.split("::"); return { label: (label || "").trim(), value: (value || "").trim(), delta: (delta || "").trim() }; });
+const parseBar = (a: string[]) => a.map((r) => { const [label, value] = r.split("::"); return { label: (label || "").trim(), value: Number(value) || 0 }; });
+
+function AreaChart({ pts, accent }: { pts: number[]; accent: string }) {
+  const max = Math.max(1, ...pts);
+  const n = pts.length;
+  const coords = pts.map((v, i) => [n === 1 ? 0 : (i / (n - 1)) * 300, 120 - (v / max) * 100]);
+  const line = coords.map((c, i) => (i === 0 ? "M" : "L") + c[0].toFixed(1) + " " + c[1].toFixed(1)).join(" ");
+  return (
+    <svg viewBox="0 0 300 130" preserveAspectRatio="none" className="h-40 w-full">
+      <path d={line + " L300 130 L0 130 Z"} fill={accent} opacity={0.14} />
+      <path d={line} fill="none" stroke={accent} strokeWidth={2.5} strokeLinejoin="round" strokeLinecap="round" />
+      {coords.map((c, i) => <circle key={i} cx={c[0]} cy={c[1]} r={2.5} fill={accent} />)}
+    </svg>
+  );
+}
+
+/** Analytics dashboard model — icon sidebar, KPI row, area + bar charts, and a
+ *  recent-orders table. Self-contained; dark mode scoped to its wrapper. */
+export default function DashboardAnalytics({
+  brand = "Efferd",
+  title = "Analytics",
+  kpis = ["Revenue::$84,254::+12.5%", "Orders::2,412::+3.2%", "Customers::1,210::+8.1%", "Refunds::$1,204::-2.4%"],
+  series = ["18,24,20,31,27,38,33,44,40,52"],
+  bars = ["Mon::40", "Tue::62", "Wed::48", "Thu::71", "Fri::58", "Sat::80", "Sun::66"],
+  defaultDark = true,
+}: DashboardAnalyticsProps) {
+  const [dark, setDark] = useState(defaultDark);
+  const accent = "#6366f1";
+  const ks = parseKpi(kpis);
+  const pts = (series[0] || "").split(",").map((x) => Number(x.trim()) || 0);
+  const bs = parseBar(bars);
+  const bmax = Math.max(1, ...bs.map((b) => b.value));
+  const nav = [LayoutGrid, BarChart3, Users, CreditCard, Settings];
+
+  return (
+    <div className={dark ? "dark" : ""}>
+      <div className="flex min-h-screen w-full bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        {/* icon rail */}
+        <aside className="sticky top-0 hidden h-screen w-16 shrink-0 flex-col items-center gap-2 border-r border-gray-200 bg-white py-4 dark:border-gray-800 dark:bg-gray-900 sm:flex">
+          <div className="mb-4 grid h-9 w-9 place-content-center rounded-lg text-white" style={{ background: accent }}>{brand.slice(0, 1)}</div>
+          {nav.map((Icon, i) => (
+            <button key={i} className={"grid h-10 w-10 place-content-center rounded-lg " + (i === 0 ? "bg-indigo-50 text-indigo-600 dark:bg-indigo-900/40 dark:text-indigo-300" : "text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800")}>
+              <Icon className="h-5 w-5" />
+            </button>
+          ))}
+        </aside>
+
+        <div className="flex-1 overflow-auto p-6">
+          {/* topbar */}
+          <div className="mb-6 flex items-center justify-between gap-4">
+            <div>
+              <h1 className="text-2xl font-bold">{title}</h1>
+              <p className="text-sm text-gray-500 dark:text-gray-400">Overview of your store performance</p>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="hidden items-center gap-2 rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-900 md:flex">
+                <Search className="h-4 w-4" /> <span>Search…</span>
+              </div>
+              <button className="relative grid h-10 w-10 place-content-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-gray-900"><Bell className="h-4 w-4" /><span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-red-500" /></button>
+              <button onClick={() => setDark(!dark)} className="grid h-10 w-10 place-content-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-gray-900">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+            </div>
+          </div>
+
+          {/* KPIs */}
+          <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {ks.map((k, i) => {
+              const up = !k.delta.startsWith("-");
+              return (
+                <div key={i} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+                  <div className="text-sm text-gray-500 dark:text-gray-400">{k.label}</div>
+                  <div className="mt-1 text-2xl font-bold">{k.value}</div>
+                  <div className={"mt-1 flex items-center gap-1 text-xs " + (up ? "text-green-600 dark:text-green-400" : "text-red-600 dark:text-red-400")}>
+                    {up ? <TrendingUp className="h-3.5 w-3.5" /> : <TrendingDown className="h-3.5 w-3.5" />}{k.delta}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* charts */}
+          <div className="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-3">
+            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900 lg:col-span-2">
+              <div className="mb-4 flex items-center justify-between"><h3 className="font-semibold">Revenue</h3><span className="text-xs text-gray-500 dark:text-gray-400">Last 10 periods</span></div>
+              <AreaChart pts={pts} accent={accent} />
+            </div>
+            <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+              <h3 className="mb-4 font-semibold">Weekly orders</h3>
+              <div className="flex h-40 items-end gap-2">
+                {bs.map((b, i) => (
+                  <div key={i} className="flex flex-1 flex-col items-center gap-2">
+                    <div className="flex w-full flex-1 items-end"><div className="w-full rounded-t-md" style={{ height: (b.value / bmax) * 100 + "%", background: accent, minHeight: 2 }} /></div>
+                    <div className="text-[10px] text-gray-500 dark:text-gray-400">{b.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* table */}
+          <div className="rounded-xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="flex items-center justify-between border-b border-gray-200 p-5 dark:border-gray-800"><h3 className="font-semibold">Recent orders</h3><button className="text-sm font-medium text-indigo-600 dark:text-indigo-400">View all</button></div>
+            <table className="w-full text-left text-sm">
+              <thead><tr className="text-gray-500 dark:text-gray-400"><th className="px-5 py-3 font-medium">Order</th><th className="px-5 py-3 font-medium">Customer</th><th className="px-5 py-3 font-medium">Status</th><th className="px-5 py-3 font-medium">Total</th></tr></thead>
+              <tbody>
+                {[["#1042", "Jane Cooper", "Paid", "$129"], ["#1041", "Cody Fisher", "Pending", "$89"], ["#1040", "Esther Howard", "Paid", "$240"], ["#1039", "Jenny Wilson", "Refunded", "$45"]].map((r, i) => (
+                  <tr key={i} className="border-t border-gray-100 dark:border-gray-800">
+                    <td className="px-5 py-3 font-medium">{r[0]}</td>
+                    <td className="px-5 py-3 text-gray-600 dark:text-gray-300">{r[1]}</td>
+                    <td className="px-5 py-3"><span className={"rounded-full px-2 py-0.5 text-xs " + (r[2] === "Paid" ? "bg-green-100 text-green-700 dark:bg-green-900/40 dark:text-green-300" : r[2] === "Pending" ? "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300" : "bg-red-100 text-red-700 dark:bg-red-900/40 dark:text-red-300")}>{r[2]}</span></td>
+                    <td className="px-5 py-3 font-medium">{r[3]}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}`;
+
+const dashboardKanbanComponent = `"use client";
+import { useState } from "react";
+import { Plus, MoreHorizontal, Moon, Sun, Search } from "lucide-react";
+
+interface DashboardKanbanProps {
+  brand?: string;
+  title?: string;
+  columns?: string[];     // "Column::Card A;Card B;Card C"
+  defaultDark?: boolean;
+}
+
+const DOT = ["#6366f1", "#f59e0b", "#10b981", "#ef4444", "#06b6d4"];
+const parseCols = (a: string[]) => a.map((r) => { const [name, cards] = r.split("::"); return { name: (name || "").trim(), cards: (cards || "").split(";").map((c) => c.trim()).filter(Boolean) }; });
+
+/** Kanban / project-board dashboard model — columns of draggable-looking cards
+ *  with per-column add. Self-contained; dark scoped to wrapper. */
+export default function DashboardKanban({
+  brand = "Boardly",
+  title = "Sprint board",
+  columns = ["Backlog::Research competitors;Draft spec;Collect feedback", "In progress::Design system;Auth flow", "Review::Landing page", "Done::Project setup;CI pipeline"],
+  defaultDark = true,
+}: DashboardKanbanProps) {
+  const [dark, setDark] = useState(defaultDark);
+  const [cols, setCols] = useState(() => parseCols(columns));
+  const accent = "#6366f1";
+
+  const addCard = (ci: number) => {
+    setCols((prev) => prev.map((c, i) => (i === ci ? { ...c, cards: [...c.cards, "New task"] } : c)));
+  };
+
+  return (
+    <div className={dark ? "dark" : ""}>
+      <div className="flex min-h-screen w-full flex-col bg-gray-50 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        {/* topbar */}
+        <header className="flex items-center justify-between border-b border-gray-200 bg-white px-6 py-4 dark:border-gray-800 dark:bg-gray-900">
+          <div className="flex items-center gap-3">
+            <span className="grid h-9 w-9 place-content-center rounded-lg text-white" style={{ background: accent }}>{brand.slice(0, 1)}</span>
+            <div>
+              <div className="text-sm font-semibold">{brand}</div>
+              <div className="text-xs text-gray-500 dark:text-gray-400">{title}</div>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <div className="hidden items-center gap-2 rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-500 dark:border-gray-800 dark:bg-gray-950 md:flex"><Search className="h-4 w-4" />Search</div>
+            <button onClick={() => setDark(!dark)} className="grid h-10 w-10 place-content-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-gray-900">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+            <button className="rounded-lg px-4 py-2 text-sm font-medium text-white" style={{ background: accent }}>+ New</button>
+          </div>
+        </header>
+
+        {/* board */}
+        <div className="flex flex-1 gap-4 overflow-x-auto p-6">
+          {cols.map((col, ci) => (
+            <div key={ci} className="flex w-72 shrink-0 flex-col rounded-xl border border-gray-200 bg-white dark:border-gray-800 dark:bg-gray-900">
+              <div className="flex items-center justify-between px-4 py-3">
+                <div className="flex items-center gap-2">
+                  <span className="h-2.5 w-2.5 rounded-full" style={{ background: DOT[ci % DOT.length] }} />
+                  <span className="text-sm font-semibold">{col.name}</span>
+                  <span className="rounded-full bg-gray-100 px-1.5 text-xs text-gray-500 dark:bg-gray-800 dark:text-gray-400">{col.cards.length}</span>
+                </div>
+                <button className="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200"><MoreHorizontal className="h-4 w-4" /></button>
+              </div>
+              <div className="flex-1 space-y-2 px-3 pb-3">
+                {col.cards.map((card, i) => (
+                  <div key={i} className="cursor-grab rounded-lg border border-gray-200 bg-gray-50 p-3 shadow-sm transition-shadow hover:shadow-md dark:border-gray-800 dark:bg-gray-950">
+                    <div className="text-sm font-medium">{card}</div>
+                    <div className="mt-2 flex items-center justify-between">
+                      <span className="rounded-full px-2 py-0.5 text-[10px]" style={{ background: DOT[ci % DOT.length] + "22", color: DOT[ci % DOT.length] }}>{col.name}</span>
+                      <div className="flex -space-x-1.5">
+                        {[0, 1].map((a) => <span key={a} className="grid h-5 w-5 place-content-center rounded-full border border-white text-[9px] text-white dark:border-gray-900" style={{ background: DOT[(ci + a) % DOT.length] }}>{String.fromCharCode(65 + ((ci + a + i) % 26))}</span>)}
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                <button onClick={() => addCard(ci)} className="flex w-full items-center gap-1.5 rounded-lg px-2 py-2 text-sm text-gray-500 hover:bg-gray-100 dark:text-gray-400 dark:hover:bg-gray-800"><Plus className="h-4 w-4" /> Add card</button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}`;
+
+const dashboardFinanceComponent = `"use client";
+import { useState } from "react";
+import { ArrowUpRight, ArrowDownRight, Moon, Sun, Wallet, CreditCard, Plus } from "lucide-react";
+
+interface DashboardFinanceProps {
+  brand?: string;
+  balance?: string;
+  categories?: string[];   // "label::value"
+  transactions?: string[]; // "name::amount::date"
+  defaultDark?: boolean;
+}
+
+const SEG = ["#6366f1", "#22d3ee", "#f59e0b", "#10b981", "#f472b6"];
+const parseCat = (a: string[]) => a.map((r) => { const [label, value] = r.split("::"); return { label: (label || "").trim(), value: Number(value) || 0 }; });
+const parseTx = (a: string[]) => a.map((r) => { const [name, amount, date] = r.split("::"); return { name: (name || "").trim(), amount: (amount || "").trim(), date: (date || "").trim() }; });
+
+/** Finance / wallet dashboard model — balance card, spend donut and a
+ *  transactions list. Self-contained; dark scoped to wrapper. */
+export default function DashboardFinance({
+  brand = "Vaultly",
+  balance = "$48,920.50",
+  categories = ["Housing::1200", "Food::640", "Transport::320", "Fun::280", "Other::180"],
+  transactions = ["Apple Store::-$1,299::Today", "Salary::+$6,400::Yesterday", "Whole Foods::-$86::Mon", "Netflix::-$15::Sun", "Client payment::+$2,100::Sat"],
+  defaultDark = true,
+}: DashboardFinanceProps) {
+  const [dark, setDark] = useState(defaultDark);
+  const accent = "#6366f1";
+  const cats = parseCat(categories);
+  const total = Math.max(1, cats.reduce((s, c) => s + c.value, 0));
+  const txs = parseTx(transactions);
+
+  let off = 0;
+  return (
+    <div className={dark ? "dark" : ""}>
+      <div className="min-h-screen w-full bg-gray-50 p-6 text-gray-900 dark:bg-gray-950 dark:text-gray-100">
+        <div className="mx-auto max-w-5xl">
+          {/* topbar */}
+          <div className="mb-6 flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <span className="grid h-9 w-9 place-content-center rounded-lg text-white" style={{ background: accent }}><Wallet className="h-4 w-4" /></span>
+              <div className="text-lg font-semibold">{brand}</div>
+            </div>
+            <button onClick={() => setDark(!dark)} className="grid h-10 w-10 place-content-center rounded-lg border border-gray-200 bg-white text-gray-500 dark:border-gray-800 dark:bg-gray-900">{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</button>
+          </div>
+
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+            {/* balance card */}
+            <div className="rounded-2xl p-6 text-white shadow-lg lg:col-span-2" style={{ background: "linear-gradient(135deg," + accent + ",#0b1020)" }}>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-white/70">Total balance</span>
+                <CreditCard className="h-5 w-5 text-white/70" />
+              </div>
+              <div className="mt-2 text-4xl font-bold tracking-tight">{balance}</div>
+              <div className="mt-6 flex gap-3">
+                <button className="flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2 text-sm font-medium backdrop-blur"><Plus className="h-4 w-4" /> Add funds</button>
+                <button className="flex items-center gap-1.5 rounded-lg bg-white/15 px-4 py-2 text-sm font-medium backdrop-blur"><ArrowUpRight className="h-4 w-4" /> Send</button>
+              </div>
+            </div>
+
+            {/* spend donut */}
+            <div className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm dark:border-gray-800 dark:bg-gray-900">
+              <h3 className="mb-4 font-semibold">Spending</h3>
+              <div className="flex items-center gap-4">
+                <svg viewBox="0 0 42 42" className="h-28 w-28 -rotate-90">
+                  {cats.map((c, i) => {
+                    const dash = (c.value / total) * 100;
+                    const seg = <circle key={i} cx="21" cy="21" r="15.9155" fill="transparent" stroke={SEG[i % SEG.length]} strokeWidth="5" strokeDasharray={dash + " " + (100 - dash)} strokeDashoffset={-off} />;
+                    off += dash;
+                    return seg;
+                  })}
+                </svg>
+                <div className="space-y-1.5">
+                  {cats.map((c, i) => (
+                    <div key={i} className="flex items-center gap-2 text-xs">
+                      <span className="h-2.5 w-2.5 rounded-full" style={{ background: SEG[i % SEG.length] }} />
+                      <span className="text-gray-600 dark:text-gray-300">{c.label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* transactions */}
+          <div className="mt-6 rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-gray-900">
+            <div className="border-b border-gray-200 p-5 dark:border-gray-800"><h3 className="font-semibold">Recent transactions</h3></div>
+            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+              {txs.map((t, i) => {
+                const inc = t.amount.startsWith("+");
+                return (
+                  <div key={i} className="flex items-center justify-between px-5 py-3.5">
+                    <div className="flex items-center gap-3">
+                      <span className={"grid h-9 w-9 place-content-center rounded-full " + (inc ? "bg-green-100 text-green-600 dark:bg-green-900/40 dark:text-green-400" : "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300")}>{inc ? <ArrowDownRight className="h-4 w-4" /> : <ArrowUpRight className="h-4 w-4" />}</span>
+                      <div>
+                        <div className="text-sm font-medium">{t.name}</div>
+                        <div className="text-xs text-gray-500 dark:text-gray-400">{t.date}</div>
+                      </div>
+                    </div>
+                    <div className={"text-sm font-semibold " + (inc ? "text-green-600 dark:text-green-400" : "")}>{t.amount}</div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}`;
+
+
+
+const sharinganHeroComponent = `import { useEffect, useMemo, useRef, useState } from "react";
+import * as THREE from "three";
+
+const NOISE = \`
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7)))*43758.5453); }
+float noise(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.0-2.0*f);
+  float a=hash(i),b=hash(i+vec2(1.0,0.0)),c=hash(i+vec2(0.0,1.0)),d=hash(i+vec2(1.0,1.0));
+  return mix(mix(a,b,f.x),mix(c,d,f.x),f.y); }
+float fbm(vec2 p){ float v=0.0,a=0.5; for(int i=0;i<5;i++){ v+=a*noise(p); p*=2.03; a*=0.5; } return v; }\`;
+
+const VERT = \`varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }\`;
+
+const SCENE_FRAG = \`
+precision highp float;
+\${NOISE}
+uniform vec2 uRes; uniform float uTime; uniform vec2 uMouse;
+uniform float uBlink; uniform float uRot; uniform float uGlow; uniform int uVariant; uniform int uTheme; uniform float uFlash;
+uniform vec3 uIris; uniform vec3 uGlowColor; uniform vec3 uBg; uniform float uGap;
+varying vec2 vUv;
+
+mat2 rot(float a){ float s=sin(a),c=cos(a); return mat2(c,-s,s,c); }
+
+float pattern(vec2 rp, float r, int v){
+  float ink = smoothstep(0.014,0.0, abs(r-0.20));           // central ring
+  if(v==0){
+    for(int i=0;i<3;i++){
+      float a = radians(float(i)*120.0);
+      vec2 dir = vec2(cos(a),sin(a));
+      float head = smoothstep(0.066,0.052, length(rp - dir*0.30));
+      vec2 q = rp - dir*0.205; q = rot(-a - 1.9)*q; q.x *= 2.7;
+      float tail = smoothstep(0.052,0.04, length(q));
+      ink = max(ink, max(head, tail));
+    }
+    ink = max(ink, smoothstep(0.10,0.088, r));
+  } else if(v==1){
+    float blade = sin(3.0*atan(rp.y,rp.x) + r*7.0);
+    ink = max(ink, smoothstep(0.55,0.82, blade)*smoothstep(0.32,0.30,r)*smoothstep(0.085,0.095,r));
+    ink = max(ink, smoothstep(0.09,0.076, r));
+  } else if(v==2){
+    ink = max(ink, smoothstep(0.18,0.155, r));
+    float flame = fbm(rp*6.0 + uTime*0.8);
+    ink = max(ink, smoothstep(0.32,0.28,r)*smoothstep(0.22,0.25,r)*step(0.5,flame));
+  } else {
+    ink = max(ink, smoothstep(0.02,0.0, abs(sin(r*44.0)))*smoothstep(0.40,0.38,r));
+    for(int i=0;i<6;i++){ float a=radians(float(i)*60.0); ink = max(ink, smoothstep(0.04,0.026, length(rp-vec2(cos(a),sin(a))*0.25))); }
+    ink = max(ink, smoothstep(0.07,0.056, r));
+  }
+  return clamp(ink,0.0,1.0);
+}
+
+// realistic-ish eye. returns rgb + eyelid mask; frame = soft socket shadow band
+vec4 eyeAt(vec2 q, float inner, out float frame){
+  float W=1.05, H=0.58;
+  float xn = clamp(q.x/W,-1.0,1.0);
+  float arch = 1.0 - xn*xn;
+  float yUp = H*arch, yLo = -H*0.70*arch;
+  yUp = mix(yUp, yLo+0.004, clamp(uBlink,0.0,1.0));
+  float inUp = smoothstep(0.012,0.0, q.y - yUp);
+  float inLo = smoothstep(0.012,0.0, yLo - q.y);
+  float mask = inUp*inLo*step(abs(q.x),W);
+  float sd = max(q.y-yUp, max(yLo-q.y, abs(q.x)-W));       // signed dist outside
+  frame = smoothstep(0.34,0.0, sd) * (1.0-mask);
+
+  vec2 iCtr = uMouse*0.22;
+  vec2 ip = q - iCtr; float r0=length(ip); ip *= 1.0 + r0*r0*0.15;
+  float r = length(ip); float R=0.5;
+
+  // eyeball sphere shading + off-white sclera
+  vec3 sclera = vec3(0.86,0.85,0.82);
+  sclera *= 0.82 + 0.18*smoothstep(1.0,0.0,length(q));
+  sclera += vec3(0.34,0.05,0.05)*pow(smoothstep(0.42,0.95,length(q)),1.5)*(0.35+fbm(q*20.0)*0.9); // fine veins
+  float lidShadow = 1.0 - smoothstep(yUp-0.42, yUp-0.05, q.y);   // dark under upper lid
+  sclera *= mix(1.0, 0.5, lidShadow);
+  sclera *= mix(0.85,1.0, smoothstep(yLo, yLo+0.28, q.y));
+  vec3 eye = sclera;
+
+  if(r < R+0.03){
+    vec2 rp = rot(uRot)*ip;
+    float radial = pow(clamp(1.0-r/R,0.0,1.0),1.6);
+    float fibers = 0.5+0.5*sin(atan(rp.y,rp.x)*120.0 + r*36.0);
+    float fibers2 = fbm(vec2(atan(rp.y,rp.x)*6.0, r*10.0));
+    vec3 base = uVariant==2 ? uIris*0.22 : uIris;
+    vec3 irisCol = base * (0.22 + 0.78*radial);
+    irisCol *= 0.80 + 0.32*fibers*radial + 0.12*fibers2;
+    irisCol *= mix(1.0,0.10, smoothstep(R-0.09,R,r));       // soft dark limbal ring
+    irisCol += base*0.10*smoothstep(0.16,0.0,abs(r-0.30));  // inner brightening
+    if(uVariant==2){ irisCol += uGlowColor*smoothstep(0.02,0.0,abs(sin(r*46.0)))*0.7; }
+    float ink = pattern(rp, r, uVariant);
+    irisCol = mix(irisCol, vec3(0.008), ink);
+    // ambient occlusion where iris meets sclera
+    irisCol *= mix(0.6,1.0, smoothstep(R,R-0.05,r));
+    float irisMask = smoothstep(R+0.012, R-0.012, r);
+    eye = mix(eye, irisCol, irisMask);
+  }
+
+  // caruncle (tear duct) at inner corner
+  float car = smoothstep(0.13,0.0, length(q - vec2(inner*(W-0.14), -0.03)));
+  eye = mix(eye, vec3(0.5,0.28,0.30), car*0.6);
+
+  // glossy corneal reflections
+  vec2 light = vec2(-0.16,0.22) + iCtr*0.4;
+  eye += vec3(1.0)*smoothstep(0.045,0.0, length(q-light))*1.0;                 // sharp catchlight
+  eye += vec3(0.9,0.95,1.0)*smoothstep(0.18,0.0, length(q-light))*0.18;        // broad soft gloss
+  eye += vec3(0.8,0.86,1.0)*smoothstep(0.028,0.0, abs(q.y-(yLo+0.035)))*0.16;  // wet lower rim
+
+  // eyeliner rim + lash hint along the lids (inside mask)
+  float rimU = smoothstep(0.022,0.0, abs(q.y-yUp))*step(abs(q.x),W*0.97);
+  float rimL = smoothstep(0.016,0.0, abs(q.y-yLo))*step(abs(q.x),W*0.9);
+  eye = mix(eye, vec3(0.02), max(rimU*0.9, rimL*0.5));
+
+  return vec4(eye, mask);
+}
+
+void main(){
+  vec2 p = (vUv*2.0-1.0);
+  p.x *= uRes.x/uRes.y;
+
+  vec3 col;
+  if(uTheme==1){
+    // ── thunder / storm ──
+    float clouds = fbm(p*1.4 + vec2(uTime*0.05, -uTime*0.03));
+    col = mix(vec3(0.006,0.007,0.012), vec3(0.05,0.06,0.09), clouds);
+    col += vec3(0.55,0.68,1.0) * uFlash * (0.25 + clouds*0.9);   // lightning lights the clouds
+    col += vec3(0.7,0.8,1.0) * uFlash * pow(max(0.0, 0.6-abs(p.x)),2.0) * 0.4;
+  } else {
+    // ── red chakra wind ──
+    vec2 w = p*1.4;
+    float warp = fbm(w*1.3 + vec2(uTime*0.25,-uTime*0.5));
+    float f = fbm(w*1.6 + warp*1.6 + vec2(-uTime*0.6,uTime*0.2));
+    float streak = 0.5+0.5*sin(p.y*22.0 + f*10.0 - uTime*3.0);
+    col = uBg;
+    col += vec3(0.55,0.05,0.03)*pow(smoothstep(0.35,0.95,f),1.6);
+    col += vec3(0.9,0.15,0.05)*pow(streak,4.0)*smoothstep(0.4,0.9,f)*0.6;
+    col += vec3(1.0,0.3,0.1)*pow(max(0.0,f-0.75),2.0)*3.0;
+  }
+
+  vec2 cL = vec2(-uGap, 0.02), cR = vec2(uGap, 0.02);
+  float frL, frR;
+  vec4 L = eyeAt((p - cL)*1.9, 1.0, frL);
+  vec4 R = eyeAt((p - cR)*1.9, -1.0, frR);
+  col *= mix(1.0, 0.32, clamp(frL+frR,0.0,1.0));      // socket shadow
+  col = mix(col, L.rgb, L.a);
+  col = mix(col, R.rgb, R.a);
+
+  float aura = smoothstep(0.7,0.12, length(p-cL)) + smoothstep(0.7,0.12, length(p-cR));
+  float auraMul = uTheme==1 ? 0.10 : 0.26;
+  col += uGlowColor * aura * uGlow * auraMul;
+  col += vec3(0.55,0.65,0.95) * uFlash * (L.a+R.a) * 0.6;   // eyes lit by lightning
+
+  gl_FragColor = vec4(col, 1.0);
+}\`;
+
+const POST_FRAG = \`
+precision highp float;
+\${NOISE}
+uniform sampler2D uScene; uniform vec2 uRes; uniform float uTime;
+varying vec2 vUv;
+void main(){
+  vec2 uv = vUv; vec2 dir = uv-0.5;
+  float ca = 0.003 + dot(dir,dir)*0.012;
+  vec3 col = vec3(texture2D(uScene, uv+dir*ca).r, texture2D(uScene, uv).g, texture2D(uScene, uv-dir*ca).b);
+  vec3 bloom = vec3(0.0); float tot=0.0;
+  for(int i=-2;i<=2;i++){ for(int j=-2;j<=2;j++){
+    vec2 o = vec2(float(i),float(j))*(2.6/uRes);
+    vec3 s = texture2D(uScene, uv+o).rgb;
+    float br = max(0.0, max(s.r,max(s.g,s.b))-0.62);
+    float wt = 1.0/(1.0+float(i*i+j*j));
+    bloom += s*br*wt; tot+=wt;
+  }}
+  col += (bloom/tot)*1.6;
+  col += (noise(uv*uRes*0.6 + uTime*40.0)-0.5)*0.05;
+  col *= 1.0 - dot(dir,dir)*0.95;
+  col.r *= 1.04; col.b *= 0.98;
+  gl_FragColor = vec4(col,1.0);
+}\`;
+
+const FX_CSS =
+  "@keyframes shg-feather{0%{transform:translateY(-14vh) rotate(0deg);opacity:0}12%{opacity:.85}100%{transform:translateY(116vh) rotate(300deg);opacity:.1}}" +
+  "@keyframes shg-crow{0%{transform:translateX(-14vw) translateY(0)}50%{transform:translateX(50vw) translateY(-5vh)}100%{transform:translateX(116vw) translateY(3vh)}}" +
+  "@keyframes shg-flap{0%,100%{transform:scaleY(1)}50%{transform:scaleY(.5)}}" +
+  "@keyframes shg-bolt{0%{opacity:0}5%{opacity:1}12%{opacity:.15}20%{opacity:.9}34%{opacity:0}100%{opacity:0}}" +
+  "@keyframes shg-flash{0%{opacity:0}4%{opacity:.55}18%{opacity:.05}28%{opacity:.4}44%{opacity:0}100%{opacity:0}}";
+
+interface SharinganHeroProps {
+  eyebrow?: string; title?: string; subtitle?: string; japanese?: string;
+  theme?: "chakra" | "thunder";
+  spinSpeed?: number; glowStrength?: number;
+  irisColor?: string; glowColor?: string;
+  accent?: string; bg?: string; fg?: string;
+}
+const col = (hex: string) => new THREE.Color(hex);
+const NAMES_JP = ["写輪眼", "万華鏡写輪眼", "天照", "輪廻眼"];
+const NAMES_EN = ["Sharingan", "Mangekyō", "Amaterasu", "Rinnegan"];
+const boltPath = () => { let x = 50, y = 0; const pts = [[50, 0]]; while (y < 62) { y += 5 + Math.random() * 8; x += (Math.random() - 0.5) * 16; pts.push([x, y]); } return pts.map((p) => p.join(",")).join(" "); };
+
+/** Sharingan (cinematic, themed) — two realistic eyes that morph through variants
+ *  on each blink, with post FX (bloom/CA/grain/vignette), smooth mouse tracking,
+ *  Japanese overlay, and switchable theme: red-chakra "wind" or "thunder" storm
+ *  with lightning, crows and falling feathers. */
+export default function SharinganHero({
+  eyebrow = "写輪眼 — SHARINGAN",
+  title = "It sees everything.",
+  subtitle = "Two eyes watch from a storm of red chakra — shifting through Sharingan, Mangekyō, Amaterasu and Rinnegan with every blink.",
+  japanese = "全てを見通す目",
+  theme = "chakra",
+  spinSpeed = 0.8, glowStrength = 1.0,
+  irisColor = "#c1121f", glowColor = "#ff2a2a",
+  accent = "#ff5a5a", bg = "#050307", fg = "#ffffff",
+}: SharinganHeroProps) {
+  const ref = useRef<HTMLCanvasElement>(null);
+  const sectionRef = useRef<HTMLElement>(null);
+  const params = useRef<any>({});
+  params.current = { spinSpeed, glowStrength, irisColor, glowColor, bg, theme };
+  const [variant, setVariant] = useState(0);
+  const [strike, setStrike] = useState<{ id: number; x: number; d: string } | null>(null);
+  const [feathers, setFeathers] = useState<{ left: number; delay: number; dur: number; size: number }[]>([]);
+  const isThunder = theme === "thunder";
+
+  useEffect(() => {
+    if (!document.getElementById("sharingan-jp")) {
+      const l = document.createElement("link");
+      l.id = "sharingan-jp"; l.rel = "stylesheet";
+      l.href = "https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Shippori+Mincho:wght@600&display=swap";
+      document.head.appendChild(l);
+    }
+    if (!document.getElementById("sharingan-fx")) {
+      const s = document.createElement("style");
+      s.id = "sharingan-fx"; s.textContent = FX_CSS; document.head.appendChild(s);
+    }
+    // feathers generated client-side (avoids SSR hydration mismatch)
+    setFeathers(Array.from({ length: 16 }, () => ({ left: Math.random() * 100, delay: Math.random() * 8, dur: 7 + Math.random() * 7, size: 12 + Math.random() * 20 })));
+  }, []);
+
+  useEffect(() => {
+    const canvas = ref.current;
+    const section = sectionRef.current;
+    if (!canvas || !section) return;
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+
+    const rt = new THREE.WebGLRenderTarget(1, 1);
+    const su = {
+      uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(0, 0) },
+      uBlink: { value: 0 }, uRot: { value: 0 }, uGlow: { value: 1 }, uVariant: { value: 0 }, uTheme: { value: theme === "thunder" ? 1 : 0 }, uFlash: { value: 0 }, uGap: { value: 0.82 },
+      uIris: { value: col(irisColor) }, uGlowColor: { value: col(glowColor) }, uBg: { value: col(bg) },
+    };
+    const pu = { uScene: { value: rt.texture }, uRes: { value: new THREE.Vector2(1, 1) }, uTime: { value: 0 } };
+    const sceneScene = new THREE.Scene();
+    sceneScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: SCENE_FRAG, uniforms: su })));
+    const postScene = new THREE.Scene();
+    postScene.add(new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: POST_FRAG, uniforms: pu })));
+    const cam = new THREE.Camera();
+
+    let mx = 0, my = 0, tmx = 0, tmy = 0;
+    const onMove = (e: MouseEvent) => { const r = section.getBoundingClientRect(); tmx = ((e.clientX - r.left) / r.width - 0.5) * 2; tmy = -((e.clientY - r.top) / r.height - 0.5) * 2; };
+    const onLeave = () => { tmx = 0; tmy = 0; };
+    section.addEventListener("mousemove", onMove);
+    section.addEventListener("mouseleave", onLeave);
+
+    const resize = () => {
+      const w = canvas.clientWidth || 1, h = canvas.clientHeight || 1, dpr = Math.min(devicePixelRatio, 2);
+      renderer.setSize(w, h, false); rt.setSize(Math.round(w * dpr), Math.round(h * dpr));
+      su.uRes.value.set(w * dpr, h * dpr); pu.uRes.value.set(w * dpr, h * dpr);
+    };
+    resize();
+    const ro = new ResizeObserver(resize); ro.observe(canvas);
+
+    let nextBlink = 3, blinkT = -1, sinceBlink = 0, swapped = false, curVariant = 0;
+    let flash = 0, sinceStrike = 0, nextStrike = 1.2, strikeId = 0;
+    const clock = new THREE.Clock();
+    let raf = 0;
+    const tick = () => {
+      raf = requestAnimationFrame(tick);
+      const dt = Math.min(0.05, clock.getDelta());
+      const t = clock.elapsedTime;
+      const P = params.current;
+      su.uTheme.value = P.theme === "thunder" ? 1 : 0;
+
+      // smooth, accurate mouse tracking
+      const k = 1 - Math.pow(0.0016, dt); // frame-rate independent smoothing
+      mx += (tmx - mx) * k; my += (tmy - my) * k;
+      su.uMouse.value.set(mx, my);
+      su.uTime.value = t; pu.uTime.value = t;
+      su.uRot.value += dt * P.spinSpeed;
+      su.uGlow.value = P.glowStrength * (0.8 + 0.2 * Math.sin(t * 1.3));
+      su.uIris.value.set(P.irisColor); su.uGlowColor.value.set(P.glowColor); su.uBg.value.set(P.bg);
+
+      // blink + variant morph
+      sinceBlink += dt;
+      if (blinkT < 0 && sinceBlink >= nextBlink) { blinkT = 0; sinceBlink = 0; swapped = false; nextBlink = 2.6 + Math.random() * 3.4; }
+      if (blinkT >= 0) {
+        blinkT += dt / 0.36;
+        const prog = Math.min(1, blinkT);
+        su.uBlink.value = Math.pow(Math.sin(prog * Math.PI), 0.35);
+        if (!swapped && prog >= 0.5) { swapped = true; curVariant = (curVariant + 1) % NAMES_JP.length; su.uVariant.value = curVariant; setVariant(curVariant); }
+        if (blinkT >= 1) { blinkT = -1; su.uBlink.value = 0; }
+      }
+
+      // lightning (thunder theme)
+      if (P.theme === "thunder") {
+        sinceStrike += dt;
+        if (sinceStrike >= nextStrike) { flash = 1; sinceStrike = 0; nextStrike = 1.4 + Math.random() * 3.6; strikeId++; setStrike({ id: strikeId, x: 8 + Math.random() * 84, d: boltPath() }); }
+      }
+      flash = Math.max(0, flash - dt * 3.2);
+      su.uFlash.value = flash;
+
+      renderer.setRenderTarget(rt); renderer.render(sceneScene, cam);
+      renderer.setRenderTarget(null); renderer.render(postScene, cam);
+    };
+    tick();
+
+    return () => { cancelAnimationFrame(raf); ro.disconnect(); section.removeEventListener("mousemove", onMove); section.removeEventListener("mouseleave", onLeave); rt.dispose(); renderer.dispose(); };
+  }, []);
+
+  const jp = { fontFamily: "'Shippori Mincho','Noto Sans JP',serif" } as const;
+  const crows = useMemo(() => [{ top: "14%", delay: 0, dur: 16, s: 34 }, { top: "22%", delay: 5, dur: 21, s: 24 }, { top: "9%", delay: 10, dur: 18, s: 28 }], []);
+
+  return (
+    <section ref={sectionRef} className="relative flex min-h-screen w-full items-center justify-center overflow-hidden" style={{ background: bg, color: fg }}>
+      <canvas ref={ref} className="pointer-events-none absolute inset-0 z-0 h-full w-full" />
+
+      {/* thunder theme overlay: crows, feathers, lightning */}
+      {isThunder && (
+        <div className="pointer-events-none absolute inset-0 z-[5] overflow-hidden">
+          {crows.map((c, i) => (
+            <div key={i} className="absolute" style={{ top: c.top, left: 0, animation: "shg-crow " + c.dur + "s linear " + c.delay + "s infinite" }}>
+              <svg width={c.s} height={c.s * 0.5} viewBox="0 0 40 20" style={{ animation: "shg-flap .35s ease-in-out infinite", transformOrigin: "center" }}>
+                <path d="M2 12 Q10 2 20 11 Q30 2 38 12" fill="none" stroke="#0a0a0a" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </div>
+          ))}
+          {feathers.map((f, i) => (
+            <svg key={i} width={f.size} height={f.size * 2.2} viewBox="0 0 24 52" className="absolute top-0" style={{ left: f.left + "%", animation: "shg-feather " + f.dur + "s linear " + f.delay + "s infinite" }}>
+              <path d="M12 1 C17 12 17 34 12 51 C7 34 7 12 12 1 Z" fill="#0b0b0d" />
+              <path d="M12 4 L12 48" stroke="#1c1c22" strokeWidth="1" />
+            </svg>
+          ))}
+          {strike && (
+            <svg key={strike.id} viewBox="0 0 100 70" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" style={{ animation: "shg-bolt 0.6s ease-out" }}>
+              <polyline points={strike.d} fill="none" stroke="#dfeaff" strokeWidth="0.5" style={{ filter: "drop-shadow(0 0 6px #9fc0ff)", transform: "translateX(" + (strike.x - 50) + "%)" }} />
+            </svg>
+          )}
+          {strike && <div key={"f" + strike.id} className="absolute inset-0" style={{ background: "radial-gradient(circle at 50% 30%, rgba(180,210,255,0.7), transparent 60%)", animation: "shg-flash 0.6s ease-out" }} />}
+        </div>
+      )}
+
+      {/* Japanese side text */}
+      <div className="pointer-events-none absolute right-6 top-1/2 z-10 -translate-y-1/2 text-lg tracking-[0.4em] sm:right-10 sm:text-2xl" style={{ ...jp, color: accent, writingMode: "vertical-rl", opacity: 0.85, textShadow: \`0 0 24px \${accent}88\` }}>{japanese}</div>
+      <div className="pointer-events-none absolute left-6 top-1/2 z-10 -translate-y-1/2 sm:left-10" style={jp}>
+        <div className="text-3xl font-semibold sm:text-5xl" style={{ color: accent, textShadow: \`0 0 30px \${accent}99\` }}>{NAMES_JP[variant]}</div>
+        <div className="mt-1 text-[10px] uppercase tracking-[0.4em]" style={{ color: \`\${fg}88\` }}>{NAMES_EN[variant]}</div>
+      </div>
+
+      <div className="relative z-10 mx-auto max-w-2xl px-6 text-center" style={{ marginTop: "48vh" }}>
+        <div className="mb-4 text-xs font-medium uppercase tracking-[0.35em]" style={{ color: accent }}>{eyebrow}</div>
+        <h1 className="font-semibold leading-[1.05] tracking-tight" style={{ fontSize: "clamp(2.25rem, 6vw, 4.5rem)", textShadow: \`0 0 45px \${accent}88\` }}>{title}</h1>
+        <p className="mx-auto mt-5 max-w-lg leading-relaxed" style={{ color: \`\${fg}bb\` }}>{subtitle}</p>
+      </div>
+    </section>
+  );
+}`;
+
+
 const leafDropsSideComponent = `"use client";
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
@@ -4843,7 +9651,7 @@ function Coin() {
   useEffect(() => {
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
-    loader.load(BITCOIN_URL, (t) => setTex(t));
+    loader.load(BITCOIN_URL, (t) => { t.colorSpace = THREE.SRGBColorSpace; setTex(t); }, undefined, () => setTex(null));
   }, []);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -4860,15 +9668,15 @@ function Coin() {
     <group ref={g}>
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[2.8, 2.8, 0.4, 64]} />
-        <meshStandardMaterial color="#b8860b" metalness={0.9} roughness={0.1} />
+        <meshStandardMaterial color="#b8860b" metalness={0.9} roughness={0.15} />
       </mesh>
-      <mesh position={[0, 0, 0.21]}>
-        <planeGeometry args={[5.6, 5.6]} />
-        <meshStandardMaterial transparent map={tex ?? undefined} metalness={0.7} roughness={0.2} envMapIntensity={1.5} />
+      <mesh position={[0, 0, 0.205]}>
+        <circleGeometry args={[2.72, 64]} />
+        <meshStandardMaterial color={tex ? "#ffffff" : "#f0c040"} map={tex ?? undefined} metalness={0.7} roughness={0.25} envMapIntensity={1.5} />
       </mesh>
-      <mesh position={[0, 0, -0.21]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[5.6, 5.6]} />
-        <meshStandardMaterial transparent map={tex ?? undefined} metalness={0.7} roughness={0.2} envMapIntensity={1.5} />
+      <mesh position={[0, 0, -0.205]} rotation={[0, Math.PI, 0]}>
+        <circleGeometry args={[2.72, 64]} />
+        <meshStandardMaterial color={tex ? "#ffffff" : "#f0c040"} map={tex ?? undefined} metalness={0.7} roughness={0.25} envMapIntensity={1.5} />
       </mesh>
     </group>
   );
@@ -6494,6 +11302,31 @@ export function generateProject(project: Project): FileMap {
   if (has("campfire-scene")) files["components/effects/CampfireScene.tsx"] = campfireSceneComponent;
   if (has("firewall-scene")) files["components/effects/FireWallScene.tsx"] = fireWallSceneComponent;
   if (has("lava-scene")) files["components/effects/LavaScene.tsx"] = lavaSceneComponent;
+  if (has("waterfall-scene")) files["components/effects/WaterfallScene.tsx"] = waterfallSceneComponent;
+  if (has("sharingan-hero")) files["components/effects/SharinganHero.tsx"] = sharinganHeroComponent;
+  if (has("sign-in-flow")) files["components/effects/SignInFlow.tsx"] = signInFlowComponent;
+  if (has("saas-app")) files["components/effects/SaasApp.tsx"] = saasAppComponent;
+  if (has("auth-signin") || has("auth-signin-split") || has("auth-signin-cover") || has("auth-signup")) files["components/effects/AuthForm.tsx"] = authFormComponent;
+  if (has("saas-data-table")) files["components/effects/SaasDataTable.tsx"] = saasDataTableComponent;
+  if (has("saas-dashboard")) files["components/effects/SaasDashboard.tsx"] = saasDashboardComponent;
+  if (has("saas-chart")) files["components/effects/SaasChart.tsx"] = saasChartComponent;
+  if (has("dashboard-collapsible")) files["components/effects/DashboardCollapsible.tsx"] = dashboardCollapsibleComponent;
+  if (has("dashboard-analytics")) files["components/effects/DashboardAnalytics.tsx"] = dashboardAnalyticsComponent;
+  if (has("dashboard-kanban")) files["components/effects/DashboardKanban.tsx"] = dashboardKanbanComponent;
+  if (has("dashboard-finance")) files["components/effects/DashboardFinance.tsx"] = dashboardFinanceComponent;
+  if (has("measured-hero")) files["components/effects/MeasuredHero.tsx"] = measuredHeroComponent;
+  if (has("asme-hero")) files["components/effects/AsmeHero.tsx"] = asmeHeroComponent;
+  if (has("asme-about")) files["components/effects/AsmeAbout.tsx"] = asmeAboutComponent;
+  if (has("asme-featured")) files["components/effects/AsmeFeatured.tsx"] = asmeFeaturedComponent;
+  if (has("asme-philosophy")) files["components/effects/AsmePhilosophy.tsx"] = asmePhilosophyComponent;
+  if (has("asme-services")) files["components/effects/AsmeServices.tsx"] = asmeServicesComponent;
+  if (has("kinetic-grid-hero")) files["components/effects/KineticGridHero.tsx"] = kineticGridHeroComponent;
+  if (has("orbiting-globe-hero")) files["components/effects/OrbitingGlobeHero.tsx"] = orbitingGlobeHeroComponent;
+  if (has("boomerang-hero")) files["components/effects/BoomerangHero.tsx"] = boomerangHeroComponent;
+  if (has("jarvis-hero")) files["components/effects/JarvisHero.tsx"] = jarvisHeroComponent;
+  if (has("jarvis-dashboard")) files["components/effects/JarvisDashboard.tsx"] = jarvisDashboardComponent;
+  if (has("jarvis-tech")) files["components/effects/JarvisTech.tsx"] = jarvisTechComponent;
+  if (has("jarvis-footer")) files["components/effects/JarvisFooter.tsx"] = jarvisFooterComponent;
   if (has("waterfall-split")) files["components/effects/WaterfallSplit.tsx"] = waterfallSplitComponent;
   if (has("pond-reflect")) files["components/effects/PondReflect.tsx"] = pondReflectComponent;
 

@@ -338,16 +338,17 @@ const SUBCAT_ORDER = ["2D", "3D", "Natural element", "Rain", "Other"];
 
 function SectionsPanel() {
   const addBlock = useStore((s) => s.addBlock);
+  const isSaas = useStore((s) => s.current()?.kind === "saas");
   const [q, setQ] = useState("");
-  const [open, setOpen] = useState<Record<string, boolean>>({ Hero: true });
+  const [open, setOpen] = useState<Record<string, boolean>>({ Hero: true, Auth: true, Statistics: true });
   const [subOpen, setSubOpen] = useState<Record<string, boolean>>({});
   const searching = q.trim() !== "";
   const match = (s: (typeof SECTIONS)[number]) => (s.name + s.blurb + s.category + (s.subcategory ?? "")).toLowerCase().includes(q.toLowerCase());
 
-  // Group non-child sections by category, keeping only groups that have matches.
+  // SaaS projects get a curated library (auth + dashboard blocks only).
   const groups = CATEGORIES.map((c) => ({
     cat: c,
-    items: SECTIONS.filter((s) => !s.childOnly && s.category === c && (!searching || match(s))),
+    items: SECTIONS.filter((s) => !s.childOnly && s.category === c && (!isSaas || s.saas) && (!searching || match(s))),
   })).filter((g) => g.items.length > 0);
   const total = groups.reduce((n, g) => n + g.items.length, 0);
 

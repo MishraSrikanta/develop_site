@@ -22,7 +22,15 @@ function Coin() {
   useEffect(() => {
     const loader = new THREE.TextureLoader();
     loader.setCrossOrigin("anonymous");
-    loader.load(BITCOIN_URL, (t) => setTex(t));
+    loader.load(
+      BITCOIN_URL,
+      (t) => {
+        t.colorSpace = THREE.SRGBColorSpace;
+        setTex(t);
+      },
+      undefined,
+      () => setTex(null),
+    );
   }, []);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -37,17 +45,19 @@ function Coin() {
   });
   return (
     <group ref={g}>
+      {/* gold rim / body */}
       <mesh rotation={[Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[2.8, 2.8, 0.4, 64]} />
-        <meshStandardMaterial color="#b8860b" metalness={0.9} roughness={0.1} />
+        <meshStandardMaterial color="#b8860b" metalness={0.9} roughness={0.15} />
       </mesh>
-      <mesh position={[0, 0, 0.21]}>
-        <planeGeometry args={[5.6, 5.6]} />
-        <meshStandardMaterial transparent map={tex ?? undefined} metalness={0.7} roughness={0.2} envMapIntensity={1.5} />
+      {/* circular faces (fall back to a solid gold disc if the texture can't load) */}
+      <mesh position={[0, 0, 0.205]}>
+        <circleGeometry args={[2.72, 64]} />
+        <meshStandardMaterial color={tex ? "#ffffff" : "#f0c040"} map={tex ?? undefined} metalness={0.7} roughness={0.25} envMapIntensity={1.5} />
       </mesh>
-      <mesh position={[0, 0, -0.21]} rotation={[0, Math.PI, 0]}>
-        <planeGeometry args={[5.6, 5.6]} />
-        <meshStandardMaterial transparent map={tex ?? undefined} metalness={0.7} roughness={0.2} envMapIntensity={1.5} />
+      <mesh position={[0, 0, -0.205]} rotation={[0, Math.PI, 0]}>
+        <circleGeometry args={[2.72, 64]} />
+        <meshStandardMaterial color={tex ? "#ffffff" : "#f0c040"} map={tex ?? undefined} metalness={0.7} roughness={0.25} envMapIntensity={1.5} />
       </mesh>
     </group>
   );
